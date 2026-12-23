@@ -1,6 +1,7 @@
-# Fix lint errors
+# Basic sidebar
 
-1. Remove the unnecessary optional chain in the save flow and make the bootstrap error callback explicitly accept `unknown` and return no value.
-2. Run `pnpm lint` and the unit tests. Run further checks if the changes require them.
+1. Write tests for a visible sidebar with the app title, recent files, and common tags.
+2. Add the sidebar with display-only sample data. Keep the editor and unsaved indicator accessible.
+3. Run unit and Playwright tests, axe, ESLint, and Prettier checks.
 
-The current lint run reports three errors in these two files. No lint configuration changes are planned unless verification reveals another issue.
+The sidebar stays open. Buttons, links, and interactive entries are out of scope.

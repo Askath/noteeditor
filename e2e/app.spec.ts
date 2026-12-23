@@ -9,7 +9,13 @@ test('launches the application without accessibility violations', async () => {
 
   try {
     const window = await app.firstWindow();
-    await expect(window.getByRole('heading', { name: 'Noteeditor', level: 1 })).toBeVisible();
+    const sidebar = window.getByRole('complementary');
+    await expect(sidebar.getByRole('heading', { name: 'Noteeditor', level: 1 })).toBeVisible();
+    await expect(sidebar.getByRole('heading', { name: 'Recent files' })).toBeVisible();
+    await expect(sidebar.getByRole('heading', { name: 'Most common tags' })).toBeVisible();
+    await expect(sidebar.getByText('Meeting notes')).toBeVisible();
+    await expect(sidebar.getByText('Ideas')).toBeVisible();
+    await expect(sidebar.getByRole('button')).toHaveCount(0);
     const editor = window.getByRole('textbox', { name: 'Markdown editor' });
     await expect(editor).toBeVisible();
     await editor.fill('# A note');
@@ -31,7 +37,9 @@ test('saves Markdown on first and subsequent shortcuts', async () => {
   try {
     await app.evaluate(({ app, dialog }, userData) => {
       app.setPath('userData', userData);
-      dialog.showSaveDialog = async () => { throw new Error('Native dialog must not open'); };
+      dialog.showSaveDialog = async () => {
+        throw new Error('Native dialog must not open');
+      };
     }, directory);
     const window = await app.firstWindow();
     const editor = window.getByRole('textbox', { name: 'Markdown editor' });
@@ -44,7 +52,9 @@ test('saves Markdown on first and subsequent shortcuts', async () => {
     expect(box).not.toBeNull();
     expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThan(2);
     expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(2);
-    expect((await new AxeBuilder({ page: window }).setLegacyMode().analyze()).violations).toEqual([]);
+    expect((await new AxeBuilder({ page: window }).setLegacyMode().analyze()).violations).toEqual(
+      [],
+    );
     await modal.getByLabel('Note title').fill('Note');
     await modal.getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(() => readFile(file, 'utf8').catch(() => '')).toBe('# First');
@@ -72,6 +82,11 @@ test('preserves edits when saving is canceled or fails', async () => {
     const modal = window.getByRole('dialog', { name: 'Save note' });
     await modal.getByRole('button', { name: 'Cancel' }).click();
     await expect(editor).toContainText('Unsaved text');
+    await expect(editor).toBeFocused();
+    await editor.press('Meta+s');
+    await modal.press('Escape');
+    await expect(modal).not.toBeVisible();
+    await expect(editor).toBeFocused();
     await editor.press('Meta+s');
     await modal.getByLabel('Note title').fill('Note');
     await modal.getByRole('button', { name: 'Save', exact: true }).click();
@@ -88,7 +103,10 @@ test('keeps edits made during a save unsaved', async () => {
   try {
     await app.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('save-note');
-      ipcMain.handle('save-note', () => new Promise((resolve) => setTimeout(() => resolve(true), 500)));
+      ipcMain.handle(
+        'save-note',
+        () => new Promise((resolve) => setTimeout(() => resolve(true), 500)),
+      );
     });
     const window = await app.firstWindow();
     const editor = window.getByRole('textbox', { name: 'Markdown editor' });

@@ -7,9 +7,6 @@
 - Place static assets in `public/` and project specifications in `docs/spec.md`. Electron's main process starts in `main.js`.
 - Keep unit tests beside their source files using the `*.spec.ts` suffix.
 - Check `spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
-- write plans into a plan.md and wait for approval before implementing.
-- Never edit without asking first if the plan is okay
-- always spit out a plan for what you want to do before starting work
 
 ## Architecture
 

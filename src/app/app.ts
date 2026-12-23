@@ -3,6 +3,8 @@ import { markdown } from '@codemirror/lang-markdown';
 import { EditorView } from '@codemirror/view';
 import { keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
+import { Sidebar } from './sidebar';
+import { SaveDialog } from './save-dialog';
 
 declare global {
   interface Window {
@@ -12,12 +14,13 @@ declare global {
 
 @Component({
   selector: 'app-root',
+  imports: [Sidebar, SaveDialog],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App implements AfterViewInit, OnDestroy {
   private readonly editorHost = viewChild.required<ElementRef<HTMLElement>>('editorHost');
-  private readonly saveDialog = viewChild.required<ElementRef<HTMLDialogElement>>('saveDialog');
+  private readonly saveDialog = viewChild.required(SaveDialog);
   private editor?: EditorView;
   private saved = false;
   private saving = false;
@@ -33,7 +36,15 @@ export class App implements AfterViewInit, OnDestroy {
         markdown(),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor' }),
-        keymap.of([{ key: 'Mod-s', run: () => { this.requestSave(); return true; } }]),
+        keymap.of([
+          {
+            key: 'Mod-s',
+            run: () => {
+              this.requestSave();
+              return true;
+            },
+          },
+        ]),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             this.revision++;
@@ -45,24 +56,20 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   protected requestSave(): void {
-    if (this.saving || this.saveDialog().nativeElement.open) return;
+    if (this.saving || this.saveDialog().open) return;
     this.error.set('');
     if (!this.saved) {
-      this.saveDialog().nativeElement.showModal();
+      this.saveDialog().show();
       return;
     }
     void this.save();
   }
 
-  protected submitSave(event: Event, title: string): void {
-    event.preventDefault();
-    if (!title.trim() || this.saving) return;
-    this.saveDialog().nativeElement.close();
-    void this.save(title.trim());
+  protected submitSave(title: string): void {
+    void this.save(title);
   }
 
   protected cancelSave(): void {
-    this.saveDialog().nativeElement.close();
     this.editor?.focus();
   }
 

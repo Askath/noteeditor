@@ -2,12 +2,29 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
+  it('shows the sidebar and sample entries beside the editor', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const sidebar = host.querySelector('aside');
+
+    expect(sidebar?.querySelector('h1')?.textContent).toContain('Noteeditor');
+    expect(sidebar?.textContent).toContain('Recent files');
+    expect(sidebar?.textContent).toContain('Most common tags');
+    expect(sidebar?.textContent).toContain('Meeting notes');
+    expect(sidebar?.textContent).toContain('Ideas');
+    expect(sidebar?.querySelector('button, a')).toBeNull();
+    expect(host.querySelector('main [aria-label="Markdown editor"]')).toBeTruthy();
+    fixture.destroy();
+  });
+
   it('mounts and destroys the editor', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('[aria-label="Markdown editor"]')).toBeTruthy();
+    expect(host.querySelector('app-save-dialog dialog')).toBeTruthy();
     fixture.destroy();
     expect(host.querySelector('.cm-editor')).toBeNull();
   });
