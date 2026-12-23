@@ -42,12 +42,41 @@ test('launches the application without accessibility violations', async () => {
 
   try {
     const window = await app.firstWindow();
+    const toggle = window.getByRole('button', { name: 'Toggle sidebar' });
+    const editor = window.getByRole('textbox', { name: 'Markdown editor' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(window.locator('app-sidebar')).toHaveCSS('width', '0px');
+    if (process.platform === 'darwin') {
+      await expect(window.locator('.titlebar')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+    await expect(window.getByRole('button', { name: 'New note' })).toHaveCount(0);
+    expect((await new AxeBuilder({ page: window }).setLegacyMode().analyze()).violations).toEqual(
+      [],
+    );
+    const toggleBox = await toggle.boundingBox();
+    const editorBox = await editor.boundingBox();
+    expect(toggleBox!.width).toBe(32);
+    expect(toggleBox!.x + toggleBox!.width).toBeLessThanOrEqual(editorBox!.x);
+    const collapsedWidth = editorBox!.width;
+    await toggle.focus();
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const sidebar = window.getByRole('complementary');
+    await expect
+      .poll(async () => {
+        const button = await toggle.boundingBox();
+        const panel = await sidebar.boundingBox();
+        return button!.x >= panel!.x && button!.x + button!.width <= panel!.x + panel!.width;
+      })
+      .toBe(true);
+    await expect.poll(async () => (await editor.boundingBox())!.width).toBeLessThan(collapsedWidth);
     const titlebar = window.locator('.titlebar');
     if (process.platform === 'darwin') {
       await expect(titlebar).toBeVisible();
       await expect(titlebar).toHaveCSS('height', '48px');
       await expect(titlebar).toHaveCSS('app-region', 'drag');
+      await expect(titlebar).toHaveCSS('background-image', 'none');
+      await expect(titlebar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       const sidebarBox = await sidebar.boundingBox();
       const titleBox = await sidebar.getByRole('heading', { name: 'Noteeditor' }).boundingBox();
       expect(sidebarBox?.x).toBe(0);
@@ -62,13 +91,18 @@ test('launches the application without accessibility violations', async () => {
     await expect(sidebar.getByText('Meeting notes')).toBeVisible();
     await expect(sidebar.getByText('Ideas')).toBeVisible();
     await expect(sidebar.getByRole('button', { name: 'New note' })).toBeVisible();
-    const editor = window.getByRole('textbox', { name: 'Markdown editor' });
     await expect(editor).toBeVisible();
     await editor.fill('# A note');
     await expect(editor).toContainText('# A note');
 
     const results = await new AxeBuilder({ page: window }).setLegacyMode().analyze();
     expect(results.violations).toEqual([]);
+    await toggle.press('Space');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(window.getByRole('button', { name: 'New note' })).toHaveCount(0);
+    await expect
+      .poll(async () => (await editor.boundingBox())!.width)
+      .toBeCloseTo(collapsedWidth, 0);
   } finally {
     await app.close();
   }
@@ -81,6 +115,7 @@ test('creates separate notes and protects unsaved changes', async () => {
     await app.evaluate(({ app }, userData) => app.setPath('userData', userData), directory);
     const window = await app.firstWindow();
     const editor = window.getByRole('textbox', { name: 'Markdown editor' });
+    await window.getByRole('button', { name: 'Toggle sidebar' }).click();
     const newNote = window.getByRole('button', { name: 'New note' });
     await expect(window.getByRole('heading', { name: 'Untitled' })).toBeVisible();
     await expect(window.getByText('Ideas', { exact: true }).last()).toBeVisible();
@@ -236,6 +271,7 @@ test('keeps the current note when creating a note is canceled or saving fails', 
     await app.evaluate(({ app }, userData) => app.setPath('userData', userData), invalidDirectory);
     const window = await app.firstWindow();
     const editor = window.getByRole('textbox', { name: 'Markdown editor' });
+    await window.getByRole('button', { name: 'Toggle sidebar' }).click();
     const newNote = window.getByRole('button', { name: 'New note' });
     const prompt = window.getByRole('dialog', { name: 'Unsaved changes' });
     const saveDialog = window.getByRole('dialog', { name: 'Save note' });
@@ -272,6 +308,7 @@ test('keeps newer edits when saving before a new note', async () => {
     const window = await app.firstWindow();
     const editor = window.getByRole('textbox', { name: 'Markdown editor' });
     await editor.fill('First');
+    await window.getByRole('button', { name: 'Toggle sidebar' }).click();
     await window.getByRole('button', { name: 'New note' }).click();
     await window
       .getByRole('dialog', { name: 'Unsaved changes' })

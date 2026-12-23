@@ -18,7 +18,16 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    const toggle = host.querySelector<HTMLButtonElement>('[aria-controls=sidebar]');
+    expect(toggle?.closest('main')).toBeNull();
+    expect(host.querySelector('app-sidebar')?.classList.contains('w-0')).toBe(true);
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('aside')?.hasAttribute('inert')).toBe(true);
+    toggle?.click();
+    fixture.detectChanges();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
     const sidebar = host.querySelector('aside');
+    expect(sidebar?.hasAttribute('inert')).toBe(false);
 
     expect(sidebar?.querySelector('h1')?.textContent).toContain('Noteeditor');
     expect(sidebar?.textContent).toContain('Recent files');
@@ -27,6 +36,10 @@ describe('App', () => {
     expect(sidebar?.textContent).toContain('Ideas');
     expect(sidebar?.querySelector('button')?.textContent).toContain('New note');
     expect(host.querySelector('main [aria-label="Markdown editor"]')).toBeTruthy();
+    toggle?.click();
+    fixture.detectChanges();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(sidebar?.hasAttribute('inert')).toBe(true);
     fixture.destroy();
   });
 

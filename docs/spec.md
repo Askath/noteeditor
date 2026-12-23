@@ -50,16 +50,17 @@ Describe the main interaction and important failure cases.
 - [x] App should have a basic side bar on the left https://www.material-tailwind.com/blocks/sidebars
 - [x] header should be remove
 - [x] H1 Title with app name should be at the top of the sidebar
-- [ ] sidebar is minimized and can be slid in by a hamburger menu
-- [ ] sidebar should have the following three headers inside
+- [x] sidebar is minimized and can be slid in by a hamburger menu
+- [x] sidebar should have the following three headers inside
   - recent files
   - most common tags
   - create new note button
-- [ ] create new note button opens a new empty note
+- [x] create new note button opens a new empty note
   - if current open file not saved, ask to save
   - plus icon
 - [x] add dummy data for now for recent files and common tags
 - [x] tags should be badges
+- [x] when minimized, content is hidden
 
 ### 0.3 small footer
 
@@ -75,13 +76,13 @@ Describe the main interaction and important failure cases.
 
 ### 0.4 Editor
 
-- [ ] Note title above editor
-- [ ] below title in small subtext tags for the note
-- [ ] small text unsaved
+- [x] Note title above editor
+- [x] below title in small subtext tags for the note
+- [x] small text unsaved
 
-### 0.4 open new file on open
+### 0.4 open last file on open
 
-### 0.5 open new file on shortcut
+### 0.5 open file on shortcut
 
 ## Constraints
 

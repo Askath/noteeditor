@@ -35,6 +35,7 @@ export class App implements AfterViewInit, OnDestroy {
   private revision = 0;
   private switching = false;
   private newAfterSave = false;
+  protected readonly sidebarOpen = signal(false);
   protected readonly dirty = signal(false);
   protected readonly error = signal('');
   protected readonly title = signal('Untitled');
