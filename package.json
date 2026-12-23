@@ -6,6 +6,8 @@
     "ng": "ng",
     "start": "ng serve",
     "electron": "ng build && electron .",
+    "build-docs": "docmd build",
+    "serve-docs": "docmd serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "package": "electron-packager . --platform=darwin --arch=arm64 --asar  --out=dist",
