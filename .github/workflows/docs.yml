@@ -27,6 +27,9 @@ jobs:
           restore-keys: |
             docmd-cache-${{ runner.os }}-
 
+      - name: Temporäre package-lock.json für docmd erzeugen
+        run: npm i --package-lock-only --ignore-scripts
+
       - uses: docmd-io/deploy@v1
         id: build
 
