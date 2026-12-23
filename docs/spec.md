@@ -73,6 +73,12 @@ Describe the main interaction and important failure cases.
   - should be located bottom right in the footer
 - [ ] use icon for the button. book for preview, pen for edit, file-pen for side-by-side
 
+### 0.4 Editor
+
+- [ ] Note title above editor
+- [ ] below title in small subtext tags for the note
+- [ ] small text unsaved
+
 ### 0.4 open new file on open
 
 ### 0.5 open new file on shortcut

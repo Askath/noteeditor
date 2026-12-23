@@ -10,8 +10,13 @@ process.on('uncaughtException', (error) => {
 });
 function createWindow() {
   const win = new BrowserWindow({
+    name: 'noteedit',
     width: 800,
     height: 600,
+    minWidth: 800,
+    minHeight: 600,
+    windowStatePersistence: true,
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

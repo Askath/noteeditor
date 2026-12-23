@@ -1,6 +1,15 @@
 :host {
   display: flex;
   height: 100dvh;
+  position: relative;
+}
+
+.titlebar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48px;
+  background: linear-gradient(to right, var(--color-gray-900) 256px, white 256px);
+  app-region: drag;
 }
 
 :host ::ng-deep .cm-editor {

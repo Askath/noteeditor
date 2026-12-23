@@ -1,12 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-sidebar',
-  host: { class: 'w-64 shrink-0 p-3' },
+  host: { class: 'w-64 shrink-0 bg-gray-900' },
   template: `
-    <aside
-      class="h-full overflow-auto rounded-xl bg-gray-900 p-4 font-sans text-gray-300 shadow-md shadow-gray-900/20"
-    >
+    <aside class="h-full overflow-auto p-4 font-sans text-gray-300" [class.pt-16]="isMac()">
       <div class="mb-2 px-4 py-3">
         <h1 class="m-0 text-xl font-semibold leading-snug text-gray-100">Noteeditor</h1>
       </div>
@@ -56,6 +54,7 @@ import { Component } from '@angular/core';
   `,
 })
 export class Sidebar {
+  readonly isMac = input(false);
   protected readonly recentFiles = ['Meeting notes', 'Project plan'];
   protected readonly commonTags = ['Ideas', 'Work'];
 }

@@ -8,7 +8,10 @@ import { SaveDialog } from './save-dialog';
 
 declare global {
   interface Window {
-    electronAPI: { saveNote: (content: string, title?: string) => Promise<boolean> };
+    electronAPI: {
+      readonly isMac: boolean;
+      saveNote: (content: string, title?: string) => Promise<boolean>;
+    };
   }
 }
 
@@ -27,6 +30,8 @@ export class App implements AfterViewInit, OnDestroy {
   private revision = 0;
   protected readonly dirty = signal(false);
   protected readonly error = signal('');
+  protected readonly isMac =
+    (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
 
   ngAfterViewInit(): void {
     this.editor = new EditorView({

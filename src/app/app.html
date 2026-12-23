@@ -1,5 +1,8 @@
-<app-sidebar />
-<main class="flex min-h-0 min-w-0 flex-1 flex-col">
+@if (isMac) {
+  <div class="titlebar" aria-hidden="true"></div>
+}
+<app-sidebar [isMac]="isMac" />
+<main class="flex min-h-0 min-w-0 flex-1 flex-col" [class.pt-12]="isMac">
   @if (dirty()) {
     <span aria-live="polite" class="px-4 py-2">Unsaved changes</span>
   }

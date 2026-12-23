@@ -1,8 +1,41 @@
 import AxeBuilder from '@axe-core/playwright';
 import { _electron as electron, expect, test } from '@playwright/test';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+test('restores window size after restarting', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'noteeditor-window-'));
+  let app: Awaited<ReturnType<typeof electron.launch>> | undefined;
+  try {
+    const launch = () => electron.launch({ args: ['.', `--user-data-dir=${directory}`] });
+    app = await launch();
+    await app.firstWindow();
+    expect(await realpath(await app.evaluate(({ app }) => app.getPath('userData')))).toBe(
+      await realpath(directory),
+    );
+    expect(
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
+    ).toEqual([800, 600]);
+    expect(
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getMinimumSize()),
+    ).toEqual([800, 600]);
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(900, 650));
+    await expect
+      .poll(() => app!.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()))
+      .toEqual([900, 650]);
+    await app.close();
+    app = undefined;
+    app = await launch();
+    await app.firstWindow();
+    expect(
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
+    ).toEqual([900, 650]);
+  } finally {
+    await app?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test('launches the application without accessibility violations', async () => {
   const app = await electron.launch({ args: ['.'] });
@@ -10,6 +43,19 @@ test('launches the application without accessibility violations', async () => {
   try {
     const window = await app.firstWindow();
     const sidebar = window.getByRole('complementary');
+    const titlebar = window.locator('.titlebar');
+    if (process.platform === 'darwin') {
+      await expect(titlebar).toBeVisible();
+      await expect(titlebar).toHaveCSS('height', '48px');
+      await expect(titlebar).toHaveCSS('app-region', 'drag');
+      const sidebarBox = await sidebar.boundingBox();
+      const titleBox = await sidebar.getByRole('heading', { name: 'Noteeditor' }).boundingBox();
+      expect(sidebarBox?.x).toBe(0);
+      expect(sidebarBox?.y).toBe(0);
+      expect(titleBox!.y).toBeGreaterThanOrEqual(48);
+    } else {
+      await expect(titlebar).toHaveCount(0);
+    }
     await expect(sidebar.getByRole('heading', { name: 'Noteeditor', level: 1 })).toBeVisible();
     await expect(sidebar.getByRole('heading', { name: 'Recent files' })).toBeVisible();
     await expect(sidebar.getByRole('heading', { name: 'Most common tags' })).toBeVisible();

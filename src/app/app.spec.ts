@@ -2,6 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([true, false])('shows a custom title bar only on macOS: %s', (isMac) => {
+    vi.stubGlobal('electronAPI', { isMac });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(!!host.querySelector('.titlebar')).toBe(isMac);
+    fixture.destroy();
+  });
+
   it('shows the sidebar and sample entries beside the editor', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
