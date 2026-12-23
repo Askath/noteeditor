@@ -2,5 +2,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  sendMessage: (message) => ipcRenderer.send('message', message),
+  saveNote: (content, title) => ipcRenderer.invoke('save-note', { content, title }),
 });

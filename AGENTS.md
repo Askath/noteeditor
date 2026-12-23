@@ -7,7 +7,9 @@
 - Place static assets in `public/` and project specifications in `docs/spec.md`. Electron's main process starts in `main.js`.
 - Keep unit tests beside their source files using the `*.spec.ts` suffix.
 - Check `spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
-- After planning work, write the plan as a Markdown file in `docs/` so the user can review it.
+- write plans into a plan.md and wait for approval before implementing.
+- Never edit without asking first if the plan is okay
+- always spit out a plan for what you want to do before starting work
 
 ## Architecture
 
@@ -18,7 +20,8 @@ See `spec/architecture.md` for the target architecture. The app is macOS-first a
 - Route note reads and writes through a shared note service. Angular uses a narrow Electron preload/IPC API; the MCP server uses the same service. Note operations include a project ID; updates check an expected revision.
 - Keep typing responsive: avoid copying the editor document into Angular state on every keystroke, debounce saves and preview updates, virtualize long lists, and keep database work off the renderer's main thread.
 - Mobile, cloud hosting, and synchronization are future work. MCP transport and its connection to the app remain undecided.
-- use Tailwind for stypling
+- use Tailwind for styling
+- use tailwind material https://www.material-tailwind.com/
 
 ## Build, Test, and Development Commands
 
@@ -35,6 +38,7 @@ Use pnpm, as configured in `angular.json` and `pnpm-lock.yaml`.
 ## Coding Style & Naming Conventions
 
 Use two spaces, UTF-8, and a final newline. Use single quotes in TypeScript. Prettier uses a 100-character print width; ESLint checks Angular and TypeScript files. Follow existing names such as `app.routes.ts` and `app.spec.ts`. Use descriptive component and service names.
+Always wirite Tests before Code. Test driven development
 
 ## Testing Guidelines
 
@@ -42,6 +46,8 @@ The Angular unit test builder uses Vitest. Add focused `*.spec.ts` tests for beh
 
 Also add playwright and axe tests for new requirements.
 all tests have to pass before code can be approved
+
+run eslint and prettier after work
 
 ## Commit & Pull Request Guidelines
 

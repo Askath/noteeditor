@@ -1,6 +1,19 @@
 <header class="border-b border-gray-300 px-4 py-3">
   <h1 class="m-0 text-base font-semibold">Noteeditor</h1>
+  @if (dirty()) { <span aria-live="polite">Unsaved changes</span> }
 </header>
 <main class="min-h-0 flex-1">
+  @if (error()) { <p role="alert">{{ error() }}</p> }
   <div #editorHost class="h-full"></div>
 </main>
+<dialog #saveDialog aria-labelledby="save-title" (cancel)="cancelSave()" class="m-auto rounded border border-gray-300 p-6">
+  <form (submit)="submitSave($event, title.value)">
+    <h2 id="save-title" class="text-lg font-semibold">Save note</h2>
+    <label for="note-title" class="block">Note title</label>
+    <input #title id="note-title" name="title" required autofocus class="border border-gray-500 p-2" />
+    <div class="mt-4 flex gap-3">
+      <button type="submit" class="rounded bg-blue-700 px-3 py-2 text-white">Save</button>
+      <button type="button" (click)="cancelSave()" class="rounded border border-gray-500 px-3 py-2">Cancel</button>
+    </div>
+  </form>
+</dialog>

@@ -1,5 +1,6 @@
 // main.js
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
+const fs = require('node:fs/promises');
 const url = require('url');
 const path = require('path');
 
@@ -34,7 +35,34 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
-const { ipcMain } = require('electron');
-ipcMain.on('message', (event, message) => {
-  console.log('Message from Renderer:', message);
+const notePaths = new Map();
+ipcMain.handle('save-note', async (event, { content, title }) => {
+  if (typeof content !== 'string' || (title !== undefined && typeof title !== 'string')) {
+    throw new Error('Invalid save request');
+  }
+  const window = BrowserWindow.fromWebContents(event.sender);
+  if (!window) throw new Error('Window not found');
+  let filePath = notePaths.get(event.sender.id);
+  if (!filePath) {
+    if (!title || !title.trim()) throw new Error('A title is required');
+    const name = title.trim().replace(/[/\\:\x00-\x1f]/g, '-');
+    const directory = path.join(app.getPath('userData'), 'notes');
+    await fs.mkdir(directory, { recursive: true });
+    for (let suffix = 0; ; suffix++) {
+      filePath = path.join(directory, `${name}${suffix ? ` ${suffix}` : ''}.md`);
+      try {
+        await fs.writeFile(filePath, content, { encoding: 'utf8', flag: 'wx' });
+        break;
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
+    }
+  } else {
+    await fs.writeFile(filePath, content, 'utf8');
+  }
+  if (!notePaths.has(event.sender.id)) {
+    notePaths.set(event.sender.id, filePath);
+    event.sender.once('destroyed', () => notePaths.delete(event.sender.id));
+  }
+  return true;
 });

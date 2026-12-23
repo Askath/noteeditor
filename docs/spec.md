@@ -38,8 +38,10 @@ Describe the main interaction and important failure cases.
   - set up codemirror
 - [x] I should be able to type into it
 - [x] above the editor shoudl be a header with the app name in it. it shuold be an h1 to fix the axe test error
-- [ ] I should be able to cmd+s for save to save the file
-- [ ] if file is not saved yet, show modal to save
+- [x] I should be able to cmd+s for save to save the file
+  - Save should open our own modal not the mac os native one
+  - save modal should be centered
+- [x] if file is not saved yet, show modal to save
 
 ## Constraints
 
