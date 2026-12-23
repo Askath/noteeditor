@@ -6,6 +6,7 @@ import { keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { Sidebar } from './features/layout/sidebar/sidebar';
 import { Footer } from './features/layout/footer/footer';
+import { ViewSwitcher, type ViewMode } from './features/layout/view-switcher/view-switcher';
 import { Preview } from './features/preview/preview';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
@@ -22,7 +23,7 @@ declare global {
 
 @Component({
   selector: 'app-root',
-  imports: [Sidebar, Footer, Preview, SaveDialog, UnsavedDialog],
+  imports: [Sidebar, Footer, ViewSwitcher, Preview, SaveDialog, UnsavedDialog],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
@@ -43,6 +44,7 @@ export class App implements AfterViewInit, OnDestroy {
   protected readonly error = signal('');
   protected readonly title = signal('Untitled');
   protected readonly previewMarkdown = signal('');
+  protected readonly viewMode = signal<ViewMode>('split');
   protected readonly isMac =
     (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
 

@@ -71,9 +71,10 @@ Describe the main interaction and important failure cases.
 - [x] add the md previewer remark
 - [x] the previewer should live update
 - [x] by default preview window should be side by side with the editor on the right
-- [ ] button to toggle between side by side, only editor and only previewer.
-  - should be located bottom right in the footer
-- [ ] use icon for the button. book for preview, pen for edit, file-pen for side-by-side
+- [x] use icon for the button. book for preview, pen for edit, file-pen for side-by-side
+- [x] Toggle button is at the top, in a toolbar
+- [ ] move the view switcher compoienent into a component called tool bar, we will have more buttons horizontally from them
+- [ ] Side by side view should scroll syncronized
 
 ### 0.4 Editor
 
@@ -83,7 +84,52 @@ Describe the main interaction and important failure cases.
 
 ### 0.4 open last file on open
 
+- [ ] when the editor is openend, the last edited file should be opened
+
 ### 0.5 open file on shortcut
+
+- [ ] cmd+o should open a fuzzy find for filenames and open the file on enter or click
+
+### 0.6 file browser
+
+- [ ] add a basic filebrowser right of the edit window
+- [ ] if the filebrowesr is openend, the sidebar pushes it
+- [ ] filebrowesr can be toggled in or out with a small button bottom left in the footer
+  - not in the sidebar, still aligned with the edit or preview window
+- [ ] Displays files and subfolders
+- [ ] files get a small file icon, folders a folder icon
+- [ ] Should not be able to navigate upwards out of the cwd
+  - will be changed later to browser through files in database, so keep it easy and light
+- [ ] Click on note will open it
+- [ ] as dummy data, add 1 or 2 Tags next to filenames to simulate how it would look
+
+### 0.7 database integration like architecture
+
+- [ ] figure out the how
+
+### 0.8 settings
+
+- [ ] Darkmode toggle at the top right of the window
+- [ ] a settings window, menu opens from a symbol in the sidebar next to the window title bar
+  - [ ] Theme settings - [ ] empty, but create page for theme selection
+  - [ ] Font settings
+    - size and font
+
+### 0.9 tagging system
+
+- [ ] I should be able to give files one or more tags
+- [ ] most 6 used tags will be displayed in the sidebar
+- [ ] click on a tag in a sidebar will open the file explorer and show all files with that tag
+- [ ] cmd+p opens a search window fuzzy find for tags
+
+### 1.0 the big one
+
+- [ ] Auto complete for markdown and tags
+- [ ] Styling for previewer and editor - style has to be discussed still
+- [ ] way to open files from commandline
+- [ ] MCP Server and Skills for AI to use this editor as help for dev
+- [ ] Create help and doc website with docmd and host on github pages
+- [ ] Github actions for relaese
 
 ## Constraints
 

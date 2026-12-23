@@ -1,0 +1,74 @@
+<div
+  role="group"
+  aria-label="Editor view"
+  class="inline-flex overflow-hidden rounded-lg border border-gray-300 bg-white"
+>
+  <button
+    type="button"
+    aria-label="Editor only"
+    title="Editor only"
+    [attr.aria-pressed]="mode() === 'editor'"
+    (click)="mode.set('editor')"
+    class="px-3 py-1.5 text-gray-700 hover:bg-gray-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    [class.bg-gray-200]="mode() === 'editor'"
+  >
+    <svg
+      aria-hidden="true"
+      class="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M16 4l4 4L8 20l-4 1 1-4z" />
+    </svg>
+  </button>
+  <button
+    type="button"
+    aria-label="Side-by-side"
+    title="Side-by-side"
+    [attr.aria-pressed]="mode() === 'split'"
+    (click)="mode.set('split')"
+    class="border-x border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    [class.bg-gray-200]="mode() === 'split'"
+  >
+    <svg
+      aria-hidden="true"
+      class="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <rect x="3" y="4" width="18" height="16" rx="1" />
+      <path d="M12 4v16" />
+    </svg>
+  </button>
+  <button
+    type="button"
+    aria-label="Preview only"
+    title="Preview only"
+    [attr.aria-pressed]="mode() === 'preview'"
+    (click)="mode.set('preview')"
+    class="px-3 py-1.5 text-gray-700 hover:bg-gray-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    [class.bg-gray-200]="mode() === 'preview'"
+  >
+    <svg
+      aria-hidden="true"
+      class="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  </button>
+</div>

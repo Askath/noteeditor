@@ -34,11 +34,14 @@
     </svg>
   </button>
 </div>
-<main class="flex min-h-0 min-w-0 flex-1 flex-col" [class.pt-12]="isMac">
+<main class="relative flex min-h-0 min-w-0 flex-1 flex-col pt-12">
   @if (!sidebarOpen()) {
     <h1 class="sr-only">Noteeditor</h1>
   }
-  <header class="flex items-start gap-3 px-4 py-3">
+  <div class="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
+    <app-view-switcher class="pointer-events-auto [app-region:no-drag]" [(mode)]="viewMode" />
+  </div>
+  <header class="px-4 py-3">
     <div>
       <h2 class="text-lg font-semibold">{{ title() }}</h2>
       <div class="mt-1 flex items-center gap-2 text-xs text-gray-700">
@@ -54,9 +57,16 @@
     <p role="alert">{{ error() }}</p>
   }
   <div class="flex min-h-0 min-w-0 flex-1">
-    <div #editorHost class="min-h-0 min-w-0 flex-1"></div>
+    <div
+      #editorHost
+      class="min-h-0 min-w-0 flex-1"
+      [style.display]="viewMode() === 'preview' ? 'none' : null"
+    ></div>
     @defer (on immediate) {
-      <app-preview [markdown]="previewMarkdown()" />
+      <app-preview
+        [markdown]="previewMarkdown()"
+        [style.display]="viewMode() === 'editor' ? 'none' : null"
+      />
     }
   </div>
   <app-footer />
