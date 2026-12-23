@@ -4,9 +4,9 @@ import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
-import { Sidebar } from './sidebar';
-import { SaveDialog } from './save-dialog';
-import { UnsavedDialog } from './unsaved-dialog';
+import { Sidebar } from './features/layout/sidebar/sidebar';
+import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
+import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
 
 declare global {
   interface Window {

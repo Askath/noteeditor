@@ -1,5 +1,5 @@
 import { Component, ElementRef, output, viewChild } from '@angular/core';
-import { Dialog } from './dialog';
+import { Dialog } from '../dialog';
 
 @Component({
   selector: 'app-save-dialog',

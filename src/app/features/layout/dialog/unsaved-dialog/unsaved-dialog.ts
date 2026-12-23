@@ -1,5 +1,5 @@
 import { Component, output, viewChild } from '@angular/core';
-import { Dialog } from './dialog';
+import { Dialog } from '../dialog';
 
 @Component({
   selector: 'app-unsaved-dialog',
