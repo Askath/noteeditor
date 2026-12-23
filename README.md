@@ -41,7 +41,7 @@ This will compile your project and store the build artifacts in the `dist/` dire
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
 
 ```bash
-ng test
+pnpm test
 ```
 
 ## Running end-to-end tests
@@ -49,10 +49,10 @@ ng test
 For end-to-end (e2e) testing, run:
 
 ```bash
-ng e2e
+pnpm test:e2e
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+This builds the application, launches Electron with Playwright, and runs an axe accessibility check. The test uses Electron's bundled Chromium; no separate browser download is required. Add future end-to-end tests in `e2e/`.
 
 ## Additional Resources
 

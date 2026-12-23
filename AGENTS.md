@@ -7,6 +7,7 @@
 - Place static assets in `public/` and project specifications in `spec/`. Electron's main process starts in `main.js`.
 - Keep unit tests beside their source files using the `*.spec.ts` suffix.
 - Check `spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
+- After planning work, write the plan as a Markdown file in `docs/` so the user can review it.
 
 ## Architecture
 
@@ -37,6 +38,9 @@ Use two spaces, UTF-8, and a final newline. Use single quotes in TypeScript. Pre
 ## Testing Guidelines
 
 The Angular unit test builder uses Vitest. Add focused `*.spec.ts` tests for behavior changes and run `pnpm test`. No coverage threshold is configured. Check accessibility against WCAG AA and AXE requirements below.
+
+Also add playwright and axe tests for new requirements.
+all tests have to pass before code can be approved
 
 ## Commit & Pull Request Guidelines
 
