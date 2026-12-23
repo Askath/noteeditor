@@ -1,5 +1,5 @@
 // main.js
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const fs = require('node:fs/promises');
 const url = require('url');
 const path = require('path');
@@ -22,6 +22,27 @@ function createWindow() {
       contextIsolation: true,
       enableRemoteModule: false,
     },
+  });
+  const openExternal = (target) => {
+    let parsed;
+    try {
+      parsed = new URL(target);
+    } catch {
+      return;
+    }
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      void shell.openExternal(parsed.href).catch((error) => {
+        console.error('Could not open external link:', error);
+      });
+    }
+  };
+  win.webContents.on('will-navigate', (event, target) => {
+    event.preventDefault();
+    openExternal(target);
+  });
+  win.webContents.setWindowOpenHandler(({ url: target }) => {
+    openExternal(target);
+    return { action: 'deny' };
   });
   win.loadURL(
     url.format({

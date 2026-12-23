@@ -68,9 +68,9 @@ Describe the main interaction and important failure cases.
 
 ### 0.3 Preview
 
-- [ ] add the md previewer remark
-- [ ] the previewer should live update
-- [ ] by default preview window should be side by side with the editor on the right
+- [x] add the md previewer remark
+- [x] the previewer should live update
+- [x] by default preview window should be side by side with the editor on the right
 - [ ] button to toggle between side by side, only editor and only previewer.
   - should be located bottom right in the footer
 - [ ] use icon for the button. book for preview, pen for edit, file-pen for side-by-side
