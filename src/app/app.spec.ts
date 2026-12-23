@@ -54,4 +54,14 @@ describe('App', () => {
     fixture.destroy();
     expect(host.querySelector('.cm-editor')).toBeNull();
   });
+
+  it('renders an empty footer below the editor', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const footer = (fixture.nativeElement as HTMLElement).querySelector('main footer');
+
+    expect(footer).toBeTruthy();
+    expect(footer?.textContent?.trim()).toBe('');
+    fixture.destroy();
+  });
 });

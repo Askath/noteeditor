@@ -5,6 +5,7 @@ import { EditorView } from '@codemirror/view';
 import { keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { Sidebar } from './features/layout/sidebar/sidebar';
+import { Footer } from './features/layout/footer/footer';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
 
@@ -20,7 +21,7 @@ declare global {
 
 @Component({
   selector: 'app-root',
-  imports: [Sidebar, SaveDialog, UnsavedDialog],
+  imports: [Sidebar, Footer, SaveDialog, UnsavedDialog],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

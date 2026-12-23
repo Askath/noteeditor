@@ -10,6 +10,7 @@
 - Group Electron E2E tests by feature under `e2e/`, such as `layout/sidebar/` and `notes/save/`.
 - Reuse `e2e/fixtures.ts` for isolated Electron setup and teardown, `e2e/pages/` for shared page locators, and `e2e/utils/` for shared test utilities. Use the accessibility helper for Electron axe scans.
 - Check `spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
+- NEVER edit the spec file
 
 ## Architecture
 

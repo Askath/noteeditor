@@ -54,6 +54,7 @@
     <p role="alert">{{ error() }}</p>
   }
   <div #editorHost class="min-h-0 flex-1"></div>
+  <app-footer />
 </main>
 <app-save-dialog (submitted)="submitSave($event)" (canceled)="cancelSave()" />
 <app-unsaved-dialog
