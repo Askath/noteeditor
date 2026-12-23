@@ -75,6 +75,8 @@ Describe the main interaction and important failure cases.
 - [x] Toggle button is at the top, in a toolbar
 - [ ] move the view switcher compoienent into a component called tool bar, we will have more buttons horizontally from them
 - [ ] Side by side view should scroll syncronized
+- [ ] cmd+e should toggle between edit and preview
+- [ ] cmd+p should open split
 
 ### 0.4 Editor
 
