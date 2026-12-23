@@ -19,6 +19,7 @@ Project is supposed to be build on Angular with electron, sqlite and remark
   - edit view
   - reading view (preview)
 - down the line vim mode
+- font awesome icons
 
 ## Out of scope
 
@@ -31,7 +32,7 @@ Describe the main interaction and important failure cases.
 
 ## Acceptance criteria
 
-### 0.1
+### 0.1 Project Setup and basics
 
 - [x] App should open in a basic markdown editor (no preview render yet)
   - remove example code from angular
@@ -43,12 +44,44 @@ Describe the main interaction and important failure cases.
   - save modal should be centered
 - [x] if file is not saved yet, show modal to save
 
+### 0.2 Sidebar
+
+- [ ] Sidebar should probably be its own component
+- [ ] App should have a basic side bar on the left https://www.material-tailwind.com/blocks/sidebars
+- [ ] header should be remove
+- [ ] H1 Title with app name should be at the top of the sidebar
+- [ ] sidebar is minimized and can be slid in by a hamburger menu
+- [ ] sidebar should have the following three headers inside
+  - recent files
+  - most common tags
+  - create new note button
+- [ ] create new note button opens a new empty note
+  - if current open file not saved, ask to save
+  - plus icon
+- [ ] add dummy data for now for recent files and common tags
+- [ ] tags should be badges
+
+### 0.3 small footer
+
+- [ ] add a small footer - blackish , no content for now
+
+### 0.3 Preview
+
+- [ ] add the md previewer remark
+- [ ] by default preview window should be side by side with the editor on the right
+- [ ] button to toggle between side by side, only editor and only previewer.
+  - should be located bottom right in the footer
+- [ ] use icon for the button. book for preview, pen for edit, file-pen for side-by-side
+
+### 0.4 open new file on open
+
+### 0.5 open new file on shortcut
+
 ## Constraints
 
 - focus on performance as electron is already pretty slow
 - eventually build into mobile app but out of scope for now
 - eventually cloud storage and accounts but out of scope for now
-- Use bun instead of node if possible
 
 ## Open questions
 
