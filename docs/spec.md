@@ -131,6 +131,7 @@ Describe the main interaction and important failure cases.
 
 - [ ] Auto complete for markdown and tags
 - [ ] Styling for previewer and editor - style has to be discussed still
+  - aleready done for editor
 - [ ] way to open files from commandline
 - [ ] MCP Server and Skills for AI to use this editor as help for dev
 - [ ] Create help and doc website with docmd and host on github pages

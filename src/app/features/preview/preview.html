@@ -1,1 +1,3 @@
-<section aria-label="Markdown preview" class="preview p-4" [innerHTML]="html()"></section>
+@if (html(); as content) {
+  <section aria-label="Markdown preview" class="preview p-4" [innerHTML]="content"></section>
+}

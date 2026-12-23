@@ -10,6 +10,7 @@ import { ViewSwitcher, type ViewMode } from './features/layout/view-switcher/vie
 import { Preview } from './features/preview/preview';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
+import { materialLight, materialDark } from '@fsegurai/codemirror-theme-bundle';
 
 declare global {
   interface Window {
@@ -49,6 +50,14 @@ export class App implements AfterViewInit, OnDestroy {
     (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
 
   ngAfterViewInit(): void {
+    EditorView.theme({
+      '&': {
+        fontSize: '18px',
+      },
+      '.cm-content, .cm-gutters': {
+        fontFamily: "'JetBrains Mono', Menlo, Monaco, monospace",
+      },
+    });
     this.editor = new EditorView({
       parent: this.editorHost().nativeElement,
       state: this.createEditorState(),
@@ -60,6 +69,7 @@ export class App implements AfterViewInit, OnDestroy {
       extensions: [
         basicSetup,
         markdown(),
+        materialLight,
         this.editable.of(EditorView.editable.of(true)),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor' }),
@@ -76,12 +86,10 @@ export class App implements AfterViewInit, OnDestroy {
           if (update.docChanged) {
             this.revision++;
             this.dirty.set(true);
-            if (this.previewTimer === undefined) {
-              this.previewTimer = setTimeout(() => {
-                this.previewTimer = undefined;
-                this.previewMarkdown.set(this.editor?.state.doc.toString() ?? '');
-              }, 200);
-            }
+            this.previewTimer ??= setTimeout(() => {
+              this.previewTimer = undefined;
+              this.previewMarkdown.set(this.editor?.state.doc.toString() ?? '');
+            }, 200);
           }
         }),
       ],

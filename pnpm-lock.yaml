@@ -56,6 +56,9 @@ importers:
       '@docmd/plugin-sitemap':
         specifier: 0.10.3
         version: 0.10.3
+      '@fsegurai/codemirror-theme-bundle':
+        specifier: ^6.7.0
+        version: 6.7.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
       codemirror:
         specifier: ^6.0.2
         version: 6.0.2
@@ -117,6 +120,9 @@ importers:
       '@tailwindcss/postcss':
         specifier: ^4.1.12
         version: 4.3.5
+      '@tailwindcss/typography':
+        specifier: ^0.5.20
+        version: 0.5.20(tailwindcss@4.3.5)
       angular-eslint:
         specifier: 22.9.0
         version: 22.9.0(chokidar@6.0.0)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.73.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)
@@ -806,6 +812,286 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fsegurai/codemirror-theme-abcdef@6.5.0':
+    resolution: {integrity: sha512-KoaKXlJkLi4PMScMQwciyiFkF8pMeQNmwVz/Kc8lteg0TCCa5ivAeXDqZasHYw6RLpqefhni4Fg84IDeXSz2hg==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-abyss@6.5.0':
+    resolution: {integrity: sha512-g2T5Mfm0Wy3TT2uISG5DaBD8tacSbL52rDl/s8LpCdIOohtKLJidHkT+HDGslAo96B5QgaDyNF/N9MferTlTcw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-android-studio@6.5.0':
+    resolution: {integrity: sha512-tPJ8l2IXd5LX4KHKS3JUigvK9uGUrLxaBBfis3yG9rD+66jQ06QUqrRzWODIkBqwk9TDxTMUqJAKeRjtVKKj5A==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-andromeda@6.5.0':
+    resolution: {integrity: sha512-947q/QnD4TQZxQFIv7tFkwizW7tMYA0a8uvkMpNkdXeOXfFtVtMfMzhyL4qUzQp8LeCxBGUgObwG+Fifh7GwbQ==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-basic-dark@6.5.0':
+    resolution: {integrity: sha512-NQFuEPx3j67nHoCNrZFTabNgS1pkdCz1HB538qpTT1H5TwKeq/4zJIox9uuWNseh09LPlkjaWuQkJTB6VrOLTA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-basic-light@6.5.0':
+    resolution: {integrity: sha512-gHz49YKdDg1F6WEL3I7y/K16oT1x+f+RVRWEfB2IfXSBAotxdzReZESQTHzV1DuLaMaUHpDxsrJK/tPbqmaiOA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-bundle@6.7.0':
+    resolution: {integrity: sha512-ppuQkafdjVr2cxFyxPS1WHWwwVOzWCBBieFx6mRjwtFlaSRdrSJi1L/PKJDgish6k0564K5X90/wIgs858nwnA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-catppuccin-latte@6.5.0':
+    resolution: {integrity: sha512-GBKX9CTwchqfv5/zRN5iypYkAbMDk19ufwYk0KZ8nW6vm9BuakWN8c+Kl5OOxAvgtUJgJ48W1ll8gS1/5ZRcBw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-catppuccin-mocha@6.3.0':
+    resolution: {integrity: sha512-soHQjhWqurhv4YWK0qGMQbxVUrh8fUyNAr6kbJbY6kpMSDS27wIe9CF/JUXhLzsi7YC3Uz8DYvy4aErcRz9JdA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-cobalt2@6.3.0':
+    resolution: {integrity: sha512-vKZaJTXDUHD75c/WQvnV2IY+MSpK3vb/eMpJo1ac9srhqbvV7pvwd/srYMbsRsl+b0UQ/JkPaYpS9p/HwYU0wg==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-core@6.1.0':
+    resolution: {integrity: sha512-aN1JPjaL6WW/hKHIK9PeG+ClDvWQUmsp58BDhZFTseUOkEvJo13GaR1mY+EVvMTl4t1cJxws07rL27fW84VBAA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-dracula@6.5.0':
+    resolution: {integrity: sha512-B6sz/kxeJ9y3XTuamtOm2/w3/rgi5Z1ZC4S0UcKw6B3hBWKaO20jwTYN6oLtsVGXgLmDvgyvztQvXl4x93Yvhw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-forest@6.5.0':
+    resolution: {integrity: sha512-MDzg0Wtd5TtV7ptRJGFljXqycoQL5/hItSjTfncEDkSBMo+ZxAC7TLcTLesF6vKxjOwX0let+jz4pIqFkv0B6g==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-github-dark@6.5.0':
+    resolution: {integrity: sha512-abyYalm1rZA4cmZ712LcCWp7CQJXcVZcv8u+MJDYTQOLnP9sQgom3lVLvq1GuawliLB41tFacm/UkY8U0rR6Lg==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-github-light@6.5.0':
+    resolution: {integrity: sha512-Cx5TII0BkRkP49S2cL+av/5TpAXnbrhwa8EIjO9+rxl/Im7RWuPDuAaWygrNXI16g/ycj2x24v5v6QNX4/0kdw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-gruvbox-dark@6.5.0':
+    resolution: {integrity: sha512-pKn0cny9MX33sqk9uiuD01bLJKY+2RtJzzx2TbbNa4OvTHhjy51W0aFj2XOoQ65iRt2Wpk7U8s6h0ltrgVa2Qw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-gruvbox-light@6.5.0':
+    resolution: {integrity: sha512-9ipuUf6chKtBnOMXZeRLpp9QiaEd0zNSM38rthFgTG+4dShQ5Y+6TJJbeP7K7nb2SjAJ4sWREkuUAB1STcEuVQ==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-high-contrast-dark@6.3.0':
+    resolution: {integrity: sha512-vUOoU5kVBOo1EA7+UMjvi3pbdGUSQAblJBJ5UB7LAIE8Oh9Ow3+xQrrtdBMa4HgUSUTTbfWpJNYVpTSM5CwbOA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-high-contrast-light@6.3.0':
+    resolution: {integrity: sha512-mOLZj4/IIQWNwn7UBe0p1z5yaGlPQkUzGtPKVuO05rsMr2wjSpdoGM2OCilsDrWUA4w50LYjSYJaF4SF6qTNbw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-material-dark@6.5.0':
+    resolution: {integrity: sha512-aDQQx3j5CVBWp2TPji6plJt0eJfiC7vUApyf5t3PxeStuj8zMfoorYOppKIXluEzUnEj3xuKf3xjtW8io5dpjA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-material-light@6.5.0':
+    resolution: {integrity: sha512-QNFHsEO+HrxL+2PD+o/lLNreJ3VubvmKqJFthVrYZUhQVP8HyO6hI7WhmVcE4yov9UAdRcVCSHGKDyRNXsonYQ==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-material-ocean@6.3.0':
+    resolution: {integrity: sha512-DEUzD8wYrNseC/hS0xzvzwBGLujf/FqYfC9you5uRkyI/2A59Q3h7iJXHVPGV6QuN6cRpAQdAMY6myT65II6BQ==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-monokai@6.5.0':
+    resolution: {integrity: sha512-JtARzbdbQav2wuGtr9zXKH+ykEdZxCIUuG+T46qShgTtDMpuMe7PppEjywFfGIYXhfH4U/dde821wgOA3Qn0NA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-nord@6.5.0':
+    resolution: {integrity: sha512-iwD2jxcsS7sT0p7vLncRLbqj5LYSLiDCN1zAOOpUBeNtfXRGsdEwiBv6vN3syVZAgomjMJiMOzPUPGloPvyedQ==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-one-dark@6.5.0':
+    resolution: {integrity: sha512-XfTFqCLZ+Mp+lrUEWmF1s0I7iAOWpUm9Kr7mA7PHHCmhWMT/0NnwVDQWyuvc0KVvu0OiZJh+muEVo4ifqGCmEA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-palenight@6.5.0':
+    resolution: {integrity: sha512-VE2GY0pmD9zRSiEPIUht+Oa9rGll9B3TlJWhhifWM0IVPxgNh5SC0c48tyMsZOGNqs82jbnxllA0agM1Nslwyg==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-rose-pine-dawn@6.5.0':
+    resolution: {integrity: sha512-4y9N3/BfK0tGlQ3IgDNdtfqsQLQkheJIKTLKJmZPKU9CCyLXNe96l5mMIeg6su2Un682sEiEKdjDCw8o1LSgvw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-solarized-dark@6.5.0':
+    resolution: {integrity: sha512-omVrOnVQMH6R8KWUbvthqElMQGHrjtNnrtwRHrFrhlBLw9bxG/O44PfWIOIESqdm+GG5bkeVxnObyebNhP48XQ==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-solarized-light@6.5.0':
+    resolution: {integrity: sha512-hdPjh1LtK1879jcYsrLnSZIB6Zajo8bwjZ7pdNDsq4uUKR56XN6AtIZX5lKb2I6MkbJpzUih240sv8sgzqTxrA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-synthwave-84@6.3.0':
+    resolution: {integrity: sha512-saosggfiPyLwJz/ryfLa+QuUxCZb75GmnLTvkgDgLGxK2QsC2RZ01kLVgeUJp65xS063Oqoy4lDwdCzK19keJg==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-tokyo-night-day@6.5.0':
+    resolution: {integrity: sha512-k+h32p3LEzW1kN+0ZfT7lxJDAWR42WK9kqYRL2lRVsqqEREnV8R+hZeaNIFg+iKXbWu/k4ss7TEha4P7zrwZ5w==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-tokyo-night-storm@6.5.0':
+    resolution: {integrity: sha512-iwkFkD7FIMcrtWiHFuLnf2Z2X0FD/mMW7KD98OJs3x0irWlFdq0tpAs1960la9EIyq1QaHsxcEMlYglK4iAXaA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-volcano@6.5.0':
+    resolution: {integrity: sha512-v5rbNVfq/JzrpPmuLzr37TNXHKngr51jnGTFNkpcM/fLzsyuvASeQtbMlEhHaM+LFI8X25x4yuxEFsH5Rbk8CA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-vscode-dark@6.5.0':
+    resolution: {integrity: sha512-Y7OEX4HntvI8WuuB/thdpwyanbrbeXzNpMmOlNpZ5AugcgCijfIXXYer7/EmPV+uElZv30Ko7X68UT30in7zVA==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
+
+  '@fsegurai/codemirror-theme-vscode-light@6.5.0':
+    resolution: {integrity: sha512-gtsXIRp97AnhCZMyBZMzUe+MuDNSnyH456+MxdNvdeyvWBveislnqsEUN5G2RDQd5cyRCCUnH3LxqbEFx9lUrw==}
+    peerDependencies:
+      '@codemirror/language': ^6.0.0
+      '@codemirror/state': ^6.0.0
+      '@codemirror/view': ^6.0.0
+      '@lezer/highlight': ^1.0.0
 
   '@harperfast/extended-iterable@1.0.7':
     resolution: {integrity: sha512-e2q9txmNwrRWx1Ftatl5HJrayT/EmMISTHVN2kYnNjvc3Yg8ckl+bW5Y5gKTUGTmL6lzVQ2z/jKwXB0E2ZYNnw==}
@@ -1816,6 +2102,11 @@ packages:
   '@tailwindcss/postcss@4.3.5':
     resolution: {integrity: sha512-FAV37Tlx9wBiT/hkfgVD0Q6CWsP2oUX3lf28nrfjW8+ksILjnpuFulUqWDfNR4/ZiEHHDRBX8DUTzD1Rys687A==}
 
+  '@tailwindcss/typography@0.5.20':
+    resolution: {integrity: sha512-hwbzQuNUfcPvbegQFatVPl/MY/tcM9KLl963hQ5laJKPh81TEZ1+dNG9PirGvcaDBkp+BCshExAyKVPW91dozw==}
+    peerDependencies:
+      tailwindcss: '>=3.0.0 || >=4.0.0 || insiders'
+
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
@@ -2410,6 +2701,11 @@ packages:
   css-what@8.1.0:
     resolution: {integrity: sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ==}
     engines: {node: '>=20.19.0'}
+
+  cssesc@3.0.0:
+    resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
+    engines: {node: '>=4'}
+    hasBin: true
 
   data-urls@8.0.0:
     resolution: {integrity: sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ==}
@@ -3764,6 +4060,10 @@ packages:
     engines: {node: '>=18.0'}
     peerDependencies:
       postcss: ^8.4.31
+
+  postcss-selector-parser@6.0.10:
+    resolution: {integrity: sha512-IQ7TZdoaqbT+LCpShg46jnZVlhWD2w6iQYAcYXfHARZ7X1t/UGhhceQDs5X0cGqKvYlHNOuv7Oa1xmb0oQuA3w==}
+    engines: {node: '>=4'}
 
   postcss@8.5.35:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
@@ -5452,6 +5752,318 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.2
 
+  '@fsegurai/codemirror-theme-abcdef@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-abyss@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-android-studio@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-andromeda@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-basic-dark@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-basic-light@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-bundle@6.7.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-abcdef': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-abyss': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-android-studio': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-andromeda': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-basic-dark': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-basic-light': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-catppuccin-latte': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-catppuccin-mocha': 6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-cobalt2': 6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-dracula': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-forest': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-github-dark': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-github-light': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-gruvbox-dark': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-gruvbox-light': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-high-contrast-dark': 6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-high-contrast-light': 6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-material-dark': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-material-light': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-material-ocean': 6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-monokai': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-nord': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-one-dark': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-palenight': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-rose-pine-dawn': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-solarized-dark': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-solarized-light': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-synthwave-84': 6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-tokyo-night-day': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-tokyo-night-storm': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-volcano': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-vscode-dark': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@fsegurai/codemirror-theme-vscode-light': 6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-catppuccin-latte@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-catppuccin-mocha@6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-cobalt2@6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-core@6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-dracula@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-forest@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-github-dark@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-github-light@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-gruvbox-dark@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-gruvbox-light@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-high-contrast-dark@6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-high-contrast-light@6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-material-dark@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-material-light@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-material-ocean@6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-monokai@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-nord@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-one-dark@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-palenight@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-rose-pine-dawn@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-solarized-dark@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-solarized-light@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-synthwave-84@6.3.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-tokyo-night-day@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-tokyo-night-storm@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-volcano@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-vscode-dark@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
+  '@fsegurai/codemirror-theme-vscode-light@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.44.4
+      '@fsegurai/codemirror-theme-core': 6.1.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
+      '@lezer/highlight': 1.2.5
+
   '@harperfast/extended-iterable@1.0.7':
     optional: true
 
@@ -6183,6 +6795,11 @@ snapshots:
       postcss: 8.5.35
       tailwindcss: 4.3.5
 
+  '@tailwindcss/typography@0.5.20(tailwindcss@4.3.5)':
+    dependencies:
+      postcss-selector-parser: 6.0.10
+      tailwindcss: 4.3.5
+
   '@tybys/wasm-util@0.10.5':
     dependencies:
       tslib: 2.9.1
@@ -6839,6 +7456,8 @@ snapshots:
       nth-check: 3.0.1
 
   css-what@8.1.0: {}
+
+  cssesc@3.0.0: {}
 
   data-urls@8.0.0(@noble/hashes@1.8.2):
     dependencies:
@@ -8512,6 +9131,11 @@ snapshots:
   postcss-safe-parser@7.1.0(postcss@8.5.35):
     dependencies:
       postcss: 8.5.35
+
+  postcss-selector-parser@6.0.10:
+    dependencies:
+      cssesc: 3.0.0
+      util-deprecate: 1.0.2
 
   postcss@8.5.35:
     dependencies:
