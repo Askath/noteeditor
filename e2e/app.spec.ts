@@ -6,7 +6,11 @@ test('launches the application without accessibility violations', async () => {
 
   try {
     const window = await app.firstWindow();
-    await expect(window.getByRole('heading', { name: 'Hello, noteeditor' })).toBeVisible();
+    await expect(window.getByRole('heading', { name: 'Noteeditor', level: 1 })).toBeVisible();
+    const editor = window.getByRole('textbox', { name: 'Markdown editor' });
+    await expect(editor).toBeVisible();
+    await editor.fill('# A note');
+    await expect(editor).toContainText('# A note');
 
     const results = await new AxeBuilder({ page: window }).setLegacyMode().analyze();
     expect(results.violations).toEqual([]);

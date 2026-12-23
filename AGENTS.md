@@ -18,6 +18,7 @@ See `spec/architecture.md` for the target architecture. The app is macOS-first a
 - Route note reads and writes through a shared note service. Angular uses a narrow Electron preload/IPC API; the MCP server uses the same service. Note operations include a project ID; updates check an expected revision.
 - Keep typing responsive: avoid copying the editor document into Angular state on every keystroke, debounce saves and preview updates, virtualize long lists, and keep database work off the renderer's main thread.
 - Mobile, cloud hosting, and synchronization are future work. MCP transport and its connection to the app remain undecided.
+- use Tailwind for stypling
 
 ## Build, Test, and Development Commands
 

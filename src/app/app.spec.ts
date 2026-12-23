@@ -2,22 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
+  it('mounts and destroys the editor', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, noteeditor');
+    expect(host.querySelector('[aria-label="Markdown editor"]')).toBeTruthy();
+    fixture.destroy();
+    expect(host.querySelector('.cm-editor')).toBeNull();
   });
 });

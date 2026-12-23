@@ -1,4 +1,5 @@
 allowBuilds:
+  '@docmd/engine-rust': true
   '@parcel/watcher': true
   electron-winstaller: true
   esbuild: true

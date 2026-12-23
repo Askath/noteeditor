@@ -18,6 +18,7 @@ Project is supposed to be build on Angular with electron, sqlite and remark
   - side by side
   - edit view
   - reading view (preview)
+- down the line vim mode
 
 ## Out of scope
 
@@ -30,8 +31,15 @@ Describe the main interaction and important failure cases.
 
 ## Acceptance criteria
 
-- [ ] Given <starting state>, when <action>, then <observable result>.
-- [ ] ...
+### 0.1
+
+- [x] App should open in a basic markdown editor (no preview render yet)
+  - remove example code from angular
+  - set up codemirror
+- [x] I should be able to type into it
+- [x] above the editor shoudl be a header with the app name in it. it shuold be an h1 to fix the axe test error
+- [ ] I should be able to cmd+s for save to save the file
+- [ ] if file is not saved yet, show modal to save
 
 ## Constraints
 
