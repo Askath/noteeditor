@@ -109,6 +109,8 @@ Describe the main interaction and important failure cases.
 ### 0.7 database integration like architecture
 
 - [ ] figure out the how
+- [ ] newly opened files should be imported/copied into the database
+  - for example I open a file in a random folder in my pc
 
 ### 0.8 settings
 
