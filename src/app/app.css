@@ -19,3 +19,7 @@
 :host ::ng-deep .cm-editor.cm-focused {
   outline: none;
 }
+
+:host ::ng-deep .cm-gutters {
+  border-right: 0;
+}

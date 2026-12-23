@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { EditorView } from '@codemirror/view';
+import type { WritableSignal } from '@angular/core';
 import { App } from './app';
 
 describe('App', () => {
@@ -63,5 +65,35 @@ describe('App', () => {
     expect(footer).toBeTruthy();
     expect(footer?.textContent?.trim()).toBe('');
     fixture.destroy();
+  });
+
+  it('updates preview during continuous edits and stops updating when idle', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const view = EditorView.findFromDOM(host.querySelector('.cm-editor')!);
+    if (!view) throw new Error('Editor not found');
+    const preview = Reflect.get(
+      fixture.componentInstance,
+      'previewMarkdown',
+    ) as WritableSignal<string>;
+    const setPreview = vi.spyOn(preview, 'set');
+    vi.useFakeTimers();
+    try {
+      view.dispatch({ changes: { from: 0, insert: 'a' } });
+      vi.advanceTimersByTime(100);
+      view.dispatch({ changes: { from: 1, insert: 'b' } });
+      vi.advanceTimersByTime(100);
+      expect(preview()).toBe('ab');
+      view.dispatch({ changes: { from: 2, insert: 'c' } });
+      vi.advanceTimersByTime(200);
+      expect(preview()).toBe('abc');
+      expect(setPreview).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(1000);
+      expect(setPreview).toHaveBeenCalledTimes(2);
+    } finally {
+      fixture.destroy();
+      vi.useRealTimers();
+    }
   });
 });

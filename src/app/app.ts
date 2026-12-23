@@ -6,6 +6,7 @@ import { keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { Sidebar } from './features/layout/sidebar/sidebar';
 import { Footer } from './features/layout/footer/footer';
+import { Preview } from './features/preview/preview';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
 
@@ -21,7 +22,7 @@ declare global {
 
 @Component({
   selector: 'app-root',
-  imports: [Sidebar, Footer, SaveDialog, UnsavedDialog],
+  imports: [Sidebar, Footer, Preview, SaveDialog, UnsavedDialog],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
@@ -31,6 +32,7 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly editable = new Compartment();
   private editor?: EditorView;
+  private previewTimer?: ReturnType<typeof setTimeout>;
   private saved = false;
   private saving = false;
   private revision = 0;
@@ -40,6 +42,7 @@ export class App implements AfterViewInit, OnDestroy {
   protected readonly dirty = signal(false);
   protected readonly error = signal('');
   protected readonly title = signal('Untitled');
+  protected readonly previewMarkdown = signal('');
   protected readonly isMac =
     (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
 
@@ -71,6 +74,12 @@ export class App implements AfterViewInit, OnDestroy {
           if (update.docChanged) {
             this.revision++;
             this.dirty.set(true);
+            if (this.previewTimer === undefined) {
+              this.previewTimer = setTimeout(() => {
+                this.previewTimer = undefined;
+                this.previewMarkdown.set(this.editor?.state.doc.toString() ?? '');
+              }, 200);
+            }
           }
         }),
       ],
@@ -127,6 +136,9 @@ export class App implements AfterViewInit, OnDestroy {
     try {
       await window.electronAPI.newNote();
       this.editor.setState(this.createEditorState());
+      clearTimeout(this.previewTimer);
+      this.previewTimer = undefined;
+      this.previewMarkdown.set('');
       this.saved = false;
       this.revision = 0;
       this.dirty.set(false);
@@ -166,6 +178,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.previewTimer);
     this.editor?.destroy();
   }
 }

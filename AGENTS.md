@@ -78,6 +78,7 @@ Write functional, maintainable, performant, and accessible code following Angula
   - `NgOptimizedImage` does not work for inline base64 images.
 - add tests for new components
 - use composition over inheritance, but build small components
+- Templates always in its own file
 
 ## Accessibility Requirements
 
