@@ -4,7 +4,7 @@
 
 - `src/main.ts` bootstraps the Angular application. Components, routes, and configuration live in `src/app/`.
 - Keep component templates and styles beside their TypeScript files. Global styles live in `src/styles.css`.
-- Place static assets in `public/` and project specifications in `spec/`. Electron's main process starts in `main.js`.
+- Place static assets in `public/` and project specifications in `docs/spec.md`. Electron's main process starts in `main.js`.
 - Keep unit tests beside their source files using the `*.spec.ts` suffix.
 - Check `spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
 - After planning work, write the plan as a Markdown file in `docs/` so the user can review it.
