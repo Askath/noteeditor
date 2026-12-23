@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-sidebar',
@@ -8,6 +8,13 @@ import { Component, input } from '@angular/core';
       <div class="mb-2 px-4 py-3">
         <h1 class="m-0 text-xl font-semibold leading-snug text-gray-100">Noteeditor</h1>
       </div>
+      <button
+        type="button"
+        (click)="newNote.emit()"
+        class="mx-4 mt-2 flex items-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <span aria-hidden="true" class="text-lg leading-none">+</span> New note
+      </button>
       <section class="mt-6" aria-labelledby="recent-files-heading">
         <h2
           id="recent-files-heading"
@@ -55,6 +62,7 @@ import { Component, input } from '@angular/core';
 })
 export class Sidebar {
   readonly isMac = input(false);
+  readonly newNote = output();
   protected readonly recentFiles = ['Meeting notes', 'Project plan'];
   protected readonly commonTags = ['Ideas', 'Work'];
 }

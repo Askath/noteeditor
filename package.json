@@ -26,6 +26,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.4",
     "@docmd/plugin-ai": "0.10.3",
     "@docmd/plugin-git": "0.10.3",

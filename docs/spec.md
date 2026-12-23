@@ -46,10 +46,10 @@ Describe the main interaction and important failure cases.
 
 ### 0.2 Sidebar
 
-- [ ] Sidebar should probably be its own component
-- [ ] App should have a basic side bar on the left https://www.material-tailwind.com/blocks/sidebars
-- [ ] header should be remove
-- [ ] H1 Title with app name should be at the top of the sidebar
+- [x] Sidebar should probably be its own component
+- [x] App should have a basic side bar on the left https://www.material-tailwind.com/blocks/sidebars
+- [x] header should be remove
+- [x] H1 Title with app name should be at the top of the sidebar
 - [ ] sidebar is minimized and can be slid in by a hamburger menu
 - [ ] sidebar should have the following three headers inside
   - recent files
@@ -58,8 +58,8 @@ Describe the main interaction and important failure cases.
 - [ ] create new note button opens a new empty note
   - if current open file not saved, ask to save
   - plus icon
-- [ ] add dummy data for now for recent files and common tags
-- [ ] tags should be badges
+- [x] add dummy data for now for recent files and common tags
+- [x] tags should be badges
 
 ### 0.3 small footer
 

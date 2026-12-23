@@ -41,6 +41,10 @@ app.on('activate', () => {
 });
 
 const notePaths = new Map();
+ipcMain.handle('new-note', (event) => {
+  if (!BrowserWindow.fromWebContents(event.sender)) throw new Error('Window not found');
+  notePaths.delete(event.sender.id);
+});
 ipcMain.handle('save-note', async (event, { content, title }) => {
   if (typeof content !== 'string' || (title !== undefined && typeof title !== 'string')) {
     throw new Error('Invalid save request');

@@ -25,7 +25,7 @@ describe('App', () => {
     expect(sidebar?.textContent).toContain('Most common tags');
     expect(sidebar?.textContent).toContain('Meeting notes');
     expect(sidebar?.textContent).toContain('Ideas');
-    expect(sidebar?.querySelector('button, a')).toBeNull();
+    expect(sidebar?.querySelector('button')?.textContent).toContain('New note');
     expect(host.querySelector('main [aria-label="Markdown editor"]')).toBeTruthy();
     fixture.destroy();
   });
@@ -36,7 +36,8 @@ describe('App', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('[aria-label="Markdown editor"]')).toBeTruthy();
-    expect(host.querySelector('app-save-dialog dialog')).toBeTruthy();
+    expect(host.querySelector('app-save-dialog app-dialog dialog')).toBeTruthy();
+    expect(host.querySelector('app-unsaved-dialog app-dialog dialog')).toBeTruthy();
     fixture.destroy();
     expect(host.querySelector('.cm-editor')).toBeNull();
   });

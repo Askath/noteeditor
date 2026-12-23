@@ -1,15 +1,18 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
 import { markdown } from '@codemirror/lang-markdown';
+import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { Sidebar } from './sidebar';
 import { SaveDialog } from './save-dialog';
+import { UnsavedDialog } from './unsaved-dialog';
 
 declare global {
   interface Window {
     electronAPI: {
       readonly isMac: boolean;
+      newNote: () => Promise<void>;
       saveNote: (content: string, title?: string) => Promise<boolean>;
     };
   }
@@ -17,28 +20,40 @@ declare global {
 
 @Component({
   selector: 'app-root',
-  imports: [Sidebar, SaveDialog],
+  imports: [Sidebar, SaveDialog, UnsavedDialog],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App implements AfterViewInit, OnDestroy {
   private readonly editorHost = viewChild.required<ElementRef<HTMLElement>>('editorHost');
   private readonly saveDialog = viewChild.required(SaveDialog);
+  private readonly unsavedDialog = viewChild.required(UnsavedDialog);
+  private readonly editable = new Compartment();
   private editor?: EditorView;
   private saved = false;
   private saving = false;
   private revision = 0;
+  private switching = false;
+  private newAfterSave = false;
   protected readonly dirty = signal(false);
   protected readonly error = signal('');
+  protected readonly title = signal('Untitled');
   protected readonly isMac =
     (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
 
   ngAfterViewInit(): void {
     this.editor = new EditorView({
       parent: this.editorHost().nativeElement,
+      state: this.createEditorState(),
+    });
+  }
+
+  private createEditorState(): EditorState {
+    return EditorState.create({
       extensions: [
         basicSetup,
         markdown(),
+        this.editable.of(EditorView.editable.of(true)),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor' }),
         keymap.of([
@@ -61,7 +76,8 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   protected requestSave(): void {
-    if (this.saving || this.saveDialog().open) return;
+    if (this.saving || this.switching || this.saveDialog().open || this.unsavedDialog().open)
+      return;
     this.error.set('');
     if (!this.saved) {
       this.saveDialog().show();
@@ -75,7 +91,52 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   protected cancelSave(): void {
+    this.newAfterSave = false;
     this.editor?.focus();
+  }
+
+  protected requestNewNote(): void {
+    if (this.saving || this.switching || this.saveDialog().open || this.unsavedDialog().open)
+      return;
+    if (this.dirty()) {
+      this.unsavedDialog().show();
+    } else {
+      void this.openNewNote();
+    }
+  }
+
+  protected saveBeforeNew(): void {
+    this.newAfterSave = true;
+    this.requestSave();
+  }
+
+  protected discardAndNew(): void {
+    void this.openNewNote();
+  }
+
+  protected cancelNewNote(): void {
+    this.editor?.focus();
+  }
+
+  private async openNewNote(): Promise<void> {
+    if (!this.editor || this.switching) return;
+    this.switching = true;
+    this.editor.dispatch({ effects: this.editable.reconfigure(EditorView.editable.of(false)) });
+    try {
+      await window.electronAPI.newNote();
+      this.editor.setState(this.createEditorState());
+      this.saved = false;
+      this.revision = 0;
+      this.dirty.set(false);
+      this.title.set('Untitled');
+      this.error.set('');
+    } catch {
+      this.error.set('Could not create a new note. Please try again.');
+      this.editor.dispatch({ effects: this.editable.reconfigure(EditorView.editable.of(true)) });
+    } finally {
+      this.switching = false;
+      this.editor.focus();
+    }
   }
 
   private async save(title?: string): Promise<void> {
@@ -86,7 +147,10 @@ export class App implements AfterViewInit, OnDestroy {
     try {
       if (await window.electronAPI.saveNote(content, title)) {
         this.saved = true;
+        if (title) this.title.set(title);
         this.dirty.set(this.revision !== revision);
+      } else {
+        this.error.set('Could not save the note. Please try again.');
       }
     } catch {
       this.error.set('Could not save the note. Please try again.');
@@ -94,6 +158,9 @@ export class App implements AfterViewInit, OnDestroy {
       this.saving = false;
       this.editor.focus();
     }
+    const openNew = this.newAfterSave && !this.dirty() && !this.error();
+    this.newAfterSave = false;
+    if (openNew) await this.openNewNote();
   }
 
   ngOnDestroy(): void {

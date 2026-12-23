@@ -1,14 +1,26 @@
 @if (isMac) {
   <div class="titlebar" aria-hidden="true"></div>
 }
-<app-sidebar [isMac]="isMac" />
+<app-sidebar [isMac]="isMac" (newNote)="requestNewNote()" />
 <main class="flex min-h-0 min-w-0 flex-1 flex-col" [class.pt-12]="isMac">
-  @if (dirty()) {
-    <span aria-live="polite" class="px-4 py-2">Unsaved changes</span>
-  }
+  <header class="border-b border-gray-200 px-4 py-3">
+    <h2 class="text-lg font-semibold">{{ title() }}</h2>
+    <div class="mt-1 flex items-center gap-2 text-xs text-gray-700">
+      <span class="rounded bg-gray-100 px-2 py-1">Ideas</span>
+      <span class="rounded bg-gray-100 px-2 py-1">Work</span>
+      @if (dirty()) {
+        <span aria-live="polite">Unsaved changes</span>
+      }
+    </div>
+  </header>
   @if (error()) {
     <p role="alert">{{ error() }}</p>
   }
   <div #editorHost class="min-h-0 flex-1"></div>
 </main>
 <app-save-dialog (submitted)="submitSave($event)" (canceled)="cancelSave()" />
+<app-unsaved-dialog
+  (saved)="saveBeforeNew()"
+  (discarded)="discardAndNew()"
+  (canceled)="cancelNewNote()"
+/>

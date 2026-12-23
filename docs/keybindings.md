@@ -1,0 +1,30 @@
+# Keyboard shortcuts
+
+These shortcuts work while the Markdown editor has focus. On macOS, use `Cmd` for `Mod`; on Windows and Linux, use `Ctrl`.
+
+## Noteeditor
+
+| Shortcut | Action                 |
+| -------- | ---------------------- |
+| `Mod+S`  | Save the current note. |
+
+There is no keyboard shortcut for creating a new note yet.
+
+## Editor
+
+CodeMirror's default shortcuts are also enabled. Common shortcuts include:
+
+| Shortcut                                                                   | Action                                        |
+| -------------------------------------------------------------------------- | --------------------------------------------- |
+| `Mod+Z`                                                                    | Undo.                                         |
+| `Cmd+Shift+Z` (macOS), `Ctrl+Y` (Windows/Linux), or `Ctrl+Shift+Z` (Linux) | Redo.                                         |
+| `Mod+F`                                                                    | Open search.                                  |
+| `Mod+G` / `Mod+Shift+G`                                                    | Find next / previous.                         |
+| `Mod+D`                                                                    | Select the next occurrence.                   |
+| `Mod+Alt+G`                                                                | Go to a line.                                 |
+| `Alt+Up` / `Alt+Down`                                                      | Move the current line up / down.              |
+| `Mod+[` / `Mod+]`                                                          | Decrease / increase indentation.              |
+| `Mod+Shift+K`                                                              | Delete the current line.                      |
+| `Escape`                                                                   | Close search or simplify multiple selections. |
+
+For the complete built-in bindings, see CodeMirror's [default commands](https://codemirror.net/6/docs/ref/#commands.defaultKeymap), [history](https://codemirror.net/6/docs/ref/#commands.historyKeymap), [search](https://codemirror.net/6/docs/ref/#search.searchKeymap), [folding](https://codemirror.net/6/docs/ref/#language.foldKeymap), [completion](https://codemirror.net/6/docs/ref/#autocomplete.completionKeymap), [bracket closing](https://codemirror.net/6/docs/ref/#autocomplete.closeBracketsKeymap), [lint](https://codemirror.net/6/docs/ref/#lint.lintKeymap), and [Markdown](https://codemirror.net/6/docs/ref/#lang-markdown.markdownKeymap) keymaps. Some actions depend on editor context or available diagnostics.
