@@ -1,5 +1,6 @@
 // main.js
 const { app, BrowserWindow } = require('electron');
+const url = require('url');
 const path = require('path');
 
 // Error Handling
@@ -16,7 +17,13 @@ function createWindow() {
       enableRemoteModule: false,
     },
   });
-  win.loadURL('http://localhost:4200');
+  win.loadURL(
+    url.format({
+      pathname: path.join(__dirname, 'dist/browser/index.html'),
+      protocol: 'file:',
+      slashes: true,
+    }),
+  );
 }
 // App Lifecycle
 app.whenReady().then(createWindow);
