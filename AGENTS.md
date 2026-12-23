@@ -36,6 +36,8 @@ Use pnpm, as configured in `angular.json` and `pnpm-lock.yaml`.
 
 Use two spaces, UTF-8, and a final newline. Use single quotes in TypeScript. Prettier uses a 100-character print width; ESLint checks Angular and TypeScript files. Follow existing names such as `app.routes.ts` and `app.spec.ts`. Use descriptive component and service names.
 Always wirite Tests before Code. Test driven development
+However, only execute the tests related to the issue before work, and all to verity afterwards
+try to take screenshots to verify your work
 
 ## Testing Guidelines
 

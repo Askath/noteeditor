@@ -2,14 +2,18 @@
   <div class="titlebar" aria-hidden="true"></div>
 }
 <app-sidebar [isMac]="isMac" [expanded]="sidebarOpen()" (newNote)="requestNewNote()" />
-<div class="shrink-0" [class.w-12]="!sidebarOpen()" [class.w-0]="sidebarOpen()">
+<div
+  class="shrink-0 transition-[width] duration-200 motion-reduce:transition-none"
+  [class.w-12]="!sidebarOpen()"
+  [class.w-0]="sidebarOpen()"
+>
   <button
     type="button"
     aria-label="Toggle sidebar"
     aria-controls="sidebar"
     [attr.aria-expanded]="sidebarOpen()"
     (click)="sidebarOpen.set(!sidebarOpen())"
-    class="absolute left-2 top-3 z-10 rounded p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+    class="absolute left-2 top-3 z-10 rounded p-1.5 transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2"
     [class.top-15]="isMac"
     [class.text-gray-700]="!sidebarOpen()"
     [class.hover:bg-gray-100]="!sidebarOpen()"

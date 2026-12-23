@@ -86,6 +86,14 @@ test('launches the application without accessibility violations', async () => {
       await expect(titlebar).toHaveCount(0);
     }
     await expect(sidebar.getByRole('heading', { name: 'Noteeditor', level: 1 })).toBeVisible();
+    const buttonBox = await toggle.boundingBox();
+    const headingBox = await sidebar
+      .getByRole('heading', { name: 'Noteeditor', level: 1 })
+      .boundingBox();
+    expect(headingBox!.x).toBeGreaterThan(buttonBox!.x + buttonBox!.width);
+    expect(
+      Math.abs(headingBox!.y + headingBox!.height / 2 - buttonBox!.y - buttonBox!.height / 2),
+    ).toBeLessThan(3);
     await expect(sidebar.getByRole('heading', { name: 'Recent files' })).toBeVisible();
     await expect(sidebar.getByRole('heading', { name: 'Most common tags' })).toBeVisible();
     await expect(sidebar.getByText('Meeting notes')).toBeVisible();
@@ -103,6 +111,63 @@ test('launches the application without accessibility violations', async () => {
     await expect
       .poll(async () => (await editor.boundingBox())!.width)
       .toBeCloseTo(collapsedWidth, 0);
+  } finally {
+    await app.close();
+  }
+});
+
+test('keeps the sidebar toggle clear of the note title while animating', async () => {
+  const app = await electron.launch({ args: ['.'] });
+  try {
+    const window = await app.firstWindow();
+    const toggle = window.getByRole('button', { name: 'Toggle sidebar' });
+    for (const expanded of [true, false]) {
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', String(expanded));
+      const transitions = await window.evaluate(async () => {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+        const animations = document
+          .getAnimations()
+          .filter(
+            (animation) =>
+              animation instanceof CSSTransition && animation.transitionProperty === 'width',
+          );
+        for (const animation of animations) animation.pause();
+        const color = document
+          .getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition && animation.transitionProperty === 'color',
+          );
+        color?.pause();
+        return { width: animations.length, color: !!color };
+      });
+      expect(transitions).toEqual({ width: 2, color: true });
+      for (const time of [20, 100, 180]) {
+        await window.evaluate((currentTime) => {
+          for (const animation of document.getAnimations()) {
+            if (animation instanceof CSSTransition && animation.transitionProperty === 'width') {
+              animation.currentTime = currentTime;
+            }
+          }
+        }, time);
+        const button = await toggle.boundingBox();
+        const title = await window.getByRole('heading', { name: 'Untitled' }).boundingBox();
+        expect(title!.x).toBeGreaterThanOrEqual(button!.x + button!.width);
+      }
+      await window.evaluate(() => {
+        for (const animation of document.getAnimations()) {
+          if (
+            animation instanceof CSSTransition &&
+            ['width', 'color'].includes(animation.transitionProperty)
+          ) {
+            animation.finish();
+          }
+        }
+      });
+    }
   } finally {
     await app.close();
   }
