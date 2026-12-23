@@ -77,6 +77,7 @@ Describe the main interaction and important failure cases.
 - [ ] Side by side view should scroll syncronized
 - [ ] cmd+e should toggle between edit and preview
 - [ ] cmd+p should open split
+- [ ] update keybinding doc
 
 ### 0.4 Editor
 
