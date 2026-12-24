@@ -248,8 +248,12 @@ test('validates editor preferences and persists them across library sessions', (
   const root = directory(t);
   using db = new DatabaseSync(join(root, 'notes.sqlite'));
   let library = openLibrary(root);
-  assert.deepEqual(library.getEditorPreferences(), { fontFamily: 'default', fontSize: 14 });
-  const preferences = { fontFamily: 'menlo', fontSize: 21 };
+  assert.deepEqual(library.getEditorPreferences(), {
+    fontFamily: 'default',
+    fontSize: 14,
+    theme: 'dark',
+  });
+  const preferences = { fontFamily: 'menlo', fontSize: 21, theme: 'dark' };
   library.saveEditorPreferences(preferences);
   for (const invalid of [
     null,
@@ -266,8 +270,31 @@ test('validates editor preferences and persists them across library sessions', (
   try {
     assert.deepEqual(library.getEditorPreferences(), preferences);
     db.prepare('UPDATE settings SET value = ? WHERE key = ?').run('corrupt', 'editor-preferences');
-    assert.deepEqual(library.getEditorPreferences(), { fontFamily: 'default', fontSize: 14 });
+    assert.deepEqual(library.getEditorPreferences(), {
+      fontFamily: 'default',
+      fontSize: 14,
+      theme: 'dark',
+    });
   } finally {
     library.close();
   }
+});
+
+test('persists theme and upgrades legacy font preferences', (t) => {
+  const root = directory(t);
+  let library = openLibrary(root);
+  library.saveEditorPreferences({ fontFamily: 'menlo', fontSize: 18 });
+  assert.equal(library.getEditorPreferences().theme, 'dark');
+  library.saveEditorPreferences({ fontFamily: 'menlo', fontSize: 18, theme: 'light' });
+  library.close();
+  library = openLibrary(root);
+  t.after(() => library.close());
+  assert.deepEqual(library.getEditorPreferences(), {
+    fontFamily: 'menlo',
+    fontSize: 18,
+    theme: 'light',
+  });
+  assert.throws(() =>
+    library.saveEditorPreferences({ fontFamily: 'menlo', fontSize: 18, theme: '../invalid' }),
+  );
 });

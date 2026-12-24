@@ -12,7 +12,7 @@ import { Dialog } from '../dialog';
         <button
           type="button"
           (click)="choose('save')"
-          class="rounded bg-blue-700 px-3 py-2 text-white"
+          class="rounded bg-accent px-3 py-2 text-on-accent"
         >
           Save
         </button>

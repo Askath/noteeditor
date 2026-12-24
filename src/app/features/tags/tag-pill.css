@@ -1,0 +1,49 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+  border: 1px solid var(--pill-border);
+  border-radius: 9999px;
+  padding: 0.2rem 0.65rem;
+  background: var(--pill-fill);
+  color: var(--pill-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:host([data-color='rose']) {
+  --pill-fill: var(--tag-rose-fill);
+  --pill-border: var(--tag-rose-border);
+  --pill-text: var(--tag-rose-text);
+}
+
+:host([data-color='amber']) {
+  --pill-fill: var(--tag-amber-fill);
+  --pill-border: var(--tag-amber-border);
+  --pill-text: var(--tag-amber-text);
+}
+
+:host([data-color='teal']) {
+  --pill-fill: var(--tag-teal-fill);
+  --pill-border: var(--tag-teal-border);
+  --pill-text: var(--tag-teal-text);
+}
+
+:host([data-color='blue']) {
+  --pill-fill: var(--tag-blue-fill);
+  --pill-border: var(--tag-blue-border);
+  --pill-text: var(--tag-blue-text);
+}
+
+:host([data-color='violet']) {
+  --pill-fill: var(--tag-violet-fill);
+  --pill-border: var(--tag-violet-border);
+  --pill-text: var(--tag-violet-text);
+}
+
+:host([data-color='orange']) {
+  --pill-fill: var(--tag-orange-fill);
+  --pill-border: var(--tag-orange-border);
+  --pill-text: var(--tag-orange-text);
+}

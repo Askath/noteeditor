@@ -7,4 +7,8 @@ export const editorFonts = [
   { id: 'courier-new', label: 'Courier New', family: '"Courier New", Courier, monospace' },
 ] satisfies { id: EditorPreferences['fontFamily']; label: string; family: string }[];
 
-export const defaultEditorPreferences: EditorPreferences = { fontFamily: 'default', fontSize: 14 };
+export const defaultEditorPreferences: EditorPreferences = {
+  fontFamily: 'default',
+  fontSize: 14,
+  theme: 'dark',
+};

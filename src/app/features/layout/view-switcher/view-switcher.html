@@ -1,7 +1,7 @@
 <div
   role="group"
   aria-label="Editor view"
-  class="inline-flex overflow-hidden rounded-lg border border-gray-300 bg-white"
+  class="inline-flex overflow-hidden rounded-lg border border-line bg-canvas"
 >
   <button
     type="button"
@@ -9,8 +9,8 @@
     title="Editor only"
     [attr.aria-pressed]="mode() === 'editor'"
     (click)="mode.set('editor')"
-    class="px-3 py-1.5 text-gray-700 hover:bg-gray-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
-    [class.bg-gray-200]="mode() === 'editor'"
+    class="px-3 py-1.5 text-muted hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    [class.bg-surface]="mode() === 'editor'"
   >
     <svg
       aria-hidden="true"
@@ -31,8 +31,8 @@
     title="Side-by-side"
     [attr.aria-pressed]="mode() === 'split'"
     (click)="mode.set('split')"
-    class="border-x border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
-    [class.bg-gray-200]="mode() === 'split'"
+    class="border-x border-line px-3 py-1.5 text-muted hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    [class.bg-surface]="mode() === 'split'"
   >
     <svg
       aria-hidden="true"
@@ -54,8 +54,8 @@
     title="Preview only"
     [attr.aria-pressed]="mode() === 'preview'"
     (click)="mode.set('preview')"
-    class="px-3 py-1.5 text-gray-700 hover:bg-gray-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
-    [class.bg-gray-200]="mode() === 'preview'"
+    class="px-3 py-1.5 text-muted hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    [class.bg-surface]="mode() === 'preview'"
   >
     <svg
       aria-hidden="true"

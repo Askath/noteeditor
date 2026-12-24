@@ -15,11 +15,11 @@
     (click)="sidebarOpen.set(!sidebarOpen())"
     class="absolute left-2 top-3 z-10 rounded p-1.5 transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2"
     [class.top-15]="isMac"
-    [class.text-gray-700]="!sidebarOpen()"
-    [class.hover:bg-gray-100]="!sidebarOpen()"
+    [class.text-muted]="!sidebarOpen()"
+    [class.hover:bg-surface]="!sidebarOpen()"
     [class.focus-visible:outline-gray-900]="!sidebarOpen()"
-    [class.text-gray-100]="sidebarOpen()"
-    [class.hover:bg-gray-700]="sidebarOpen()"
+    [class.text-ink]="sidebarOpen()"
+    [class.hover:bg-sidebar]="sidebarOpen()"
     [class.focus-visible:outline-white]="sidebarOpen()"
   >
     <svg
@@ -43,6 +43,9 @@
       class="block"
       [style.--toolbar-start]="isMac && !sidebarOpen() ? '2.5rem' : '0.5rem'"
       [(mode)]="viewMode"
+      [dark]="darkTheme()"
+      [savingTheme]="savingTheme()"
+      (themeToggled)="toggleTheme()"
       (newNote)="requestNewNote()"
     />
   </div>
@@ -50,9 +53,9 @@
     <div>
       <h2 class="text-lg font-semibold">{{ title() }}</h2>
       @if (activeNoteTags().length || dirty()) {
-        <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-gray-700">
+        <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
           @for (tag of activeNoteTags(); track tag) {
-            <span class="rounded-full bg-sky-100 px-2 py-0.5 text-sky-900">{{ tag }}</span>
+            <app-tag-pill [name]="tag" />
           }
           @if (dirty()) {
             <span aria-live="polite">Unsaved changes</span>
@@ -88,6 +91,7 @@
         #previewHost
         tabindex="0"
         [markdown]="previewMarkdown()"
+        [theme]="editorPreferences().theme ?? 'dark'"
         [style.display]="viewMode() === 'editor' ? 'none' : null"
       />
     }

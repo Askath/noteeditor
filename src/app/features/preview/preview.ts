@@ -1,3 +1,4 @@
+import { resolveTheme } from '../../themes/themes';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import rehypeSanitize from 'rehype-sanitize';
@@ -45,6 +46,7 @@ function labelTaskCheckboxes(node: HtmlNode): void {
 export class Preview {
   private readonly sanitizer = inject(DomSanitizer);
   readonly markdown = input('');
+  readonly theme = input('dark');
   readonly html = signal<SafeHtml | null>(null);
 
   private readonly processor = markdownToHtml().use(decoratePreview).use(rehypeStringify);
@@ -53,6 +55,7 @@ export class Preview {
   constructor() {
     effect((onCleanup) => {
       const md = this.markdown();
+      this.theme();
       let cancelled = false;
 
       // Verhindert Race Conditions, falls sich markdown schnell hintereinander ändert
@@ -103,6 +106,7 @@ export class Preview {
     if (diagrams.length) {
       const mermaid = await import('mermaid');
       mermaid.default.initialize({
+        theme: resolveTheme(this.theme()).dark ? 'dark' : 'default',
         securityLevel: 'strict',
         startOnLoad: false,
         suppressErrorRendering: true,

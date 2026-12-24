@@ -29,3 +29,21 @@ describe('Toolbar', () => {
     fixture.destroy();
   });
 });
+
+it('emits theme toggle and exposes current dark mode', () => {
+  const fixture = TestBed.createComponent(Toolbar);
+  const toggled = vi.fn();
+  fixture.componentInstance.themeToggled.subscribe(toggled);
+  fixture.componentRef.setInput('dark', true);
+  fixture.detectChanges();
+  const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+    '[aria-label="Dark mode"]',
+  );
+  expect(button?.getAttribute('aria-pressed')).toBe('true');
+  button?.click();
+  expect(toggled).toHaveBeenCalledOnce();
+  fixture.componentRef.setInput('dark', false);
+  fixture.detectChanges();
+  expect(button?.getAttribute('aria-pressed')).toBe('false');
+  fixture.destroy();
+});

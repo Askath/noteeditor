@@ -120,9 +120,10 @@ Describe the main interaction and important failure cases.
 
 ### 0.8 settings
 
-- [ ] a settings window, menu opens from a symbol in the sidebar next to the window title bar
-  - [ ] Theme settings - [ ] empty, but create page for theme selection
-  - [ ] Font settings
+- [x] a settings window, menu opens from a symbol in the sidebar next to the window title bar
+  - [x] Theme settings
+  - [x] empty, but create page for theme selection
+  - [x] Font settings
     - size and font
 
 ### 0.9 tagging system

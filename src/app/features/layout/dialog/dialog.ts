@@ -7,7 +7,7 @@ import { Component, ElementRef, input, output, viewChild } from '@angular/core';
       #dialog
       [attr.aria-labelledby]="labelledBy()"
       (cancel)="cancel($event)"
-      class="m-auto rounded border border-gray-300 p-6"
+      class="m-auto rounded border border-line p-6"
     >
       <ng-content />
     </dialog>

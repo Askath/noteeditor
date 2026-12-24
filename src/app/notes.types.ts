@@ -1,6 +1,7 @@
 export interface EditorPreferences {
   fontFamily: 'default' | 'menlo' | 'consolas' | 'courier-new';
   fontSize: number;
+  theme?: string;
 }
 
 export interface Project {

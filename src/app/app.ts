@@ -1,3 +1,4 @@
+import { TagPill } from './features/tags/tag-pill';
 import {
   AfterViewInit,
   Component,
@@ -21,7 +22,7 @@ import type { ViewMode } from './features/layout/view-switcher/view-switcher';
 import { Preview } from './features/preview/preview';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
-import { materialLight } from '@fsegurai/codemirror-theme-bundle';
+import { resolveTheme } from './themes/themes';
 import { mapScrollPosition, type ScrollAnchor } from './features/preview/scroll-sync';
 
 import { ImportDialog } from './features/layout/dialog/import-dialog/import-dialog';
@@ -52,6 +53,7 @@ type EditorAction =
   selector: 'app-root',
   imports: [
     Sidebar,
+    TagPill,
     Footer,
     Toolbar,
     Preview,
@@ -79,6 +81,12 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly projectDialog = viewChild.required(ProjectDialog);
   private readonly projectExplorer = viewChild.required(ProjectExplorer);
   private readonly api = window.electronAPI;
+  private readonly themeCompartment = new Compartment();
+  private readonly appearanceEffect = effect(() => {
+    const theme = resolveTheme(this.editorPreferences().theme);
+    document.documentElement.dataset['theme'] = theme.id;
+    this.editor?.dispatch({ effects: this.themeCompartment.reconfigure(theme.editor) });
+  });
   private readonly editable = new Compartment();
   private loadingEditorPreferences?: Promise<void>;
   protected readonly editorPreferences = signal(defaultEditorPreferences);
@@ -307,7 +315,7 @@ export class App implements AfterViewInit, OnDestroy {
       extensions: [
         basicSetup,
         markdown(),
-        materialLight,
+        this.themeCompartment.of(resolveTheme(this.editorPreferences().theme).editor),
         this.editable.of(EditorView.editable.of(true)),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor' }),
@@ -362,6 +370,24 @@ export class App implements AfterViewInit, OnDestroy {
   protected async showSettings(): Promise<void> {
     await this.loadingEditorPreferences;
     if (this.sidebarOpen() && !this.busy) this.settingsDialog().show(this.editorPreferences());
+  }
+
+  protected readonly savingTheme = signal(false);
+  protected readonly darkTheme = computed(() => resolveTheme(this.editorPreferences().theme).dark);
+
+  protected async toggleTheme(): Promise<void> {
+    await this.loadingEditorPreferences;
+    if (this.savingTheme()) return;
+    const preferences = { ...this.editorPreferences(), theme: this.darkTheme() ? 'light' : 'dark' };
+    this.savingTheme.set(true);
+    try {
+      await this.api?.saveEditorPreferences(preferences);
+      this.editorPreferences.set(preferences);
+    } catch {
+      this.error.set('Could not save theme. Try again.');
+    } finally {
+      this.savingTheme.set(false);
+    }
   }
 
   protected applyEditorPreferences(preferences: EditorPreferences): void {

@@ -61,3 +61,44 @@ test('applies editor typography, keeps undo history, and restores preferences on
     await app.close();
   }
 });
+
+test('switches application themes and retains the draft', async ({
+  window,
+  editorPage,
+}, testInfo) => {
+  await editorPage.editor.fill('# Reading\n\nSome **Markdown** and `code`.');
+  for (const [label, id] of [
+    ['Paper Light', 'light'],
+    ['Monokai Pro', 'dark'],
+  ]) {
+    const { dialog } = await openSettings(window);
+    await dialog.getByRole('button', { name: 'Theme', exact: true }).click();
+    await dialog.getByRole('radio', { name: new RegExp(label) }).check();
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(window.locator('html')).toHaveAttribute('data-theme', id);
+    await expect(editorPage.editor).toContainText('Reading');
+    await expectNoAccessibilityViolations(window);
+    await window.screenshot({ path: testInfo.outputPath(id + '.png') });
+  }
+});
+
+test('toolbar toggles theme and settings reflects the saved selection', async ({
+  window,
+  editorPage,
+}, testInfo) => {
+  await editorPage.editor.fill('Unsaved toolbar draft');
+  const toggle = window.getByRole('button', { name: 'Dark mode', exact: true });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(window.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(editorPage.editor).toContainText('Unsaved toolbar draft');
+  const { dialog } = await openSettings(window);
+  await dialog.getByRole('button', { name: 'Theme', exact: true }).click();
+  await expect(dialog.getByRole('radio', { name: /Paper Light/ })).toBeChecked();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('toolbar-theme.png') });
+});

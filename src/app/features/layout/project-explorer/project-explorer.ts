@@ -1,3 +1,4 @@
+import { TagPill } from '../../tags/tag-pill';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -31,7 +32,7 @@ const noteDragType = 'application/x-noteeditor-note';
 
 @Component({
   selector: 'app-project-explorer',
-  imports: [DatePipe, Dialog, NgTemplateOutlet],
+  imports: [DatePipe, Dialog, NgTemplateOutlet, TagPill],
   templateUrl: './project-explorer.html',
   host: {
     class: 'shrink-0 border-gray-200',

@@ -10,7 +10,7 @@
           id="project-name"
           #projectField
           required
-          class="block w-full rounded border border-gray-500 p-2"
+          class="block w-full rounded border border-line p-2"
         />
         <ng-container *ngTemplateOutlet="buttons; context: { $implicit: 'Create project' }" />
       </form>
@@ -21,7 +21,7 @@
           id="existing-project"
           #projectField
           required
-          class="block w-full rounded border border-gray-500 p-2"
+          class="block w-full rounded border border-line p-2"
         >
           @for (project of projects(); track project.id) {
             <option [value]="project.id" [selected]="project.id === currentProjectId()">
@@ -37,13 +37,13 @@
 
 <ng-template #buttons let-submitLabel>
   @if (error()) {
-    <p role="alert" class="mt-2 text-sm text-red-800">{{ error() }}</p>
+    <p role="alert" class="mt-2 text-sm text-danger">{{ error() }}</p>
   }
   <div class="mt-4 flex gap-3">
-    <button type="submit" class="rounded bg-blue-700 px-3 py-2 text-white">
+    <button type="submit" class="rounded bg-accent px-3 py-2 text-on-accent">
       {{ submitLabel }}
     </button>
-    <button type="button" class="rounded border border-gray-500 px-3 py-2" (click)="cancel()">
+    <button type="button" class="rounded border border-line px-3 py-2" (click)="cancel()">
       Cancel
     </button>
   </div>

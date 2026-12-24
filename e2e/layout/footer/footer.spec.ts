@@ -22,7 +22,7 @@ test('opens the project explorer to the left of the editor from the footer', asy
   const explorerBounds = await explorer.boundingBox();
   const editorBounds = await editorPage.editor.boundingBox();
   expect(explorerBounds!.x + explorerBounds!.width).toBeLessThanOrEqual(editorBounds!.x);
-  await expect(footer).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(footer).toHaveCSS('background-color', 'rgb(45, 42, 46)');
   const bounds = await footer.boundingBox();
   const viewportHeight = await window.evaluate(() => innerHeight);
   expect(bounds!.height).toBe(32);

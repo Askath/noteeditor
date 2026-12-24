@@ -15,7 +15,7 @@
       [value]="query()"
       (input)="updateQuery(search.value)"
       (keydown)="handleKey($event)"
-      class="w-full rounded border border-gray-500 px-3 py-2 focus:outline-2 focus:outline-sky-700"
+      class="w-full rounded border border-line px-3 py-2 focus:outline-2 focus:outline-sky-700"
     />
     @if (results().length) {
       <div
@@ -31,24 +31,24 @@
             tabindex="-1"
             [id]="'open-note-option-' + i"
             [attr.aria-selected]="i === activeIndex()"
-            [class.bg-sky-100]="i === activeIndex()"
-            class="block w-full cursor-pointer rounded px-3 py-2 text-left break-words hover:bg-sky-50"
+            [class.bg-surface]="i === activeIndex()"
+            class="block w-full cursor-pointer rounded px-3 py-2 text-left break-words hover:bg-surface"
             (click)="choose(result.id)"
           >
             <span class="block">{{ result.title }}</span>
-            <span class="block text-xs text-gray-700">{{ result.path }}</span>
+            <span class="block text-xs text-muted">{{ result.path }}</span>
           </button>
         }
       </div>
     } @else {
-      <p role="status" class="mt-3 text-sm text-gray-700">
+      <p role="status" class="mt-3 text-sm text-muted">
         {{ notes().length ? 'No matching notes.' : 'No notes in this project.' }}
       </p>
     }
     <div class="mt-4 flex justify-end">
       <button
         type="button"
-        class="rounded border border-gray-500 px-3 py-1.5 text-sm focus-visible:outline-2"
+        class="rounded border border-line px-3 py-1.5 text-sm focus-visible:outline-2"
         (click)="cancel()"
       >
         Cancel

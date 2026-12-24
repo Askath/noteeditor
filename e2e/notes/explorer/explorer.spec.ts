@@ -168,3 +168,38 @@ test('shows sample tags below the explorer note name and editor title', async ({
   await expectNoAccessibilityViolations(window);
   await window.screenshot({ path: testInfo.outputPath('sample-note-tags.png') });
 });
+
+test('uses consistent colored tag pills across locations and themes', async ({
+  window,
+}, testInfo) => {
+  const explorer = await openExplorer(window);
+  await explorer.getByRole('button', { name: /^Welcome to Noteeditor/ }).click();
+  await window.getByRole('button', { name: 'Toggle sidebar', exact: true }).click();
+  const header = window.locator('main > header app-tag-pill').filter({ hasText: /^\s*Ideas\s*$/ });
+  const sidebar = window.locator('app-sidebar app-tag-pill').filter({ hasText: /^\s*Ideas\s*$/ });
+  const row = explorer
+    .locator('app-tag-pill')
+    .filter({ hasText: /^\s*Ideas\s*$/ })
+    .first();
+  for (const theme of ['dark', 'light']) {
+    await expect(window.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(header).toHaveAttribute(
+      'data-color',
+      (await sidebar.getAttribute('data-color')) ?? '',
+    );
+    await expect(row).toHaveAttribute(
+      'data-color',
+      (await header.getAttribute('data-color')) ?? '',
+    );
+    const backgrounds = await Promise.all(
+      [header, sidebar, row].map((pill) =>
+        pill.evaluate((element) => getComputedStyle(element).backgroundColor),
+      ),
+    );
+    expect(new Set(backgrounds).size).toBe(1);
+    await expectNoAccessibilityViolations(window);
+    await window.screenshot({ path: testInfo.outputPath('tag-pills-' + theme + '.png') });
+    if (theme === 'dark')
+      await window.getByRole('button', { name: 'Dark mode', exact: true }).click();
+  }
+});

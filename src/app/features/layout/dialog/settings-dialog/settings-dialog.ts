@@ -1,3 +1,4 @@
+import { themes } from '../../../../themes/themes';
 import { Component, computed, ElementRef, output, signal, viewChild } from '@angular/core';
 import type { EditorPreferences } from '../../../../notes.types';
 import { Dialog } from '../dialog';
@@ -14,10 +15,12 @@ export class SettingsDialog {
 
   private readonly dialog = viewChild.required(Dialog);
   private readonly fontPage = viewChild.required<ElementRef<HTMLButtonElement>>('fontPage');
+  protected readonly themes = themes;
   protected readonly fonts = editorFonts;
   protected readonly page = signal<'font' | 'theme'>('font');
   protected readonly fontFamily = signal<EditorPreferences['fontFamily']>('default');
   protected readonly fontSize = signal(String(defaultEditorPreferences.fontSize));
+  protected readonly theme = signal('dark');
   protected readonly saving = signal(false);
   protected readonly error = signal('');
   protected readonly validSize = computed(() => {
@@ -31,6 +34,7 @@ export class SettingsDialog {
 
   show(preferences: EditorPreferences): void {
     this.page.set('font');
+    this.theme.set(preferences.theme ?? 'dark');
     this.fontFamily.set(preferences.fontFamily);
     this.fontSize.set(String(preferences.fontSize));
     this.error.set('');
@@ -51,7 +55,11 @@ export class SettingsDialog {
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (this.saving() || !this.validSize()) return;
-    const preferences = { fontFamily: this.fontFamily(), fontSize: Number(this.fontSize()) };
+    const preferences = {
+      fontFamily: this.fontFamily(),
+      fontSize: Number(this.fontSize()),
+      theme: this.theme(),
+    };
     this.saving.set(true);
     this.error.set('');
     try {

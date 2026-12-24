@@ -72,8 +72,8 @@ describe('SettingsDialog', () => {
     setSize('24');
     click('Save');
     await fixture.whenStable();
-    expect(save).toHaveBeenCalledWith({ fontFamily: 'default', fontSize: 24 });
-    expect(saved).toHaveBeenCalledWith({ fontFamily: 'default', fontSize: 24 });
+    expect(save).toHaveBeenCalledWith({ fontFamily: 'default', fontSize: 24, theme: 'dark' });
+    expect(saved).toHaveBeenCalledWith({ fontFamily: 'default', fontSize: 24, theme: 'dark' });
     expect(dialog.open).toBe(false);
   });
 

@@ -1,17 +1,13 @@
 <app-dialog labelledBy="settings-title" [cancelable]="!saving()" (canceled)="dismissed.emit()">
   <form class="w-96 max-w-[75vw]" (submit)="save($event)">
     <h2 id="settings-title" class="text-lg font-semibold">Settings</h2>
-    <div
-      role="group"
-      aria-label="Settings pages"
-      class="mt-3 flex gap-2 border-b border-gray-300 pb-2"
-    >
+    <div role="group" aria-label="Settings pages" class="mt-3 flex gap-2 border-b border-line pb-2">
       <button
         #fontPage
         type="button"
         [attr.aria-pressed]="page() === 'font'"
-        [class.bg-sky-100]="page() === 'font'"
-        class="rounded px-3 py-1.5 hover:bg-sky-50 focus-visible:outline-2"
+        [class.bg-surface]="page() === 'font'"
+        class="rounded px-3 py-1.5 hover:bg-surface focus-visible:outline-2"
         (click)="page.set('font')"
       >
         Font
@@ -19,8 +15,8 @@
       <button
         type="button"
         [attr.aria-pressed]="page() === 'theme'"
-        [class.bg-sky-100]="page() === 'theme'"
-        class="rounded px-3 py-1.5 hover:bg-sky-50 focus-visible:outline-2"
+        [class.bg-surface]="page() === 'theme'"
+        class="rounded px-3 py-1.5 hover:bg-surface focus-visible:outline-2"
         (click)="page.set('theme')"
       >
         Theme
@@ -38,7 +34,7 @@
               id="editor-font-family"
               [disabled]="saving()"
               (change)="selectFont(fontSelect.selectedIndex)"
-              class="w-full rounded border border-gray-500 px-2 py-1.5"
+              class="w-full rounded border border-line px-2 py-1.5"
             >
               @for (font of fonts; track font.id) {
                 <option [value]="font.id" [selected]="font.id === fontFamily()">
@@ -63,33 +59,51 @@
                 [value]="fontSize()"
                 [disabled]="saving()"
                 (input)="fontSize.set(size.value)"
-                class="w-20 rounded border border-gray-500 px-2 py-1.5"
+                class="w-20 rounded border border-line px-2 py-1.5"
               />
-              <span id="editor-font-size-hint" class="text-sm text-gray-700">10–32 px</span>
+              <span id="editor-font-size-hint" class="text-sm text-muted">10–32 px</span>
             </div>
           </div>
         </div>
       } @else {
         <h3 id="settings-page-title" class="font-semibold">Theme</h3>
+        <fieldset class="mt-4 grid grid-cols-2 gap-3">
+          <legend class="sr-only">Application appearance</legend>
+          @for (choice of themes; track choice.id) {
+            <label class="theme-card rounded-lg border p-3" [attr.data-theme]="choice.id">
+              <input
+                type="radio"
+                name="theme"
+                [value]="choice.id"
+                [checked]="theme() === choice.id"
+                [disabled]="saving()"
+                (change)="theme.set(choice.id)"
+              />
+              <span class="ml-2 font-semibold">{{ choice.label }}</span>
+              <span class="mt-4 block text-2xl">Aa</span>
+              <span class="mt-2 block text-sm">Markdown preview</span>
+            </label>
+          }
+        </fieldset>
       }
     </section>
 
     @if (error()) {
-      <p role="alert" class="mt-3 text-sm text-red-800">{{ error() }}</p>
+      <p role="alert" class="mt-3 text-sm text-danger">{{ error() }}</p>
     }
     <div class="mt-4 flex justify-end gap-2">
       <button
         type="button"
         [disabled]="saving()"
         (click)="cancel()"
-        class="rounded border border-gray-500 px-3 py-1.5 focus-visible:outline-2"
+        class="rounded border border-line px-3 py-1.5 focus-visible:outline-2"
       >
         Cancel
       </button>
       <button
         type="submit"
         [disabled]="saving() || !validSize()"
-        class="rounded bg-blue-700 px-3 py-1.5 text-white focus-visible:outline-2 disabled:bg-gray-600"
+        class="rounded bg-accent px-3 py-1.5 text-on-accent focus-visible:outline-2 disabled:bg-surface"
       >
         Save
       </button>

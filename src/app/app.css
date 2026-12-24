@@ -33,3 +33,16 @@
 :host ::ng-deep .cm-gutters {
   border-right: 0;
 }
+
+:host ::ng-deep .cm-editor,
+:host ::ng-deep .cm-gutters {
+  background: var(--canvas);
+  color: var(--ink);
+}
+:host ::ng-deep .cm-activeLine,
+:host ::ng-deep .cm-activeLineGutter {
+  background: var(--surface);
+}
+:host ::ng-deep .cm-cursor {
+  border-left-color: var(--accent);
+}

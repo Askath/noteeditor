@@ -36,6 +36,7 @@
     "@docmd/plugin-search": "0.10.3",
     "@docmd/plugin-seo": "0.10.3",
     "@docmd/plugin-sitemap": "0.10.3",
+    "@fontsource/open-sans": "^5.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fsegurai/codemirror-theme-bundle": "^6.7.0",
     "codemirror": "^6.0.2",

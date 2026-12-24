@@ -12,7 +12,11 @@ function withSampleTags(note) {
 
 const defaultProjectId = 'default';
 const editorFontFamilies = new Set(['default', 'menlo', 'consolas', 'courier-new']);
-const defaultEditorPreferences = Object.freeze({ fontFamily: 'default', fontSize: 14 });
+const defaultEditorPreferences = Object.freeze({
+  fontFamily: 'default',
+  fontSize: 14,
+  theme: 'dark',
+});
 
 function validEditorPreferences(preferences) {
   return (
@@ -20,7 +24,9 @@ function validEditorPreferences(preferences) {
     editorFontFamilies.has(preferences.fontFamily) &&
     Number.isInteger(preferences.fontSize) &&
     preferences.fontSize >= 10 &&
-    preferences.fontSize <= 32
+    preferences.fontSize <= 32 &&
+    (preferences.theme === undefined ||
+      (typeof preferences.theme === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(preferences.theme)))
   );
 }
 const noteColumns =
@@ -250,7 +256,11 @@ function openLibrary(directory) {
       try {
         const preferences = JSON.parse(value);
         return validEditorPreferences(preferences)
-          ? { fontFamily: preferences.fontFamily, fontSize: preferences.fontSize }
+          ? {
+              fontFamily: preferences.fontFamily,
+              fontSize: preferences.fontSize,
+              theme: preferences.theme ?? 'dark',
+            }
           : defaultEditorPreferences;
       } catch {
         return defaultEditorPreferences;
@@ -258,8 +268,8 @@ function openLibrary(directory) {
     },
     saveEditorPreferences(preferences) {
       if (!validEditorPreferences(preferences)) throw new Error('Invalid editor preferences');
-      const { fontFamily, fontSize } = preferences;
-      setSetting('editor-preferences', JSON.stringify({ fontFamily, fontSize }));
+      const { fontFamily, fontSize, theme = 'dark' } = preferences;
+      setSetting('editor-preferences', JSON.stringify({ fontFamily, fontSize, theme }));
     },
     getProjects() {
       const projects = db.prepare('SELECT id, name FROM projects ORDER BY name, id').all();
