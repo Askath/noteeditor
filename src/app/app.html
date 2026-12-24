@@ -65,7 +65,7 @@
     @defer (on immediate) {
       <app-preview
         #previewHost
-        tabindex="-1"
+        tabindex="0"
         [markdown]="previewMarkdown()"
         [style.display]="viewMode() === 'editor' ? 'none' : null"
       />

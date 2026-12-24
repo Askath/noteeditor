@@ -66,6 +66,108 @@ test('switches views with shortcuts from editor and preview', async ({ window, e
   await expect(preview).toBeVisible();
 });
 
+test('synchronizes scrolling by matching Markdown blocks in both directions', async ({
+  app,
+  window,
+  editorPage,
+}, testInfo) => {
+  const editor = editorPage.editor;
+  const editorScroller = window.locator('.cm-scroller');
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  const content = Array.from(
+    { length: 36 },
+    (_, index) =>
+      `## Section ${index + 1}\n\n${'Long paragraph content. '.repeat(18)}\n\n` +
+      '- List item\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```text\nCode example\n```',
+  ).join('\n\n');
+  await editor.fill(content);
+  await expect(preview.getByRole('heading', { name: 'Section 36' })).toBeVisible();
+  await expect
+    .poll(() => editorScroller.evaluate((element) => element.scrollHeight))
+    .toBeGreaterThan(600);
+
+  const nearestEditorSection = () =>
+    editorScroller.evaluate((scroller) => {
+      const top = scroller.getBoundingClientRect().top;
+      const headings = [...scroller.querySelectorAll('.cm-line')]
+        .map((line) => ({
+          text: line.textContent ?? '',
+          distance: Math.abs(line.getBoundingClientRect().top - top),
+        }))
+        .filter((line) => /Section \d+/.test(line.text));
+      return Number(
+        headings.sort((left, right) => left.distance - right.distance)[0].text.match(/\d+/)?.[0],
+      );
+    });
+  const nearestPreviewSection = () =>
+    preview.evaluate((pane) => {
+      const top = pane.getBoundingClientRect().top;
+      const headings = [...pane.querySelectorAll('h2')]
+        .map((heading) => ({
+          text: heading.textContent ?? '',
+          distance: Math.abs(heading.getBoundingClientRect().top - top),
+        }))
+        .filter((heading) => /Section \d+/.test(heading.text));
+      return Number(
+        headings.sort((left, right) => left.distance - right.distance)[0].text.match(/\d+/)?.[0],
+      );
+    });
+
+  const expectAligned = async () => {
+    await expect
+      .poll(async () => Math.abs((await nearestEditorSection()) - (await nearestPreviewSection())))
+      .toBeLessThanOrEqual(1);
+  };
+  await editorScroller.evaluate((element) => {
+    element.scrollTop = element.scrollHeight * 0.55;
+  });
+  await expectAligned();
+  await expect(editor).toBeFocused();
+
+  await preview.focus();
+  await window.keyboard.press('Home');
+  await expect.poll(() => editorScroller.evaluate((pane) => pane.scrollTop)).toBe(0);
+  await preview.evaluate((pane) => {
+    pane.scrollTop = pane.scrollHeight * 0.3;
+  });
+  await expectAligned();
+  await expect(preview).toBeFocused();
+
+  await window.getByRole('button', { name: 'Preview only' }).click();
+  await expect(editor).toBeHidden();
+  await preview.evaluate((pane) => {
+    pane.scrollTop = pane.scrollHeight * 0.65;
+  });
+  await window.getByRole('button', { name: 'Side-by-side' }).click();
+  await expectAligned();
+
+  await editorPage.sidebarToggle.click();
+  await expectAligned();
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(960, 680));
+  await expect.poll(() => window.evaluate(() => innerWidth)).toBe(960);
+  await expectAligned();
+
+  await editor.fill(`# Inserted heading\n\n${content}`);
+  await expect(preview.getByRole('heading', { name: 'Inserted heading' })).toBeVisible();
+  await expectAligned();
+  await expectNoAccessibilityViolations(window);
+  await testInfo.attach('synchronized preview', {
+    body: await window.screenshot(),
+    contentType: 'image/png',
+  });
+
+  await editorScroller.evaluate((pane) => {
+    pane.scrollTop = pane.scrollHeight;
+  });
+  await expect
+    .poll(() => preview.evaluate((pane) => pane.scrollHeight - pane.clientHeight - pane.scrollTop))
+    .toBeLessThan(1);
+  await editorPage.newNote.click();
+  await editorPage.unsavedDialog.getByRole('button', { name: 'Discard' }).click();
+  await expect(preview).toBeEmpty();
+  await expect.poll(() => editorScroller.evaluate((pane) => pane.scrollTop)).toBe(0);
+});
+
 test('selects editor, side-by-side, and preview views from the centered control', async ({
   window,
   editorPage,

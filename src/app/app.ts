@@ -1,4 +1,12 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  effect,
+  ElementRef,
+  OnDestroy,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { markdown } from '@codemirror/lang-markdown';
 import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
@@ -11,7 +19,8 @@ import type { ViewMode } from './features/layout/view-switcher/view-switcher';
 import { Preview } from './features/preview/preview';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
-import { materialLight, materialDark } from '@fsegurai/codemirror-theme-bundle';
+import { materialLight } from '@fsegurai/codemirror-theme-bundle';
+import { mapScrollPosition, type ScrollAnchor } from './features/preview/scroll-sync';
 
 declare global {
   interface Window {
@@ -39,6 +48,11 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly editable = new Compartment();
   private editor?: EditorView;
   private previewTimer?: ReturnType<typeof setTimeout>;
+  private scrollFrame?: number;
+  private resizeObserver?: ResizeObserver;
+  private previewMutationObserver?: MutationObserver;
+  private readonly pendingScroll = new WeakMap<HTMLElement, number>();
+  private lastScrollSource: 'editor' | 'preview' = 'editor';
   private saved = false;
   private saving = false;
   private revision = 0;
@@ -52,6 +66,29 @@ export class App implements AfterViewInit, OnDestroy {
   protected readonly viewMode = signal<ViewMode>('split');
   protected readonly isMac =
     (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
+
+  private readonly previewScrollEffect = effect((onCleanup) => {
+    const preview = this.previewHost()?.nativeElement;
+    if (!preview) return;
+    preview.addEventListener('scroll', this.onPreviewScroll, { passive: true });
+    this.resizeObserver?.observe(preview);
+    this.previewMutationObserver = new MutationObserver(() => {
+      if (this.viewMode() === 'split') this.scheduleScrollSync(this.lastScrollSource);
+    });
+    this.previewMutationObserver.observe(preview, { childList: true, subtree: true });
+    onCleanup(() => {
+      preview.removeEventListener('scroll', this.onPreviewScroll);
+      this.resizeObserver?.unobserve(preview);
+      this.previewMutationObserver?.disconnect();
+      this.previewMutationObserver = undefined;
+    });
+  });
+
+  private readonly syncViewMode = effect(() => {
+    const mode = this.viewMode();
+    if (mode === 'split') this.scheduleScrollSync(this.lastScrollSource);
+    else this.lastScrollSource = mode;
+  });
 
   ngAfterViewInit(): void {
     window.addEventListener('keydown', this.handleViewShortcut, true);
@@ -67,6 +104,18 @@ export class App implements AfterViewInit, OnDestroy {
       parent: this.editorHost().nativeElement,
       state: this.createEditorState(),
     });
+    this.editor.scrollDOM.tabIndex = 0;
+    this.editor.scrollDOM.setAttribute('role', 'region');
+    this.editor.scrollDOM.setAttribute('aria-label', 'Editor scroll area');
+    this.editor.scrollDOM.addEventListener('scroll', this.onEditorScroll, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.scheduleScrollSync(this.lastScrollSource);
+      });
+      this.resizeObserver.observe(this.editor.scrollDOM);
+      const preview = this.previewHost()?.nativeElement;
+      if (preview) this.resizeObserver.observe(preview);
+    }
   }
 
   private readonly handleViewShortcut = (event: KeyboardEvent): void => {
@@ -102,6 +151,93 @@ export class App implements AfterViewInit, OnDestroy {
       else this.editor?.focus();
     });
   };
+
+  private readonly onEditorScroll = (): void => {
+    this.handlePaneScroll('editor');
+  };
+  private readonly onPreviewScroll = (): void => {
+    this.handlePaneScroll('preview');
+  };
+
+  private handlePaneScroll(source: 'editor' | 'preview'): void {
+    const sourcePane =
+      source === 'editor' ? this.editor?.scrollDOM : this.previewHost()?.nativeElement;
+    if (!sourcePane?.clientHeight) return;
+    const expected = this.pendingScroll.get(sourcePane);
+    if (expected !== undefined) {
+      this.pendingScroll.delete(sourcePane);
+      if (Math.abs(sourcePane.scrollTop - expected) < 1) return;
+    }
+    this.lastScrollSource = source;
+    if (this.viewMode() === 'split') this.scheduleScrollSync(source);
+  }
+
+  private scheduleScrollSync(source: 'editor' | 'preview'): void {
+    this.lastScrollSource = source;
+    if (this.scrollFrame !== undefined || this.viewMode() !== 'split') return;
+    this.scrollFrame = requestAnimationFrame(() => {
+      this.scrollFrame = undefined;
+      if (this.viewMode() === 'split') this.syncScroll(this.lastScrollSource);
+    });
+  }
+
+  private syncScroll(source: 'editor' | 'preview'): void {
+    const editor = this.editor;
+    const preview = this.previewHost()?.nativeElement;
+    if (!editor || !preview || !editor.scrollDOM.clientHeight || !preview.clientHeight) return;
+
+    const sourcePane = source === 'editor' ? editor.scrollDOM : preview;
+    const targetPane = source === 'editor' ? preview : editor.scrollDOM;
+    const sourceMax = sourcePane.scrollHeight - sourcePane.clientHeight;
+    const targetMax = targetPane.scrollHeight - targetPane.clientHeight;
+    if (sourceMax <= 0 || targetMax <= 0) return;
+    const anchors = this.getScrollAnchors(editor, preview, source);
+    const targetTop = Math.max(
+      0,
+      Math.min(targetMax, mapScrollPosition(anchors, sourcePane.scrollTop, sourceMax, targetMax)),
+    );
+    if (Math.abs(targetPane.scrollTop - targetTop) < 1) return;
+    targetPane.scrollTop = targetTop;
+    this.pendingScroll.set(targetPane, targetPane.scrollTop);
+  }
+
+  private getScrollAnchors(
+    editor: EditorView,
+    preview: HTMLElement,
+    source: 'editor' | 'preview',
+  ): ScrollAnchor[] {
+    const editorMax = editor.scrollDOM.scrollHeight - editor.scrollDOM.clientHeight;
+    const previewMax = preview.scrollHeight - preview.clientHeight;
+    const anchors: ScrollAnchor[] = [{ source: 0, target: 0 }];
+    const previewTop = preview.getBoundingClientRect().top;
+    const editorOffset =
+      editor.documentTop +
+      editor.scrollDOM.scrollTop -
+      editor.scrollDOM.getBoundingClientRect().top;
+    for (const block of preview.querySelectorAll<HTMLElement>('[data-source-line]')) {
+      const lineNumber = Number(block.dataset['sourceLine']);
+      if (!Number.isInteger(lineNumber) || lineNumber < 1 || lineNumber > editor.state.doc.lines)
+        continue;
+      const line = editor.state.doc.line(lineNumber);
+      const editorTop = editor.lineBlockAt(line.from).top + editorOffset;
+      const blockTop = block.getBoundingClientRect().top - previewTop + preview.scrollTop;
+      if (editorTop >= editorMax || blockTop >= previewMax) continue;
+      anchors.push(
+        source === 'editor'
+          ? { source: editorTop, target: blockTop }
+          : { source: blockTop, target: editorTop },
+      );
+    }
+    anchors.push(
+      source === 'editor'
+        ? { source: editorMax, target: previewMax }
+        : { source: previewMax, target: editorMax },
+    );
+    anchors.sort((left, right) => left.source - right.source);
+    return anchors.filter(
+      (anchor, index) => index === 0 || anchor.source > anchors[index - 1].source,
+    );
+  }
 
   private createEditorState(): EditorState {
     return EditorState.create({
@@ -188,6 +324,10 @@ export class App implements AfterViewInit, OnDestroy {
       clearTimeout(this.previewTimer);
       this.previewTimer = undefined;
       this.previewMarkdown.set('');
+      this.editor.scrollDOM.scrollTop = 0;
+      const preview = this.previewHost()?.nativeElement;
+      if (preview) preview.scrollTop = 0;
+      this.lastScrollSource = 'editor';
       this.saved = false;
       this.revision = 0;
       this.dirty.set(false);
@@ -229,6 +369,10 @@ export class App implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     window.removeEventListener('keydown', this.handleViewShortcut, true);
     clearTimeout(this.previewTimer);
+    if (this.scrollFrame !== undefined) cancelAnimationFrame(this.scrollFrame);
+    this.editor?.scrollDOM.removeEventListener('scroll', this.onEditorScroll);
+    this.resizeObserver?.disconnect();
+    this.previewMutationObserver?.disconnect();
     this.editor?.destroy();
   }
 }
