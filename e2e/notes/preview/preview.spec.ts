@@ -252,3 +252,17 @@ test('selects editor, side-by-side, and preview views from the centered control'
   await expect(splitButton).toHaveAttribute('aria-pressed', 'true');
   await expectNoAccessibilityViolations(window);
 });
+
+test('previews YAML front matter in both themes', async ({ window, editorPage }, testInfo) => {
+  await editorPage.editor.fill("---\ntest: 'test'\ntags: [ideas, work]\n---\n# Notes");
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  await expect(preview.locator('.front-matter .hljs-attr').first()).toHaveText('test:');
+  await expect(preview.locator('hr, h2')).toHaveCount(0);
+  for (const theme of ['dark', 'light']) {
+    await expect(window.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(preview.locator('.front-matter')).toBeVisible();
+    await expectNoAccessibilityViolations(window);
+    await preview.screenshot({ path: testInfo.outputPath('front-matter-' + theme + '.png') });
+    if (theme === 'dark') await window.getByRole('button', { name: 'Dark mode' }).click();
+  }
+});

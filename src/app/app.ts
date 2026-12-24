@@ -1,3 +1,6 @@
+import { Icon } from './features/layout/icon/icon';
+import { faBars } from '@fortawesome/free-solid-svg-icons';
+import { slashCommands } from './features/editor/slash-commands';
 import { TagPill } from './features/tags/tag-pill';
 import {
   AfterViewInit,
@@ -52,6 +55,7 @@ type EditorAction =
 @Component({
   selector: 'app-root',
   imports: [
+    Icon,
     Sidebar,
     TagPill,
     Footer,
@@ -69,6 +73,7 @@ type EditorAction =
   templateUrl: './app.html',
 })
 export class App implements AfterViewInit, OnDestroy {
+  protected readonly faBars = faBars;
   private readonly editorHost = viewChild.required<ElementRef<HTMLElement>>('editorHost');
   private readonly previewHost = viewChild<Preview, ElementRef<HTMLElement>>('previewHost', {
     read: ElementRef,
@@ -315,6 +320,7 @@ export class App implements AfterViewInit, OnDestroy {
       extensions: [
         basicSetup,
         markdown(),
+        slashCommands,
         this.themeCompartment.of(resolveTheme(this.editorPreferences().theme).editor),
         this.editable.of(EditorView.editable.of(true)),
         EditorView.lineWrapping,

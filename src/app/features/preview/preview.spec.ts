@@ -128,3 +128,19 @@ describe('Preview', () => {
     fixture.destroy();
   });
 });
+
+it('keeps opening YAML literal and preserves Markdown source lines', async () => {
+  const fixture = TestBed.createComponent(Preview);
+  const yaml = "test: 'test'\nitems:\n  - '<img src=x>'";
+  fixture.componentRef.setInput('markdown', ['---', yaml, '---', '# Body', '', '---'].join('\n'));
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  await vi.waitFor(() => {
+    fixture.detectChanges();
+    expect(host.querySelector('.front-matter code')?.textContent).toBe(yaml);
+  });
+  expect(host.querySelector('.front-matter')?.getAttribute('data-source-line')).toBe('1');
+  expect(host.querySelector('h1')?.getAttribute('data-source-line')).toBe('6');
+  expect(host.querySelector('img, h2')).toBeNull();
+  expect(host.querySelectorAll('hr')).toHaveLength(1);
+});

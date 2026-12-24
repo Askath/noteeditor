@@ -68,10 +68,13 @@ export class Preview {
         return;
       }
 
+      // Preserve source line numbers for scroll sync while excluding YAML from Markdown.
+      const block = /^---[ \t]*\r?\n([\s\S]*?)(?<=\n)---[ \t]*(?=\r?\n|$)/.exec(md);
+      const body = block ? block[0].replace(/[^\n]/g, '') + md.slice(block[0].length) : md;
       void this.processor
-        .process(md)
+        .process(body)
         .then(async (file) => {
-          const rendered = await this.renderContent(String(file));
+          const rendered = await this.renderContent(String(file), block?.[1].replace(/\r?\n$/, ''));
           if (!cancelled) this.html.set(this.sanitizer.bypassSecurityTrustHtml(rendered));
         })
         .catch((err: unknown) => {
@@ -82,8 +85,20 @@ export class Preview {
     });
   }
 
-  private async renderContent(content: string): Promise<string> {
+  private async renderContent(content: string, yaml?: string): Promise<string> {
     const document = new DOMParser().parseFromString(content, 'text/html');
+    if (yaml !== undefined) {
+      const pre = document.createElement('pre');
+      pre.className = 'code-block front-matter';
+      pre.dataset['sourceLine'] = '1';
+      pre.setAttribute('aria-label', 'Front matter');
+      pre.setAttribute('role', 'group');
+      const code = document.createElement('code');
+      code.className = 'language-yaml';
+      code.textContent = yaml;
+      pre.append(code);
+      document.body.prepend(pre);
+    }
     const codeBlocks = [...document.querySelectorAll<HTMLPreElement>('pre.code-block')];
     codeBlocks.forEach((pre) => {
       pre.setAttribute('tabindex', '0');

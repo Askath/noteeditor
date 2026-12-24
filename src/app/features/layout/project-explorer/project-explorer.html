@@ -153,14 +153,7 @@
 </ng-template>
 
 <ng-template #glyph let-icon>
-  <svg
-    aria-hidden="true"
-    class="h-4 w-4 shrink-0"
-    fill="currentColor"
-    [attr.viewBox]="'0 0 ' + icon.icon[0] + ' ' + icon.icon[1]"
-  >
-    <path [attr.d]="icon.icon[4]" />
-  </svg>
+  <app-icon class="h-4 w-4 shrink-0" [icon]="icon" />
 </ng-template>
 
 <app-dialog labelledBy="explorer-dialog-title" [cancelable]="!pending()" (canceled)="clearAction()">

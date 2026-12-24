@@ -195,3 +195,27 @@
 :host ::ng-deep .preview a {
   text-underline-offset: 0.2em;
 }
+
+:host ::ng-deep .preview pre.front-matter {
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0.25rem;
+  margin-bottom: 1.5rem;
+  white-space: pre-wrap;
+}
+
+:host ::ng-deep .preview .front-matter::before {
+  content: 'Front matter';
+  display: block;
+  margin-bottom: 0.5rem;
+  font:
+    700 0.7rem 'Open Sans',
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:host ::ng-deep .preview .front-matter .hljs-attr {
+  color: var(--link);
+}
