@@ -1,6 +1,6 @@
 const { app, BrowserWindow, Menu } = require('electron');
 const { enqueueImport, pickMarkdown } = require('./markdown-import');
-const { registerNoteHandlers, closeLibrary } = require('./notes-ipc');
+const { registerNoteHandlers, closeLibrary, setMoveNoteEnabled } = require('./notes-ipc');
 const { createWindow } = require('./window');
 
 process.on('uncaughtException', (error) => {
@@ -28,6 +28,14 @@ app.whenReady().then(() => {
               void pickMarkdown();
             },
           },
+          {
+            id: 'move-note',
+            label: 'Move Note…',
+            enabled: false,
+            click: (_item, window) => {
+              window?.webContents?.send('move-note-requested');
+            },
+          },
           { type: 'separator' },
           { role: 'close' },
         ],
@@ -40,6 +48,7 @@ app.whenReady().then(() => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 app.on('window-all-closed', () => {
+  setMoveNoteEnabled(false);
   if (process.platform !== 'darwin') app.quit();
 });
 app.on('activate', () => {

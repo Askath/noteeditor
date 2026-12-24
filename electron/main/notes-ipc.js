@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu } = require('electron');
 const path = require('node:path');
 const { openLibrary, isMarkdown, readMarkdown } = require('../storage/notes.cjs');
 const { peekImport, takeImport } = require('./markdown-import');
@@ -22,21 +22,53 @@ function closeLibrary() {
   library?.close();
 }
 
+function senderWindow(event) {
+  const window = BrowserWindow.fromWebContents(event.sender);
+  if (!window || event.senderFrame !== event.sender.mainFrame) {
+    throw new Error('Window not found');
+  }
+  return window;
+}
+
 function handle(channel, operation) {
   ipcMain.handle(channel, (event, ...args) => {
-    if (
-      !BrowserWindow.fromWebContents(event.sender) ||
-      event.senderFrame !== event.sender.mainFrame
-    ) {
-      throw new Error('Window not found');
-    }
+    senderWindow(event);
     return operation(...args);
   });
 }
 
+function setMoveNoteEnabled(enabled) {
+  if (typeof enabled !== 'boolean') throw new Error('Invalid menu state');
+  const item = Menu.getApplicationMenu()?.getMenuItemById('move-note');
+  if (item) item.enabled = enabled;
+}
+
 function registerNoteHandlers() {
+  handle('set-move-note-enabled', setMoveNoteEnabled);
+  ipcMain.handle('show-note-context-menu', (event, noteId) => {
+    const window = senderWindow(event);
+    if (typeof noteId !== 'string' || !noteId) throw new Error('Invalid note ID');
+    const menu = Menu.buildFromTemplate([
+      {
+        id: 'context-move-note',
+        label: 'Move Note…',
+        click: () => {
+          if (!window.isDestroyed()) window.webContents.send('move-note-requested', noteId);
+        },
+      },
+    ]);
+    menu.popup({ window });
+  });
+
   handle('get-projects', () => getLibrary().getProjects());
-  handle('list-notes', (projectId) => getLibrary().listNotes(projectId));
+  handle('get-explorer', (projectId) => getLibrary().getExplorer(projectId));
+  handle('create-folder', (projectId, name, parentId) =>
+    getLibrary().createFolder(projectId, name, parentId),
+  );
+  handle('move-note', (projectId, noteId, folderId) =>
+    getLibrary().moveNote(projectId, noteId, folderId),
+  );
+  handle('set-explorer-sort', (projectId, sort) => getLibrary().setExplorerSort(projectId, sort));
   handle('read-note', (projectId, id) => getLibrary().readNote(projectId, id));
   handle('save-note', (request) => getLibrary().saveNote(request));
   handle('peek-import', peekImport);
@@ -48,4 +80,4 @@ function registerNoteHandlers() {
   });
 }
 
-module.exports = { registerNoteHandlers, closeLibrary };
+module.exports = { registerNoteHandlers, closeLibrary, setMoveNoteEnabled };

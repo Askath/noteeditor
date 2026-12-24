@@ -3,9 +3,24 @@ export interface Project {
   name: string;
 }
 
+export type ExplorerSort = 'recent' | 'name';
+
+export interface Folder {
+  id: string;
+  name: string;
+  parentId: string | null;
+}
+
+export interface Explorer {
+  notes: NoteSummary[];
+  folders: Folder[];
+  sort: ExplorerSort;
+}
+
 export interface NoteSummary {
   id: string;
   projectId: string;
+  notebookId: string;
   title: string;
   revision: number;
   updatedAt: number;
@@ -24,12 +39,18 @@ declare global {
     electronAPI?: {
       readonly isMac: boolean;
       getProjects: () => Promise<{ projects: Project[]; lastProjectId: string }>;
-      listNotes: (projectId: string) => Promise<NoteSummary[]>;
+      getExplorer: (projectId: string) => Promise<Explorer>;
+      createFolder: (projectId: string, name: string, parentId: string | null) => Promise<Folder>;
+      moveNote: (projectId: string, noteId: string, folderId: string | null) => Promise<void>;
+      setExplorerSort: (projectId: string, sort: ExplorerSort) => Promise<void>;
       readNote: (projectId: string, id: string) => Promise<Note>;
       saveNote: (request: SaveNote) => Promise<NoteSummary>;
       peekImport: () => Promise<string | null>;
       finishImport: (projectId?: string) => Promise<Note | null>;
       onImportAvailable: (callback: () => void) => () => void;
+      showNoteContextMenu: (noteId: string) => Promise<void>;
+      setMoveNoteEnabled: (enabled: boolean) => Promise<void>;
+      onMoveNoteRequested: (callback: (noteId?: string) => void) => () => void;
     };
   }
 }

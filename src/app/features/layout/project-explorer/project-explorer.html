@@ -1,33 +1,210 @@
-<aside aria-label="Project explorer" class="h-full overflow-y-auto bg-white p-3">
-  <h2 class="truncate px-2 pb-2 font-semibold">{{ projectName() }}</h2>
-  @if (notes().length) {
-    <ul class="space-y-1">
-      @for (note of notes(); track note.id) {
-        <li>
-          <button
-            type="button"
-            [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
-            (click)="noteSelected.emit(note.id)"
-            class="flex w-full items-start gap-2 rounded px-2 py-1 text-left hover:bg-gray-100 focus-visible:outline-2 aria-[current=true]:bg-gray-200"
-          >
-            <svg
-              aria-hidden="true"
-              class="mt-1 h-4 w-4 shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path d="M6 3h8l4 4v14H6z M14 3v5h4" stroke-width="1.5" />
-            </svg>
-            <span class="min-w-0">
-              <span class="block truncate">{{ note.title }}</span>
-              <span class="block text-xs text-gray-600">{{ note.updatedAt | date: 'medium' }}</span>
-            </span>
-          </button>
-        </li>
-      }
-    </ul>
+<aside
+  aria-label="Project explorer"
+  [hidden]="!visible()"
+  class="h-full overflow-y-auto bg-white p-3"
+>
+  <header class="flex items-center gap-1 px-2 pb-2">
+    <h2 class="min-w-0 truncate font-semibold">{{ projectName() }}</h2>
+    <button
+      #newFolderButton
+      type="button"
+      aria-label="New folder"
+      title="New folder"
+      [disabled]="!projectId() || pending()"
+      (click)="showAction({ kind: 'create', parentId: selectedFolder() })"
+      class="shrink-0 rounded p-1.5 text-gray-700 hover:bg-gray-100 focus-visible:outline-2"
+    >
+      <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.create }" />
+    </button>
+    <button
+      #sortButton
+      type="button"
+      aria-label="Sort"
+      title="Sort"
+      [attr.aria-controls]="sortOpen() ? 'explorer-sort' : null"
+      [attr.aria-expanded]="sortOpen()"
+      [disabled]="!projectId()"
+      (click)="sortOpen.set(!sortOpen())"
+      class="shrink-0 rounded p-1.5 text-gray-700 hover:bg-gray-100 focus-visible:outline-2"
+    >
+      <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.sort }" />
+    </button>
+  </header>
+
+  @if (sortOpen()) {
+    <fieldset
+      id="explorer-sort"
+      [disabled]="pending()"
+      (keydown.escape)="closeSort()"
+      class="mb-2 flex gap-3 rounded border border-gray-300 p-2 text-sm"
+    >
+      <legend class="sr-only">Sort notes</legend>
+      <label class="flex items-center gap-1">
+        <input
+          type="radio"
+          name="explorer-sort"
+          [checked]="explorer().sort === 'recent'"
+          (change)="sortNotes('recent')"
+        />
+        Recent
+      </label>
+      <label class="flex items-center gap-1">
+        <input
+          type="radio"
+          name="explorer-sort"
+          [checked]="explorer().sort === 'name'"
+          (change)="sortNotes('name')"
+        />
+        Name
+      </label>
+    </fieldset>
+  }
+
+  @if (error() && !action()) {
+    <p role="alert" class="px-2 py-1 text-sm text-red-800">{{ error() }}</p>
+  }
+
+  <button
+    #rootButton
+    type="button"
+    [attr.aria-pressed]="selectedFolder() === null"
+    (click)="selectFolder(null)"
+    (dragover)="dragOver($event, null)"
+    (dragleave)="dropTarget.set(undefined)"
+    (drop)="dropNote($event, null)"
+    [class.ring-2]="dropTarget() === null"
+    class="mb-1 flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm ring-inset ring-blue-700 hover:bg-gray-100 focus-visible:outline-2 aria-pressed:bg-gray-100"
+  >
+    <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.openFolder }" />
+    Project root
+  </button>
+  @if (explorer().notes.length || explorer().folders.length) {
+    <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
   } @else {
     <p class="px-2 text-sm text-gray-600">No notes yet.</p>
   }
 </aside>
+
+<ng-template #branch let-parentId>
+  <ul class="space-y-1">
+    @for (folder of foldersByParent().get(parentId) ?? []; track folder.id) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-expanded]="expanded().has(folder.id)"
+          [attr.aria-pressed]="selectedFolder() === folder.id"
+          (click)="selectFolder(folder.id)"
+          (dragover)="dragOver($event, folder.id)"
+          (dragleave)="dropTarget.set(undefined)"
+          (drop)="dropNote($event, folder.id)"
+          [class.ring-2]="dropTarget() === folder.id"
+          class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm ring-inset ring-blue-700 hover:bg-gray-100 focus-visible:outline-2 aria-pressed:bg-gray-100"
+        >
+          <span [class.rotate-90]="expanded().has(folder.id)">
+            <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.chevron }" />
+          </span>
+          <ng-container
+            *ngTemplateOutlet="
+              glyph;
+              context: { $implicit: expanded().has(folder.id) ? icons.openFolder : icons.folder }
+            "
+          />
+          <span class="truncate">{{ folder.name }}</span>
+        </button>
+        @if (expanded().has(folder.id)) {
+          <div class="pl-3">
+            <ng-container *ngTemplateOutlet="branch; context: { $implicit: folder.id }" />
+          </div>
+        }
+      </li>
+    }
+    @for (note of notesByFolder().get(parentId) ?? []; track note.id) {
+      <li>
+        <button
+          type="button"
+          draggable="true"
+          [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
+          (click)="noteSelected.emit(note.id)"
+          (contextmenu)="showNoteContextMenu($event, note.id)"
+          (keydown.shift.f10)="showNoteContextMenu($event, note.id)"
+          (keydown.contextmenu)="showNoteContextMenu($event, note.id)"
+          (dragstart)="startDrag($event, note)"
+          (dragend)="endDrag()"
+          class="flex min-w-0 w-full items-start gap-2 rounded px-2 py-1 text-left hover:bg-gray-100 focus-visible:outline-2 aria-[current=true]:bg-gray-200"
+        >
+          <span class="mt-1 shrink-0">
+            <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.note }" />
+          </span>
+          <span class="min-w-0">
+            <span class="block truncate">{{ note.title }}</span>
+            <span class="block text-xs text-gray-600">{{ note.updatedAt | date: 'medium' }}</span>
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #glyph let-icon>
+  <svg
+    aria-hidden="true"
+    class="h-4 w-4 shrink-0"
+    fill="currentColor"
+    [attr.viewBox]="'0 0 ' + icon.icon[0] + ' ' + icon.icon[1]"
+  >
+    <path [attr.d]="icon.icon[4]" />
+  </svg>
+</ng-template>
+
+<app-dialog labelledBy="explorer-dialog-title" [cancelable]="!pending()" (canceled)="clearAction()">
+  @if (action()?.kind === 'create') {
+    <form (submit)="submitAction($event, dialogInput.value)">
+      <h2 id="explorer-dialog-title" class="text-lg font-semibold">New folder</h2>
+      <label for="explorer-folder-name" class="mt-3 block">Folder name</label>
+      <input
+        #dialogInput
+        id="explorer-folder-name"
+        required
+        class="block w-full rounded border border-gray-500 p-2"
+      />
+      <ng-container *ngTemplateOutlet="dialogActions; context: { $implicit: 'Create folder' }" />
+    </form>
+  } @else if (action()?.kind === 'move') {
+    <form (submit)="submitAction($event, dialogInput.value)">
+      <h2 id="explorer-dialog-title" class="text-lg font-semibold">Move note</h2>
+      <label for="explorer-destination" class="mt-3 block">Destination</label>
+      <select
+        #dialogInput
+        id="explorer-destination"
+        class="block w-full rounded border border-gray-500 p-2"
+      >
+        <option value="" [selected]="destination() === ''">Project root</option>
+        @for (folder of folderChoices(); track folder.id) {
+          <option [value]="folder.id" [selected]="destination() === folder.id">
+            {{ folder.path }}
+          </option>
+        }
+      </select>
+      <ng-container *ngTemplateOutlet="dialogActions; context: { $implicit: 'Move' }" />
+    </form>
+  }
+</app-dialog>
+
+<ng-template #dialogActions let-submitLabel>
+  @if (error()) {
+    <p role="alert" class="mt-2 text-sm text-red-800">{{ error() }}</p>
+  }
+  <div class="mt-4 flex gap-3">
+    <button type="submit" [disabled]="pending()" class="rounded bg-blue-700 px-3 py-2 text-white">
+      {{ submitLabel }}
+    </button>
+    <button
+      type="button"
+      [disabled]="pending()"
+      (click)="cancelAction()"
+      class="rounded border border-gray-500 px-3 py-2"
+    >
+      Cancel
+    </button>
+  </div>
+</ng-template>

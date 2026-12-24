@@ -59,10 +59,13 @@
   <div class="flex min-h-0 min-w-0 flex-1">
     <app-project-explorer
       id="project-explorer"
-      [hidden]="!explorerOpen()"
+      [visible]="explorerOpen()"
       [projectName]="projectName()"
       [activeNoteId]="activeNoteId()"
-      [notes]="notes()"
+      [projectId]="projectId()"
+      [explorer]="explorer()"
+      (explorerChanged)="refreshExplorer()"
+      (actionClosed)="onExplorerActionClosed()"
       (noteSelected)="requestOpenNote($event)"
     />
     <div

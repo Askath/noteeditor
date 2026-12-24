@@ -99,7 +99,9 @@ Describe the main interaction and important failure cases.
 - [x] if the filebrowesr is openend, the sidebar pushes it
 - [x] filebrowesr can be toggled in or out with a small button bottom left in the footer
   - not in the sidebar, still aligned with the edit or preview window
-- [ ] Displays files and subfolders
+- [x] Displays files and subfolders
+- [x] create folders
+- [x] sort
 - [x] files get a small file icon, folders a folder icon
 - [x] Click on note will open it
 - [ ] as dummy data, add 1 or 2 Tags next to filenames to simulate how it would look
@@ -134,6 +136,7 @@ Describe the main interaction and important failure cases.
 - [ ] Create help and doc website with docmd and host on github pages
 - [ ] Github actions for relaese
 - [ ] Switch back to native windows for file pick and save etc
+- [ ] edit filename
 
 ## Constraints
 

@@ -1,0 +1,149 @@
+import { _electron as electron, type Locator, type Page } from '@playwright/test';
+import { expect, test } from '../../fixtures';
+import { EditorPage } from '../../pages/editor-page';
+import { expectNoAccessibilityViolations } from '../../utils/accessibility';
+
+async function openExplorer(window: Page) {
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+  return window.getByRole('complementary', { name: 'Project explorer' });
+}
+
+async function makeFolder(window: Page, explorer: Locator, name: string) {
+  await explorer.getByRole('button', { name: 'New folder' }).click();
+  const dialog = window.getByRole('dialog', { name: 'New folder' });
+  const nameInput = dialog.getByLabel('Folder name');
+  await expect(nameInput).toBeFocused();
+  await expectNoAccessibilityViolations(window);
+  await nameInput.fill(name);
+  await dialog.getByRole('button', { name: 'Create folder' }).click();
+  await expect(explorer.getByRole('button', { name, exact: true })).toBeVisible();
+}
+
+async function saveNote(editorPage: EditorPage, title: string) {
+  await editorPage.editor.fill('Saved body');
+  await editorPage.editor.press('Meta+s');
+  const dialog = editorPage.saveDialog;
+  await dialog.getByLabel('Note title').fill(title);
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+}
+
+test('creates nested folders and moves a dirty note by drag and context menu', async ({
+  app,
+  window,
+  editorPage,
+}, testInfo) => {
+  const explorer = await openExplorer(window);
+  await makeFolder(window, explorer, 'Projects');
+  await explorer.getByRole('button', { name: 'Projects', exact: true }).click();
+  await makeFolder(window, explorer, 'Drafts');
+  await saveNote(editorPage, 'Working note');
+  const note = explorer.getByRole('button', { name: /^Working note/ });
+  await expect(note).toBeVisible();
+  await editorPage.editor.fill('Unsaved draft');
+  const destination = explorer.getByRole('button', { name: 'Drafts', exact: true });
+  await note.dragTo(destination);
+  const projects = explorer.getByRole('button', { name: 'Projects', exact: true });
+  await expect(destination).toHaveAttribute('aria-expanded', 'true');
+  await expect(note).toBeVisible();
+  await expect(editorPage.editor).toContainText('Unsaved draft');
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('nested-explorer.png') });
+  await projects.click();
+  await expect(note).toBeHidden();
+  await projects.click();
+
+  await expect(explorer.getByRole('button', { name: 'Move Working note' })).toHaveCount(0);
+  await app.evaluate(({ Menu, BrowserWindow }) => {
+    Menu.prototype.popup = function () {
+      const item = this.getMenuItemById('context-move-note');
+      if (!item || item.label !== 'Move Note…') throw new Error('Move Note context item missing');
+      const window = BrowserWindow.getAllWindows()[0];
+      item.click(undefined, window, window.webContents);
+    };
+  });
+  await note.click({ button: 'right' });
+  const move = window.getByRole('dialog', { name: 'Move note' });
+  await expect(move.getByLabel('Destination')).toBeFocused();
+  await expectNoAccessibilityViolations(window);
+  await move.getByLabel('Destination').selectOption({ label: 'Project root' });
+  await move.getByRole('button', { name: 'Move', exact: true }).press('Enter');
+  await expect(move).toBeHidden();
+  await projects.click();
+  await expect(note).toBeVisible();
+  await expect(editorPage.editor).toContainText('Unsaved draft');
+  await note.press('Shift+F10');
+  await expect(move).toBeVisible();
+  await move.getByRole('button', { name: 'Cancel' }).click();
+  await expect(move).toBeHidden();
+});
+
+test('remembers Name sort and nested folders after restarting', async ({ dataDir }) => {
+  const launch = () => electron.launch({ args: ['.', `--user-data-dir=${dataDir}`] });
+  let app = await launch();
+  try {
+    let window = await app.firstWindow();
+    let explorer = await openExplorer(window);
+    await makeFolder(window, explorer, 'Projects');
+    await explorer.getByRole('button', { name: 'Projects', exact: true }).click();
+    await makeFolder(window, explorer, 'Drafts');
+    const editorPage = new EditorPage(window);
+    await saveNote(editorPage, 'Alpha');
+    await expect(explorer.getByRole('button', { name: /^Alpha/ })).toBeVisible();
+    await editorPage.sidebarToggle.click();
+    await editorPage.newNote.click();
+    await expect(editorPage.editor).toBeEmpty();
+    await saveNote(editorPage, 'Zeta');
+    const noteButtons = () => explorer.locator('button[draggable=true]');
+    await expect(noteButtons().first()).toContainText('Zeta');
+    await explorer.getByRole('button', { name: 'Sort' }).click();
+    await explorer.getByRole('radio', { name: 'Name' }).check();
+    await expect(noteButtons().first()).toContainText('Alpha');
+    await app.close();
+
+    app = await launch();
+    window = await app.firstWindow();
+    explorer = await openExplorer(window);
+    await expect(noteButtons().first()).toContainText('Alpha');
+    await explorer.getByRole('button', { name: 'Projects', exact: true }).click();
+    await expect(explorer.getByRole('button', { name: 'Drafts', exact: true })).toBeVisible();
+    await explorer.getByRole('button', { name: 'Sort' }).click();
+    await expect(explorer.getByRole('radio', { name: 'Name' })).toBeChecked();
+  } finally {
+    await app.close();
+  }
+});
+
+test('moves the open note from the File menu with the explorer closed', async ({
+  app,
+  window,
+  editorPage,
+}) => {
+  const menuEnabled = () =>
+    app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.getMenuItemById('move-note')?.enabled);
+  await expect.poll(menuEnabled).toBe(false);
+  const explorer = await openExplorer(window);
+  await makeFolder(window, explorer, 'Destination');
+  await saveNote(editorPage, 'Open note');
+  await expect(explorer.getByRole('button', { name: /^Open note/ })).toBeVisible();
+  await expect.poll(menuEnabled).toBe(true);
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+  await expect(explorer).toBeHidden();
+
+  await app.evaluate(({ Menu, BrowserWindow }) => {
+    const item = Menu.getApplicationMenu()?.getMenuItemById('move-note');
+    if (!item || item.label !== 'Move Note…') throw new Error('Move Note File item missing');
+    const window = BrowserWindow.getAllWindows()[0];
+    item.click(undefined, window, window.webContents);
+  });
+  const move = window.getByRole('dialog', { name: 'Move note' });
+  await expect(move).toBeVisible();
+  await move.getByLabel('Destination').selectOption({ label: 'Destination' });
+  await move.getByRole('button', { name: 'Move', exact: true }).click();
+  await expect(move).toBeHidden();
+  await expect(editorPage.editor).toBeFocused();
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+  const folder = explorer.getByRole('button', { name: 'Destination', exact: true });
+  await expect(folder).toHaveAttribute('aria-expanded', 'true');
+  await folder.click();
+  await expect(explorer.getByRole('button', { name: /^Open note/ })).toBeHidden();
+});

@@ -3,11 +3,25 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('electronAPI', {
   isMac: process.platform === 'darwin',
   getProjects: () => ipcRenderer.invoke('get-projects'),
-  listNotes: (projectId) => ipcRenderer.invoke('list-notes', projectId),
+  getExplorer: (projectId) => ipcRenderer.invoke('get-explorer', projectId),
+  createFolder: (projectId, name, parentId) =>
+    ipcRenderer.invoke('create-folder', projectId, name, parentId),
+  moveNote: (projectId, noteId, folderId) =>
+    ipcRenderer.invoke('move-note', projectId, noteId, folderId),
+  setExplorerSort: (projectId, sort) => ipcRenderer.invoke('set-explorer-sort', projectId, sort),
   readNote: (projectId, id) => ipcRenderer.invoke('read-note', projectId, id),
   saveNote: (request) => ipcRenderer.invoke('save-note', request),
   peekImport: () => ipcRenderer.invoke('peek-import'),
   finishImport: (projectId) => ipcRenderer.invoke('finish-import', projectId),
+  showNoteContextMenu: (noteId) => ipcRenderer.invoke('show-note-context-menu', noteId),
+  setMoveNoteEnabled: (enabled) => ipcRenderer.invoke('set-move-note-enabled', enabled),
+  onMoveNoteRequested: (callback) => {
+    const listener = (_event, noteId) => callback(noteId);
+    ipcRenderer.on('move-note-requested', listener);
+    return () => {
+      ipcRenderer.removeListener('move-note-requested', listener);
+    };
+  },
   onImportAvailable: (callback) => {
     const listener = () => callback();
     ipcRenderer.on('import-available', listener);

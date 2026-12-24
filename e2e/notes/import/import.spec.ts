@@ -38,7 +38,7 @@ test('imports into a selected project and defaults to it on the next import', as
   await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
   await expect(explorer.getByRole('heading', { name: 'Work' })).toBeVisible();
-  await expect(explorer.getByRole('button', { name: /External/ })).toHaveCount(1);
+  await expect(explorer.getByRole('button', { name: /^External/ })).toHaveCount(1);
   await expectNoAccessibilityViolations(window);
   await editorPage.editor.fill('Unsaved text');
   await app.evaluate(({ app }, filename) => {
@@ -48,7 +48,7 @@ test('imports into a selected project and defaults to it on the next import', as
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await editorPage.unsavedDialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(editorPage.editor).toContainText('Unsaved text');
-  await expect(explorer.getByRole('button', { name: /External/ })).toHaveCount(1);
+  await expect(explorer.getByRole('button', { name: /^External/ })).toHaveCount(1);
   await app.evaluate(({ app }, filename) => {
     app.emit('open-file', { preventDefault() {} }, filename);
   }, source);
@@ -104,8 +104,8 @@ test('uses the native picker and handles queued imports one at a time', async ({
   await expect(editorPage.editor).toContainText('Finder copy');
   await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
-  await expect(explorer.getByRole('button', { name: /Finder/ })).toHaveCount(1);
-  await expect(explorer.getByRole('button', { name: /Picker/ })).toHaveCount(0);
+  await expect(explorer.getByRole('button', { name: /^Finder/ })).toHaveCount(1);
+  await expect(explorer.getByRole('button', { name: /^Picker/ })).toHaveCount(0);
   await window.screenshot({ path: testInfo.outputPath('project-explorer.png') });
 });
 

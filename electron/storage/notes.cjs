@@ -4,7 +4,8 @@ const { extname, join, parse } = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
 const defaultProjectId = 'default';
-const noteColumns = 'id, project_id AS projectId, title, revision, updated_at AS updatedAt';
+const noteColumns =
+  'id, project_id AS projectId, notebook_id AS notebookId, title, revision, updated_at AS updatedAt';
 
 function isMarkdown(filename) {
   return ['.md', '.markdown'].includes(extname(filename).toLowerCase());
@@ -65,17 +66,7 @@ function openLibrary(directory) {
     }
 
     const id = randomUUID();
-    const notebook = db
-      .prepare('SELECT id FROM notebooks WHERE project_id = ? ORDER BY id LIMIT 1')
-      .get(projectId);
-    const notebookId = notebook?.id ?? projectId;
-    if (!notebook) {
-      db.prepare('INSERT INTO notebooks (id, project_id, name) VALUES (?, ?, ?)').run(
-        notebookId,
-        projectId,
-        'Notes',
-      );
-    }
+    ensureRootNotebook(projectId);
     const now = Date.now();
     const note = db
       .prepare(
@@ -85,9 +76,42 @@ function openLibrary(directory) {
       RETURNING ${noteColumns}, markdown
     `,
       )
-      .get(id, projectId, notebookId, title.trim(), markdown, now, now);
+      .get(id, projectId, projectId, title.trim(), markdown, now, now);
     indexNote(note);
     return note;
+  }
+
+  function ensureRootNotebook(projectId) {
+    db.prepare('INSERT OR IGNORE INTO notebooks (id, project_id, name) VALUES (?, ?, ?)').run(
+      projectId,
+      projectId,
+      'Notes',
+    );
+  }
+
+  function requireFolder(projectId, folderId) {
+    if (
+      typeof folderId !== 'string' ||
+      folderId === projectId ||
+      !db
+        .prepare('SELECT id FROM notebooks WHERE project_id = ? AND id = ?')
+        .get(projectId, folderId)
+    ) {
+      throw new Error('Folder not found');
+    }
+  }
+
+  function listNotes(projectId) {
+    requireProject(projectId);
+    return db
+      .prepare(
+        `
+      SELECT ${noteColumns} FROM notes
+      WHERE project_id = ?
+      ORDER BY updated_at DESC, title COLLATE NOCASE, id
+    `,
+      )
+      .all(projectId);
   }
 
   function getSetting(key) {
@@ -108,6 +132,7 @@ function openLibrary(directory) {
         id TEXT NOT NULL,
         project_id TEXT NOT NULL REFERENCES projects(id),
         name TEXT NOT NULL,
+        parent_id TEXT,
         PRIMARY KEY (project_id, id)
       );
       CREATE TABLE IF NOT EXISTS notes (
@@ -126,15 +151,19 @@ function openLibrary(directory) {
       CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(note_id UNINDEXED, title, markdown);
     `);
     transaction(() => {
+      if (
+        !db
+          .prepare('PRAGMA table_info(notebooks)')
+          .all()
+          .some(({ name }) => name === 'parent_id')
+      ) {
+        db.exec('ALTER TABLE notebooks ADD COLUMN parent_id TEXT');
+      }
       db.prepare('INSERT OR IGNORE INTO projects (id, name) VALUES (?, ?)').run(
         defaultProjectId,
         'Default project',
       );
-      db.prepare('INSERT OR IGNORE INTO notebooks (id, project_id, name) VALUES (?, ?, ?)').run(
-        defaultProjectId,
-        defaultProjectId,
-        'Notes',
-      );
+      ensureRootNotebook(defaultProjectId);
       if (getSetting('legacy-notes-imported')) return;
 
       const legacy = join(directory, 'notes');
@@ -171,17 +200,66 @@ function openLibrary(directory) {
         lastProjectId: projects.some(({ id }) => id === last) ? last : defaultProjectId,
       };
     },
-    listNotes(projectId) {
-      requireProject(projectId);
-      return db
+    listNotes,
+    getExplorer(projectId) {
+      const notes = listNotes(projectId);
+      const folders = db
         .prepare(
           `
-        SELECT ${noteColumns} FROM notes
-        WHERE project_id = ?
-        ORDER BY updated_at DESC, title COLLATE NOCASE, id
+        SELECT id, name, parent_id AS parentId FROM notebooks
+        WHERE project_id = ? AND id != ?
       `,
         )
-        .all(projectId);
+        .all(projectId, projectId);
+      const sort = getSetting(`explorer-sort:${projectId}`) === 'name' ? 'name' : 'recent';
+      return { notes, folders, sort };
+    },
+    createFolder(projectId, name, parentId) {
+      requireProject(projectId);
+      if (typeof name !== 'string' || !name.trim()) throw new Error('Folder name is required');
+      const trimmed = name.trim().normalize('NFC');
+      return transaction(() => {
+        if (parentId !== null) requireFolder(projectId, parentId);
+        const siblings = db
+          .prepare(
+            `
+          SELECT name FROM notebooks WHERE project_id = ? AND id != ? AND parent_id IS ?
+        `,
+          )
+          .all(projectId, projectId, parentId);
+        if (siblings.some((folder) => folder.name.toLowerCase() === trimmed.toLowerCase())) {
+          throw new Error('A folder with that name already exists');
+        }
+        return db
+          .prepare(
+            `
+          INSERT INTO notebooks (id, project_id, name, parent_id) VALUES (?, ?, ?, ?)
+          RETURNING id, name, parent_id AS parentId
+        `,
+          )
+          .get(randomUUID(), projectId, trimmed, parentId);
+      });
+    },
+    moveNote(projectId, noteId, folderId) {
+      requireProject(projectId);
+      if (typeof noteId !== 'string') throw new Error('Invalid note ID');
+      return transaction(() => {
+        if (folderId === null) ensureRootNotebook(projectId);
+        else requireFolder(projectId, folderId);
+        const result = db
+          .prepare(
+            `
+          UPDATE notes SET notebook_id = ? WHERE project_id = ? AND id = ?
+        `,
+          )
+          .run(folderId ?? projectId, projectId, noteId);
+        if (!result.changes) throw new Error('Note not found');
+      });
+    },
+    setExplorerSort(projectId, sort) {
+      requireProject(projectId);
+      if (sort !== 'recent' && sort !== 'name') throw new Error('Invalid sort order');
+      setSetting(`explorer-sort:${projectId}`, sort);
     },
     readNote,
     saveNote({ projectId, title, markdown, noteId, expectedRevision }) {

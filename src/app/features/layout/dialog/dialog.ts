@@ -15,6 +15,7 @@ import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 })
 export class Dialog {
   readonly labelledBy = input.required<string>();
+  readonly cancelable = input(true);
   readonly canceled = output();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -32,6 +33,7 @@ export class Dialog {
 
   protected cancel(event: Event): void {
     event.preventDefault();
+    if (!this.cancelable()) return;
     this.close();
     this.canceled.emit();
   }

@@ -6,6 +6,7 @@ import {
   ElementRef,
   OnDestroy,
   signal,
+  linkedSignal,
   viewChild,
 } from '@angular/core';
 import { markdown } from '@codemirror/lang-markdown';
@@ -25,7 +26,7 @@ import { mapScrollPosition, type ScrollAnchor } from './features/preview/scroll-
 
 import { ImportDialog } from './features/layout/dialog/import-dialog/import-dialog';
 import { ProjectExplorer } from './features/layout/project-explorer/project-explorer';
-import type { Note, NoteSummary, Project } from './notes.types';
+import type { Explorer, Note, NoteSummary, Project } from './notes.types';
 
 type NoteAction =
   { kind: 'new' } | { kind: 'open'; noteId: string } | { kind: 'import'; projectId: string };
@@ -53,6 +54,7 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly importDialog = viewChild.required(ImportDialog);
+  private readonly projectExplorer = viewChild.required(ProjectExplorer);
   private readonly api = window.electronAPI;
   private readonly editable = new Compartment();
   private editor?: EditorView;
@@ -65,19 +67,24 @@ export class App implements AfterViewInit, OnDestroy {
   private checkingImport = false;
   private importQueueChanged = false;
   private unsubscribeImport?: () => void;
+  private unsubscribeMoveNote?: () => void;
   private destroyed = false;
   private saving = false;
   private editVersion = 0;
   private switching = false;
   private pendingAction?: NoteAction;
   private readonly projects = signal<Project[]>([]);
-  private readonly projectId = signal<string | undefined>(undefined);
+  protected readonly projectId = signal<string | undefined>(undefined);
   private readonly activeNote = signal<NoteSummary | undefined>(undefined);
   protected readonly activeNoteId = computed(() => this.activeNote()?.id);
   protected readonly projectName = computed(
     () => this.projects().find(({ id }) => id === this.projectId())?.name ?? 'Project',
   );
-  protected readonly notes = signal<NoteSummary[]>([]);
+  private explorerLoad = 0;
+  protected readonly explorer = linkedSignal({
+    source: this.projectId,
+    computation: (): Explorer => ({ notes: [], folders: [], sort: 'recent' }),
+  });
   protected readonly explorerOpen = signal(false);
   protected readonly sidebarOpen = signal(false);
   protected readonly dirty = signal(false);
@@ -86,6 +93,15 @@ export class App implements AfterViewInit, OnDestroy {
   protected readonly previewMarkdown = signal('');
   protected readonly viewMode = signal<ViewMode>('split');
   protected readonly isMac = this.api?.isMac ?? false;
+
+  private readonly moveMenuState = effect(() => {
+    const enabled = this.activeNoteId() !== undefined;
+    if (this.api?.getProjects) {
+      void this.api.setMoveNoteEnabled(enabled).catch(() => {
+        this.error.set('Could not update the File menu.');
+      });
+    }
+  });
 
   private readonly previewScrollEffect = effect((onCleanup) => {
     const preview = this.previewHost()?.nativeElement;
@@ -301,7 +317,8 @@ export class App implements AfterViewInit, OnDestroy {
       this.checkingImport ||
       this.saveDialog().open ||
       this.unsavedDialog().open ||
-      this.importDialog().open
+      this.importDialog().open ||
+      this.projectExplorer().actionOpen
     );
   }
 
@@ -312,7 +329,7 @@ export class App implements AfterViewInit, OnDestroy {
       if (this.destroyed) return;
       this.projects.set(projects);
       this.projectId.set(lastProjectId);
-      await this.refreshNotes();
+      await this.refreshExplorer();
     } catch {
       this.error.set('Could not open the note library. Please restart the app to retry.');
     }
@@ -321,17 +338,31 @@ export class App implements AfterViewInit, OnDestroy {
       this.importQueueChanged = true;
       void this.offerImport();
     });
+    this.unsubscribeMoveNote = this.api.onMoveNoteRequested((noteId) => {
+      if (this.busy) return;
+      const id = noteId ?? this.activeNoteId();
+      const note = this.explorer().notes.find((entry) => entry.id === id);
+      if (note) this.projectExplorer().showMove(note);
+    });
     await this.offerImport();
   }
 
-  private async refreshNotes(): Promise<void> {
+  protected onExplorerActionClosed(): void {
+    if (!this.explorerOpen()) this.editor?.focus();
+    void this.offerImport();
+  }
+
+  protected async refreshExplorer(): Promise<void> {
     const projectId = this.projectId();
     if (!this.api || !projectId) return;
+    const load = ++this.explorerLoad;
     try {
-      const notes = await this.api.listNotes(projectId);
-      if (projectId === this.projectId()) this.notes.set(notes);
+      const explorer = await this.api.getExplorer(projectId);
+      if (load === this.explorerLoad && projectId === this.projectId()) this.explorer.set(explorer);
     } catch {
-      this.error.set('Could not load notes for this project.');
+      if (load === this.explorerLoad && projectId === this.projectId()) {
+        this.error.set('Could not load notes for this project.');
+      }
     }
   }
 
@@ -467,7 +498,7 @@ export class App implements AfterViewInit, OnDestroy {
       this.error.set('');
       if (action.kind === 'import' && note) {
         this.projectId.set(note.projectId);
-        await this.refreshNotes();
+        await this.refreshExplorer();
       }
     } catch {
       this.error.set(
@@ -507,7 +538,7 @@ export class App implements AfterViewInit, OnDestroy {
       this.title.set(result.title);
       this.dirty.set(this.editVersion !== editVersion);
       saved = true;
-      await this.refreshNotes();
+      await this.refreshExplorer();
     } catch (error) {
       this.error.set(
         error instanceof Error && error.message.includes('Note revision conflict')
@@ -532,6 +563,7 @@ export class App implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.unsubscribeImport?.();
+    this.unsubscribeMoveNote?.();
     window.removeEventListener('keydown', this.handleViewShortcut, true);
     clearTimeout(this.previewTimer);
     if (this.scrollFrame !== undefined) cancelAnimationFrame(this.scrollFrame);

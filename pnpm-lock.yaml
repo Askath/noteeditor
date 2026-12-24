@@ -56,6 +56,9 @@ importers:
       '@docmd/plugin-sitemap':
         specifier: 0.10.3
         version: 0.10.3
+      '@fortawesome/free-solid-svg-icons':
+        specifier: ^7.3.1
+        version: 7.3.1
       '@fsegurai/codemirror-theme-bundle':
         specifier: ^6.7.0
         version: 6.7.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)
@@ -812,6 +815,14 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fortawesome/fontawesome-common-types@7.3.1':
+    resolution: {integrity: sha512-k0C0sdHmZtAo6dRDtd1Z/qcpyHbL0CKsjV8seMY/21xGhY5Wsv0XRmiI/xEEH4y2c9b1+jvgNs/3EqhV27yUEA==}
+    engines: {node: '>=6'}
+
+  '@fortawesome/free-solid-svg-icons@7.3.1':
+    resolution: {integrity: sha512-v0BLa0eqg7ubvVWeNSHVBs8fWH/GJicERZoJaxJ3FE/lj67VSqzoMg9pzfZVOfLMX10y0pGwQAuxoRVVH2patg==}
+    engines: {node: '>=6'}
 
   '@fsegurai/codemirror-theme-abcdef@6.5.0':
     resolution: {integrity: sha512-KoaKXlJkLi4PMScMQwciyiFkF8pMeQNmwVz/Kc8lteg0TCCa5ivAeXDqZasHYw6RLpqefhni4Fg84IDeXSz2hg==}
@@ -5751,6 +5762,12 @@ snapshots:
   '@exodus/bytes@1.16.0(@noble/hashes@1.8.2)':
     optionalDependencies:
       '@noble/hashes': 1.8.2
+
+  '@fortawesome/fontawesome-common-types@7.3.1': {}
+
+  '@fortawesome/free-solid-svg-icons@7.3.1':
+    dependencies:
+      '@fortawesome/fontawesome-common-types': 7.3.1
 
   '@fsegurai/codemirror-theme-abcdef@6.5.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)(@lezer/highlight@1.2.5)':
     dependencies:

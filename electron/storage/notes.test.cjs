@@ -84,3 +84,77 @@ test('scopes notes to projects and updates revisions and FTS together', (t) => {
   assert.equal(imported.projectId, 'work');
   assert.equal(library.getProjects().lastProjectId, 'work');
 });
+
+test('upgrades a flat notebook database and preserves existing root notes', (t) => {
+  const root = directory(t);
+  const old = new DatabaseSync(join(root, 'notes.sqlite'));
+  old.exec(`
+    CREATE TABLE projects (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL);
+    CREATE TABLE notebooks (
+      id TEXT NOT NULL, project_id TEXT NOT NULL REFERENCES projects(id), name TEXT NOT NULL,
+      PRIMARY KEY (project_id, id)
+    );
+    CREATE TABLE notes (
+      id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL, notebook_id TEXT NOT NULL,
+      title TEXT NOT NULL, markdown TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+      FOREIGN KEY (project_id, notebook_id) REFERENCES notebooks(project_id, id)
+    );
+    INSERT INTO projects VALUES ('default', 'Default project');
+    INSERT INTO notebooks VALUES ('default', 'default', 'Notes');
+    INSERT INTO notes VALUES ('existing', 'default', 'default', 'Root note', 'Original', 2, 1, 2);
+  `);
+  old.close();
+
+  let library = openLibrary(root);
+  assert.deepEqual(library.getExplorer('default').folders, []);
+  assert.equal(library.getExplorer('default').notes[0].notebookId, 'default');
+  const folder = library.createFolder('default', 'Plans', null);
+  library.moveNote('default', 'existing', folder.id);
+  library.setExplorerSort('default', 'name');
+  library.close();
+
+  library = openLibrary(root);
+  t.after(() => library.close());
+  const explorer = library.getExplorer('default');
+  assert.deepEqual(explorer.folders, [folder]);
+  assert.equal(explorer.sort, 'name');
+  assert.equal(explorer.notes[0].notebookId, folder.id);
+  assert.equal(library.readNote('default', 'existing').markdown, 'Original');
+});
+
+test('scopes nested folders and note moves to the project', (t) => {
+  const root = directory(t);
+  const library = openLibrary(root);
+  const db = new DatabaseSync(join(root, 'notes.sqlite'));
+  t.after(() => {
+    db.close();
+    library.close();
+  });
+  db.prepare('INSERT INTO projects VALUES (?, ?)').run('work', 'Work');
+  assert.equal(library.getExplorer('default').sort, 'recent');
+  const plans = library.createFolder('default', '  Plans  ', null);
+  const drafts = library.createFolder('default', 'Drafts', plans.id);
+  assert.equal(plans.name, 'Plans');
+  assert.equal(drafts.parentId, plans.id);
+  assert.throws(() => library.createFolder('default', 'plans', null), /already exists/);
+  assert.throws(() => library.createFolder('default', '   ', null), /name/);
+  assert.throws(() => library.createFolder('work', 'Cross-project', plans.id));
+  const other = library.createFolder('work', 'Plans', null);
+  assert.doesNotThrow(() => library.createFolder('default', 'Plans', drafts.id));
+
+  const note = library.saveNote({ projectId: 'default', title: 'Title', markdown: 'body' });
+  assert.equal(note.notebookId, 'default');
+  assert.throws(() => library.moveNote('default', note.id, other.id));
+  assert.throws(() => library.moveNote('work', note.id, other.id));
+  library.moveNote('default', note.id, drafts.id);
+  assert.deepEqual({ ...library.readNote('default', note.id) }, { ...note, notebookId: drafts.id });
+  library.moveNote('default', note.id, null);
+  assert.deepEqual(library.readNote('default', note.id), note);
+  library.setExplorerSort('work', 'name');
+  assert.equal(library.getExplorer('default').sort, 'recent');
+  assert.equal(library.getExplorer('work').sort, 'name');
+  assert.throws(() => library.setExplorerSort('default', 'title'));
+
+  assert.equal(library.importNote('work', 'Imported', 'body').notebookId, 'work');
+});
