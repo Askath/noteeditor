@@ -235,9 +235,11 @@ function openLibrary(directory) {
     getProjects() {
       const projects = db.prepare('SELECT id, name FROM projects ORDER BY name, id').all();
       const last = getSetting('last-project');
+      const lastProjectId = projects.some(({ id }) => id === last) ? last : defaultProjectId;
       return {
         projects,
-        lastProjectId: projects.some(({ id }) => id === last) ? last : defaultProjectId,
+        lastProjectId,
+        lastNoteId: getSetting(`last-note:${lastProjectId}`) ?? null,
       };
     },
     listNotes,
@@ -316,9 +318,18 @@ function openLibrary(directory) {
       setSetting(`explorer-sort:${projectId}`, sort);
     },
     readNote,
+    openNote(projectId, id) {
+      const note = readNote(projectId, id);
+      setSetting(`last-note:${projectId}`, note.id);
+      return note;
+    },
     saveNote({ projectId, title, markdown, noteId, expectedRevision }) {
       return transaction(() => {
-        if (noteId === undefined) return createNote(projectId, title, markdown);
+        if (noteId === undefined) {
+          const note = createNote(projectId, title, markdown);
+          setSetting(`last-note:${projectId}`, note.id);
+          return note;
+        }
         requireProject(projectId);
         if (
           typeof noteId !== 'string' ||
@@ -346,6 +357,7 @@ function openLibrary(directory) {
       return transaction(() => {
         const note = createNote(projectId, title, markdown);
         setSetting('last-project', projectId);
+        setSetting(`last-note:${projectId}`, note.id);
         return note;
       });
     },

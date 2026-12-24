@@ -43,6 +43,14 @@ app.whenReady().then(() => {
           },
           { type: 'separator' },
           {
+            id: 'open-note',
+            label: 'Open Note…',
+            accelerator: 'CommandOrControl+O',
+            click: (_item, window) => {
+              window?.webContents.send('open-note-requested');
+            },
+          },
+          {
             id: 'import-markdown',
             label: 'Import Markdown…',
             click: () => {

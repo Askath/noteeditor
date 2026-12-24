@@ -83,7 +83,7 @@ function registerNoteHandlers() {
     getLibrary().moveNote(projectId, noteId, folderId),
   );
   handle('set-explorer-sort', (projectId, sort) => getLibrary().setExplorerSort(projectId, sort));
-  handle('read-note', (projectId, id) => getLibrary().readNote(projectId, id));
+  handle('open-note', (projectId, id) => getLibrary().openNote(projectId, id));
   handle('save-note', (request) => getLibrary().saveNote(request));
   handle('peek-import', peekImport);
   handle('finish-import', (projectId) => {

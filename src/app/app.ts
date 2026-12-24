@@ -25,6 +25,7 @@ import { materialLight } from '@fsegurai/codemirror-theme-bundle';
 import { mapScrollPosition, type ScrollAnchor } from './features/preview/scroll-sync';
 
 import { ImportDialog } from './features/layout/dialog/import-dialog/import-dialog';
+import { OpenNoteDialog } from './features/layout/dialog/open-note-dialog/open-note-dialog';
 import { ProjectDialog } from './features/layout/dialog/project-dialog/project-dialog';
 import { ProjectExplorer } from './features/layout/project-explorer/project-explorer';
 import type { Explorer, Note, NoteSummary, Project, ProjectAction } from './notes.types';
@@ -46,6 +47,7 @@ type EditorAction =
     UnsavedDialog,
     ImportDialog,
     ProjectDialog,
+    OpenNoteDialog,
     ProjectExplorer,
   ],
   styleUrl: './app.css',
@@ -59,6 +61,7 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly importDialog = viewChild.required(ImportDialog);
+  private readonly openNoteDialog = viewChild.required(OpenNoteDialog);
   private readonly projectDialog = viewChild.required(ProjectDialog);
   private readonly projectExplorer = viewChild.required(ProjectExplorer);
   private readonly api = window.electronAPI;
@@ -75,6 +78,7 @@ export class App implements AfterViewInit, OnDestroy {
   private projectMenuPending = true;
   private unsubscribeImport?: () => void;
   private unsubscribeMoveNote?: () => void;
+  private unsubscribeOpenNote?: () => void;
   private unsubscribeProjectMenu?: () => void;
   private destroyed = false;
   private saving = false;
@@ -136,7 +140,7 @@ export class App implements AfterViewInit, OnDestroy {
   });
 
   ngAfterViewInit(): void {
-    window.addEventListener('keydown', this.handleViewShortcut, true);
+    window.addEventListener('keydown', this.handleShortcut, true);
     EditorView.theme({
       '&': {
         fontSize: '18px',
@@ -164,15 +168,17 @@ export class App implements AfterViewInit, OnDestroy {
     if (this.api?.getProjects) void this.initializeLibrary();
   }
 
-  private readonly handleViewShortcut = (event: KeyboardEvent): void => {
+  private readonly handleShortcut = (event: KeyboardEvent): void => {
     const modifier = this.isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-    if (
-      !modifier ||
-      event.altKey ||
-      event.shiftKey ||
-      !['e', 'p'].includes(event.key.toLowerCase())
-    )
+    if (!modifier || event.altKey || event.shiftKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'o' && this.unsubscribeOpenNote) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) this.showOpenNote();
       return;
+    }
+    if (key !== 'e' && key !== 'p') return;
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
     const inEditor = this.editorHost().nativeElement.contains(target);
@@ -185,11 +191,7 @@ export class App implements AfterViewInit, OnDestroy {
     event.preventDefault();
     event.stopPropagation();
     const mode: ViewMode =
-      event.key.toLowerCase() === 'p'
-        ? 'split'
-        : this.viewMode() === 'editor'
-          ? 'preview'
-          : 'editor';
+      key === 'p' ? 'split' : this.viewMode() === 'editor' ? 'preview' : 'editor';
     this.viewMode.set(mode);
     setTimeout(() => {
       if (this.viewMode() !== mode) return;
@@ -328,18 +330,21 @@ export class App implements AfterViewInit, OnDestroy {
       this.unsavedDialog().open ||
       this.importDialog().open ||
       this.projectDialog().open ||
+      this.openNoteDialog().open ||
       this.projectExplorer().actionOpen
     );
   }
 
   private async initializeLibrary(): Promise<void> {
     if (!this.api) return;
+    let lastNoteId: string | null = null;
     try {
-      const { projects, lastProjectId } = await this.api.getProjects();
+      const { projects, lastProjectId, lastNoteId: savedNoteId } = await this.api.getProjects();
       if (this.destroyed) return;
       this.projects.set(projects);
       this.projectId.set(lastProjectId);
       await this.refreshExplorer();
+      if (this.explorer().notes.some(({ id }) => id === savedNoteId)) lastNoteId = savedNoteId;
     } catch {
       this.error.set('Could not open the note library. Please restart the app to retry.');
     }
@@ -353,13 +358,20 @@ export class App implements AfterViewInit, OnDestroy {
       this.fileRequestChanged = true;
       void this.offerFileRequest();
     });
+    this.unsubscribeOpenNote = this.api.onOpenNoteRequested(() => {
+      this.showOpenNote();
+    });
     this.unsubscribeMoveNote = this.api.onMoveNoteRequested((noteId) => {
       if (this.busy) return;
       const id = noteId ?? this.activeNoteId();
       const note = this.explorer().notes.find((entry) => entry.id === id);
       if (note) this.projectExplorer().showMove(note);
     });
-    await this.offerFileRequest();
+    if (lastNoteId && !this.dirty() && !this.activeNoteId() && !this.busy) {
+      await this.applyEditorAction({ kind: 'open', noteId: lastNoteId });
+    } else {
+      await this.offerFileRequest();
+    }
   }
 
   protected requestProjectAction(action: ProjectAction): void {
@@ -475,6 +487,22 @@ export class App implements AfterViewInit, OnDestroy {
     this.requestEditorAction({ kind: 'new' });
   }
 
+  private showOpenNote(): void {
+    if (this.projectId() && !this.busy) this.openNoteDialog().show();
+  }
+
+  protected selectQuickOpenNote(noteId: string): void {
+    if (noteId === this.activeNoteId()) {
+      this.closeQuickOpen();
+      return;
+    }
+    this.requestOpenNote(noteId);
+  }
+
+  protected closeQuickOpen(): void {
+    void this.offerFileRequest();
+  }
+
   protected requestOpenNote(noteId: string): void {
     if (noteId !== this.activeNoteId()) this.requestEditorAction({ kind: 'open', noteId });
   }
@@ -537,7 +565,7 @@ export class App implements AfterViewInit, OnDestroy {
       } else if (action.kind === 'open') {
         const projectId = this.projectId();
         if (!this.api || !projectId) throw new Error('Project not found');
-        note = await this.api.readNote(projectId, action.noteId);
+        note = await this.api.openNote(projectId, action.noteId);
       }
       this.editor.setState(this.createEditorState(note?.markdown));
       clearTimeout(this.previewTimer);
@@ -629,7 +657,8 @@ export class App implements AfterViewInit, OnDestroy {
     this.unsubscribeImport?.();
     this.unsubscribeMoveNote?.();
     this.unsubscribeProjectMenu?.();
-    window.removeEventListener('keydown', this.handleViewShortcut, true);
+    this.unsubscribeOpenNote?.();
+    window.removeEventListener('keydown', this.handleShortcut, true);
     clearTimeout(this.previewTimer);
     if (this.scrollFrame !== undefined) cancelAnimationFrame(this.scrollFrame);
     this.editor?.scrollDOM.removeEventListener('scroll', this.onEditorScroll);

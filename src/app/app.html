@@ -108,3 +108,9 @@
   (submitted)="requestProjectAction($event)"
   (canceled)="cancelProjectDialog()"
 />
+<app-open-note-dialog
+  [projectId]="projectId()"
+  [explorer]="explorer()"
+  (selected)="selectQuickOpenNote($event)"
+  (canceled)="closeQuickOpen()"
+/>

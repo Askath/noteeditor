@@ -6,11 +6,14 @@ On macOS, use `Cmd` for `Mod`; on Windows and Linux, use `Ctrl`.
 
 | Shortcut | Action                                                            |
 | -------- | ----------------------------------------------------------------- |
+| `Mod+O`  | Find and open a saved note in the current project.                |
 | `Mod+S`  | Save the current note.                                            |
 | `Mod+E`  | Switch between editor and preview; split view switches to editor. |
 | `Mod+P`  | Open side-by-side view.                                           |
 
 Save works while the editor has focus. View shortcuts work while the editor has focus or in preview-only view, except when an interactive control has focus.
+
+In the Open Note dialog, use Up and Down to select a result, Enter to open it, or Escape to close the dialog. You can also click a result.
 
 There is no keyboard shortcut for creating a new note yet.
 

@@ -13,13 +13,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.removeListener('project-menu-available', listener);
     };
   },
+  onOpenNoteRequested: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('open-note-requested', listener);
+    return () => {
+      ipcRenderer.removeListener('open-note-requested', listener);
+    };
+  },
   getExplorer: (projectId) => ipcRenderer.invoke('get-explorer', projectId),
   createFolder: (projectId, name, parentId) =>
     ipcRenderer.invoke('create-folder', projectId, name, parentId),
   moveNote: (projectId, noteId, folderId) =>
     ipcRenderer.invoke('move-note', projectId, noteId, folderId),
   setExplorerSort: (projectId, sort) => ipcRenderer.invoke('set-explorer-sort', projectId, sort),
-  readNote: (projectId, id) => ipcRenderer.invoke('read-note', projectId, id),
+  openNote: (projectId, id) => ipcRenderer.invoke('open-note', projectId, id),
   saveNote: (request) => ipcRenderer.invoke('save-note', request),
   peekImport: () => ipcRenderer.invoke('peek-import'),
   finishImport: (projectId) => ipcRenderer.invoke('finish-import', projectId),

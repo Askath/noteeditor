@@ -1,0 +1,107 @@
+import { _electron as electron, type ElectronApplication } from '@playwright/test';
+import { expect, test } from '../../fixtures';
+import { expectNoAccessibilityViolations } from '../../utils/accessibility';
+
+async function openNoteMenu(app: ElectronApplication) {
+  const accelerator = await app.evaluate(({ Menu, BrowserWindow }) => {
+    const item = Menu.getApplicationMenu()?.getMenuItemById('open-note');
+    if (!item) return null;
+    const window = BrowserWindow.getAllWindows()[0];
+    item.click(undefined, window, window?.webContents);
+    return item.accelerator;
+  });
+  expect(accelerator).toBe('CommandOrControl+O');
+}
+
+test('opens notes with Enter or click while the explorer is closed', async ({
+  app,
+  window,
+  editorPage,
+}, testInfo) => {
+  await expect(window.getByRole('button', { name: 'Toggle project explorer' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await editorPage.editor.press(process.platform === 'darwin' ? 'Meta+o' : 'Control+o');
+  const dialog = window.getByRole('dialog', { name: 'Open note' });
+  const search = dialog.getByRole('combobox', { name: 'Search note titles' });
+  await expect(search).toBeFocused();
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('open-note.png') });
+  await search.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(editorPage.editor).toBeFocused();
+
+  await openNoteMenu(app);
+  const firstTitle = await dialog.getByRole('option').first().locator('span').first().innerText();
+  await search.press('Enter');
+  await expect(
+    window.getByRole('heading', { name: firstTitle, exact: true, level: 2 }),
+  ).toBeVisible();
+
+  await openNoteMenu(app);
+  const second = dialog.getByRole('option').nth(1);
+  const secondTitle = await second.locator('span').first().innerText();
+  await second.click();
+  await expect(
+    window.getByRole('heading', { name: secondTitle, exact: true, level: 2 }),
+  ).toBeVisible();
+});
+
+for (const action of ['Cancel', 'Discard', 'Save'] as const) {
+  test(`handles ${action} before opening a note from a draft`, async ({
+    app,
+    window,
+    editorPage,
+  }) => {
+    await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+    await editorPage.editor.fill('Unsaved quick-open draft');
+    await openNoteMenu(app);
+    const dialog = window.getByRole('dialog', { name: 'Open note' });
+    const first = dialog.getByRole('option').first();
+    const title = await first.locator('span').first().innerText();
+    await first.click();
+    await editorPage.unsavedDialog.getByRole('button', { name: action, exact: true }).click();
+
+    if (action === 'Cancel') {
+      await expect(editorPage.editor).toContainText('Unsaved quick-open draft');
+      return;
+    }
+    if (action === 'Save') {
+      await editorPage.saveDialog.getByLabel('Note title').fill('Quick-open draft');
+      await editorPage.saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
+    }
+    await expect(window.getByRole('heading', { name: title, exact: true, level: 2 })).toBeVisible();
+    if (action === 'Save') {
+      await openNoteMenu(app);
+      await dialog.getByRole('combobox').fill('Quick-open draft');
+      await dialog.getByRole('option').click();
+      await expect(editorPage.editor).toContainText('Unsaved quick-open draft');
+    }
+  });
+}
+
+test('restores the last viewed note on launch', async ({ dataDir }) => {
+  const launch = () => electron.launch({ args: ['.', `--user-data-dir=${dataDir}`] });
+  let app = await launch();
+  try {
+    let window = await app.firstWindow();
+    await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+    await openNoteMenu(app);
+    const dialog = window.getByRole('dialog', { name: 'Open note' });
+    await dialog.getByRole('combobox').fill('Reading list');
+    await dialog.getByRole('option', { name: /Reading list/ }).click();
+    await expect(window.getByRole('heading', { name: 'Reading list', level: 2 })).toBeVisible();
+    await app.close();
+
+    app = await launch();
+    window = await app.firstWindow();
+    await expect(window.getByRole('heading', { name: 'Reading list', level: 2 })).toBeVisible();
+    await expect(window.getByRole('textbox', { name: 'Markdown editor' })).toContainText(
+      '# Reading list',
+    );
+  } finally {
+    await app.close();
+  }
+});

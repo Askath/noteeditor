@@ -136,7 +136,7 @@ test('restores the last project and reopens its notes after restart', async ({ d
     app = await launch();
     window = await app.firstWindow();
     const editor = new EditorPage(window).editor;
-    await expect(editor).toBeEmpty();
+    await expect(editor).toContainText('Reopen');
     await window.getByRole('button', { name: 'Toggle project explorer' }).click();
     await expect(window.getByRole('heading', { name: 'Work' })).toBeVisible();
     await window.getByRole('button', { name: /^Reopen/ }).click();

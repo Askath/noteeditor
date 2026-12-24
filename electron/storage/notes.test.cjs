@@ -219,3 +219,27 @@ test('adds tagged sample notes once alongside existing notes', (t) => {
   assert.equal(library.readNote('default', sample.id).markdown, 'Updated sample');
   assert.deepEqual(library.openProject(library.createProject('Clean project').id).notes, []);
 });
+
+test('remembers the last opened note per project without changing note metadata', (t) => {
+  const root = directory(t);
+  let library = openLibrary(root);
+  const original = library.saveNote({ projectId: 'default', title: 'Original', markdown: 'First' });
+  const newer = library.saveNote({ projectId: 'default', title: 'Newer', markdown: 'Second' });
+  assert.equal(library.getProjects().lastNoteId, newer.id);
+  const viewed = library.openNote('default', original.id);
+  assert.deepEqual(viewed, library.readNote('default', original.id));
+  assert.equal(viewed.revision, original.revision);
+  assert.equal(viewed.updatedAt, original.updatedAt);
+
+  const other = library.createProject('Other');
+  assert.equal(library.getProjects().lastNoteId, null);
+  const imported = library.importNote(other.id, 'Import', 'Imported body');
+  assert.throws(() => library.openNote(other.id, original.id));
+  assert.equal(library.getProjects().lastNoteId, imported.id);
+  library.openProject('default');
+  library.close();
+
+  library = openLibrary(root);
+  assert.equal(library.getProjects().lastNoteId, original.id);
+  library.close();
+});

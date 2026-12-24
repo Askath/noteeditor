@@ -44,16 +44,21 @@ declare global {
   interface Window {
     electronAPI?: {
       readonly isMac: boolean;
-      getProjects: () => Promise<{ projects: Project[]; lastProjectId: string }>;
+      getProjects: () => Promise<{
+        projects: Project[];
+        lastProjectId: string;
+        lastNoteId: string | null;
+      }>;
       createProject: (name: string) => Promise<Project>;
       openProject: (projectId: string) => Promise<Explorer>;
       takeProjectMenu: () => Promise<ProjectCommand | null>;
       onProjectMenuAvailable: (callback: () => void) => () => void;
+      onOpenNoteRequested: (callback: () => void) => () => void;
       getExplorer: (projectId: string) => Promise<Explorer>;
       createFolder: (projectId: string, name: string, parentId: string | null) => Promise<Folder>;
       moveNote: (projectId: string, noteId: string, folderId: string | null) => Promise<void>;
       setExplorerSort: (projectId: string, sort: ExplorerSort) => Promise<void>;
-      readNote: (projectId: string, id: string) => Promise<Note>;
+      openNote: (projectId: string, id: string) => Promise<Note>;
       saveNote: (request: SaveNote) => Promise<NoteSummary>;
       peekImport: () => Promise<string | null>;
       finishImport: (projectId?: string) => Promise<Note | null>;
