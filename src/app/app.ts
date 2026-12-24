@@ -6,7 +6,8 @@ import { keymap } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { Sidebar } from './features/layout/sidebar/sidebar';
 import { Footer } from './features/layout/footer/footer';
-import { ViewSwitcher, type ViewMode } from './features/layout/view-switcher/view-switcher';
+import { Toolbar } from './features/layout/toolbar/toolbar';
+import type { ViewMode } from './features/layout/view-switcher/view-switcher';
 import { Preview } from './features/preview/preview';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
@@ -24,12 +25,15 @@ declare global {
 
 @Component({
   selector: 'app-root',
-  imports: [Sidebar, Footer, ViewSwitcher, Preview, SaveDialog, UnsavedDialog],
+  imports: [Sidebar, Footer, Toolbar, Preview, SaveDialog, UnsavedDialog],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App implements AfterViewInit, OnDestroy {
   private readonly editorHost = viewChild.required<ElementRef<HTMLElement>>('editorHost');
+  private readonly previewHost = viewChild<Preview, ElementRef<HTMLElement>>('previewHost', {
+    read: ElementRef,
+  });
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly editable = new Compartment();
@@ -50,6 +54,7 @@ export class App implements AfterViewInit, OnDestroy {
     (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
 
   ngAfterViewInit(): void {
+    window.addEventListener('keydown', this.handleViewShortcut, true);
     EditorView.theme({
       '&': {
         fontSize: '18px',
@@ -63,6 +68,40 @@ export class App implements AfterViewInit, OnDestroy {
       state: this.createEditorState(),
     });
   }
+
+  private readonly handleViewShortcut = (event: KeyboardEvent): void => {
+    const modifier = this.isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+    if (
+      !modifier ||
+      event.altKey ||
+      event.shiftKey ||
+      !['e', 'p'].includes(event.key.toLowerCase())
+    )
+      return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const inEditor = this.editorHost().nativeElement.contains(target);
+    const inPreview =
+      this.viewMode() === 'preview' &&
+      this.previewHost()?.nativeElement.contains(target) &&
+      !target.closest('a, button, input, select, textarea, [contenteditable="true"]');
+    if (!inEditor && !inPreview) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    const mode: ViewMode =
+      event.key.toLowerCase() === 'p'
+        ? 'split'
+        : this.viewMode() === 'editor'
+          ? 'preview'
+          : 'editor';
+    this.viewMode.set(mode);
+    setTimeout(() => {
+      if (this.viewMode() !== mode) return;
+      if (mode === 'preview') this.previewHost()?.nativeElement.focus();
+      else this.editor?.focus();
+    });
+  };
 
   private createEditorState(): EditorState {
     return EditorState.create({
@@ -188,6 +227,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    window.removeEventListener('keydown', this.handleViewShortcut, true);
     clearTimeout(this.previewTimer);
     this.editor?.destroy();
   }

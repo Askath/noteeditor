@@ -1,18 +1,22 @@
 # Keyboard shortcuts
 
-These shortcuts work while the Markdown editor has focus. On macOS, use `Cmd` for `Mod`; on Windows and Linux, use `Ctrl`.
+On macOS, use `Cmd` for `Mod`; on Windows and Linux, use `Ctrl`.
 
 ## Noteeditor
 
-| Shortcut | Action                 |
-| -------- | ---------------------- |
-| `Mod+S`  | Save the current note. |
+| Shortcut | Action                                                            |
+| -------- | ----------------------------------------------------------------- |
+| `Mod+S`  | Save the current note.                                            |
+| `Mod+E`  | Switch between editor and preview; split view switches to editor. |
+| `Mod+P`  | Open side-by-side view.                                           |
+
+Save works while the editor has focus. View shortcuts work while the editor has focus or in preview-only view, except when an interactive control has focus.
 
 There is no keyboard shortcut for creating a new note yet.
 
 ## Editor
 
-CodeMirror's default shortcuts are also enabled. Common shortcuts include:
+CodeMirror's default shortcuts are also enabled while the editor has focus. Common shortcuts include:
 
 | Shortcut                                                                   | Action                                        |
 | -------------------------------------------------------------------------- | --------------------------------------------- |

@@ -1,3 +1,7 @@
+:host:focus {
+  outline: none;
+}
+
 :host ::ng-deep .preview h1,
 :host ::ng-deep .preview h2,
 :host ::ng-deep .preview h3 {

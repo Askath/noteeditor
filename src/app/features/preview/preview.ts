@@ -8,7 +8,11 @@ import { unified } from 'unified';
 
 @Component({
   selector: 'app-preview',
-  host: { class: 'block min-h-0 min-w-0 flex-1 overflow-auto' },
+  host: {
+    class: 'block min-h-0 min-w-0 flex-1 overflow-auto',
+    role: 'region',
+    'aria-label': 'Markdown preview',
+  },
   templateUrl: './preview.html',
   styleUrl: './preview.css',
 })

@@ -28,6 +28,44 @@ test('updates the side-by-side preview and clears it for a new note', async ({
   await expect(preview).toHaveText('New note');
 });
 
+test('switches views with shortcuts from editor and preview', async ({ window, editorPage }) => {
+  const editor = editorPage.editor;
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await editor.fill('# Shortcut note');
+  await expect(preview).toBeVisible();
+  await editor.press(`${modifier}+e`);
+  await expect(preview).toBeHidden();
+  await expect(editor).toBeFocused();
+  await editor.press(`${modifier}+e`);
+  await expect(editor).toBeHidden();
+  await expect(preview).toBeVisible();
+  await expect(window.locator('app-preview')).toBeFocused();
+  await expect(window.locator('app-preview')).toHaveCSS('outline-style', 'none');
+  await window.keyboard.press(`${modifier}+e`);
+  await expect(editor).toBeFocused();
+  await editor.press(`${modifier}+p`);
+  await expect(preview).toBeVisible();
+  await expect(editor).toBeFocused();
+  await editor.press(`${modifier}+e`);
+  await editor.press(`${modifier}+e`);
+  await window.keyboard.press(`${modifier}+p`);
+  await expect(editor).toBeFocused();
+  await expect(preview).toBeVisible();
+  await expect(editor).toContainText('# Shortcut note');
+  await expectNoAccessibilityViolations(window);
+
+  await window.getByRole('button', { name: 'Editor only' }).focus();
+  await window.keyboard.press(`${modifier}+e`);
+  await expect(preview).toBeVisible();
+  await editor.focus();
+  await editor.press(`${modifier}+s`);
+  await expect(editorPage.saveDialog).toBeVisible();
+  await window.keyboard.press(`${modifier}+e`);
+  await expect(editorPage.saveDialog).toBeVisible();
+  await expect(preview).toBeVisible();
+});
+
 test('selects editor, side-by-side, and preview views from the centered control', async ({
   window,
   editorPage,
@@ -45,7 +83,7 @@ test('selects editor, side-by-side, and preview views from the centered control'
   const mainBox = await window.locator('main').boundingBox();
   expect(groupBox!.y).toBe(8);
   if (process.platform === 'darwin') {
-    await expect(window.locator('app-view-switcher')).toHaveCSS('app-region', 'no-drag');
+    await expect(window.locator('app-toolbar')).toHaveCSS('app-region', 'no-drag');
   }
   expect(
     Math.abs(groupBox!.x + groupBox!.width / 2 - mainBox!.x - mainBox!.width / 2),
