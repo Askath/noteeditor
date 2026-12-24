@@ -87,10 +87,11 @@ Describe the main interaction and important failure cases.
 
 ### 0.4 open last file on open
 
-- [ ] when the editor is openend, the last edited file should be opened
+- [x] when the editor is openend, the last edited file should be opened
 
 ### 0.5 open file on shortcut
 
+- [ ] fix tests - some tests fail as I changed the size of the create note button.
 - [ ] cmd+o should open a fuzzy find for filenames and open the file on enter or click
 
 ### 0.6 file browser
@@ -114,7 +115,6 @@ Describe the main interaction and important failure cases.
 
 ### 0.8 settings
 
-- [ ] Darkmode toggle at the top right of the window
 - [ ] a settings window, menu opens from a symbol in the sidebar next to the window title bar
   - [ ] Theme settings - [ ] empty, but create page for theme selection
   - [ ] Font settings
@@ -129,9 +129,9 @@ Describe the main interaction and important failure cases.
 
 ### 1.0 the big one
 
+Miscellanious stuff needed for the MCP to work properly with it
+
 - [ ] Auto complete for markdown and tags
-- [ ] Styling for previewer and editor - style has to be discussed still
-  - aleready done for editor
 - [ ] way to open files from commandline
 - [ ] MCP Server and Skills for AI to use this editor as help for dev
 - [ ] Create help and doc website with docmd and host on github pages
@@ -140,6 +140,8 @@ Describe the main interaction and important failure cases.
 - [ ] edit filename
 - [ ] Error and warning messages as toasts in the bottom right
 - [ ] open database folder (into applicatoin data)
+- [ ] make tags and recent files in sidebar work
+- [x] better icon for add notes and move button to toolbar
 
 ### 1.1 Vim exteinsion
 
@@ -148,6 +150,18 @@ Describe the main interaction and important failure cases.
 ### 1.2 Keybinds
 
 - [ ] add new keybinds and remove old one.
+
+### 2.0 Fancy shit
+
+- [ ] add animations to explorer
+- [ ] shortcut to open a formatting window
+  - pressing the shortcut on selected text opens a small popup over the cursor with options like bold, italic .. etc the common ones. then add a shortcut to select those.
+    Write the shortcut number for the formatting in the button
+    see example-formatting.jpg [Screenthort](file:docs/example-formatting.png)
+- [ ] Styling for previewer and editor - style has to be discussed still
+  - aleready done for editor
+
+- [ ] Darkmode toggle at the top right of the window
 
 ## Constraints
 

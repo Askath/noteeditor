@@ -5,10 +5,8 @@ import { expectNoAccessibilityViolations } from '../../utils/accessibility';
 
 test('creates separate notes and protects unsaved changes', async ({ window, editorPage }) => {
   const editor = editorPage.editor;
-  await editorPage.sidebarToggle.click();
   const newNote = editorPage.newNote;
   await expect(window.getByRole('heading', { name: 'Untitled' })).toBeVisible();
-  await expect(window.locator('#sidebar').getByText('Ideas', { exact: true })).toBeVisible();
   await newNote.click();
   await expect(editor).toBeEmpty();
   await editor.fill('First note');

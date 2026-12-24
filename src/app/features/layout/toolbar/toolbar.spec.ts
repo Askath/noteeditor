@@ -2,6 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { Toolbar } from './toolbar';
 
 describe('Toolbar', () => {
+  it('emits New note from the first toolbar control', () => {
+    const fixture = TestBed.createComponent(Toolbar);
+    const newNote = vi.fn();
+    fixture.componentRef.instance.newNote.subscribe(newNote);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const button = host.querySelector('button');
+    if (!button) throw new Error('Expected the New note button');
+    expect(button.getAttribute('aria-label')).toBe('New note');
+    expect(button.textContent.trim()).toBe('');
+    button.click();
+    expect(newNote).toHaveBeenCalledOnce();
+  });
+
   it('passes the selected view through the view switcher', () => {
     const fixture = TestBed.createComponent(Toolbar);
     fixture.detectChanges();

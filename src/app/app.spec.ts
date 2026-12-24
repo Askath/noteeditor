@@ -36,7 +36,8 @@ describe('App', () => {
     expect(sidebar?.textContent).toContain('Most common tags');
     expect(sidebar?.textContent).toContain('Meeting notes');
     expect(sidebar?.textContent).toContain('Ideas');
-    expect(sidebar?.querySelector('button')?.textContent).toContain('New note');
+    expect(sidebar?.querySelector('button[aria-label="New note"]')).toBeNull();
+    expect(host.querySelector('[role=toolbar] button[aria-label="New note"]')).toBeTruthy();
     expect(host.querySelector('main [aria-label="Markdown editor"]')).toBeTruthy();
     toggle?.click();
     fixture.detectChanges();
@@ -71,7 +72,9 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const view = EditorView.findFromDOM(host.querySelector('.cm-editor')!);
+    const editor = host.querySelector<HTMLElement>('.cm-editor');
+    if (!editor) throw new Error('Editor element not found');
+    const view = EditorView.findFromDOM(editor);
     if (!view) throw new Error('Editor not found');
     const preview = Reflect.get(
       fixture.componentInstance,

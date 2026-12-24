@@ -4,7 +4,7 @@ import { expectNoAccessibilityViolations } from '../../utils/accessibility';
 test('launches the application without accessibility violations', async ({
   window,
   editorPage,
-}) => {
+}, testInfo) => {
   const toggle = editorPage.sidebarToggle;
   const editor = editorPage.editor;
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -12,7 +12,7 @@ test('launches the application without accessibility violations', async ({
   if (process.platform === 'darwin') {
     await expect(window.locator('.titlebar')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
-  await expect(editorPage.newNote).toHaveCount(0);
+  await expect(editorPage.newNote).toBeVisible();
   await expectNoAccessibilityViolations(window);
   const toggleBox = await toggle.boundingBox();
   const editorBox = await editor.boundingBox();
@@ -59,7 +59,15 @@ test('launches the application without accessibility violations', async ({
   await expect(sidebar.getByRole('heading', { name: 'Most common tags' })).toBeVisible();
   await expect(sidebar.getByText('Meeting notes')).toBeVisible();
   await expect(sidebar.getByText('Ideas')).toBeVisible();
-  await expect(sidebar.getByRole('button', { name: 'New note' })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'New note' })).toHaveCount(0);
+  const create = window.getByRole('toolbar').getByRole('button', { name: 'New note' });
+  await expect(create).toBeVisible();
+  const panel = window.locator('app-sidebar');
+  await expect(panel).toHaveCSS('width', '256px');
+  const sidebarBox = await panel.boundingBox();
+  const createBox = await create.boundingBox();
+  expect(createBox!.x).toBeCloseTo(sidebarBox!.x + sidebarBox!.width + 8, 0);
+  await window.screenshot({ path: testInfo.outputPath('new-note-toolbar.png') });
   await expect(editor).toBeVisible();
   await editor.fill('# A note');
   await expect(editor).toContainText('# A note');
@@ -67,7 +75,7 @@ test('launches the application without accessibility violations', async ({
   await expectNoAccessibilityViolations(window);
   await toggle.press('Space');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(editorPage.newNote).toHaveCount(0);
+  await expect(editorPage.newNote).toBeVisible();
   await expect.poll(async () => (await editor.boundingBox())!.width).toBeCloseTo(collapsedWidth, 0);
 });
 

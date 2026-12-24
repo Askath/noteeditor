@@ -1,4 +1,4 @@
-import { Component, model } from '@angular/core';
+import { Component, model, output } from '@angular/core';
 import { ViewSwitcher, type ViewMode } from '../view-switcher/view-switcher';
 
 @Component({
@@ -8,4 +8,5 @@ import { ViewSwitcher, type ViewMode } from '../view-switcher/view-switcher';
 })
 export class Toolbar {
   readonly mode = model<ViewMode>('split');
+  readonly newNote = output();
 }

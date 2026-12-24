@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,7 +13,6 @@ import { Component, input, output } from '@angular/core';
 export class Sidebar {
   readonly isMac = input(false);
   readonly expanded = input(false);
-  readonly newNote = output();
   protected readonly recentFiles = ['Meeting notes', 'Project plan'];
   protected readonly commonTags = ['Ideas', 'Work'];
 }

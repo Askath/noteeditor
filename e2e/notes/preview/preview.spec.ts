@@ -184,8 +184,14 @@ test('selects editor, side-by-side, and preview views from the centered control'
   const groupBox = await group.boundingBox();
   const mainBox = await window.locator('main').boundingBox();
   expect(groupBox!.y).toBe(8);
+  const createBox = await editorPage.newNote.boundingBox();
+  expect(createBox!.width).toBe(28);
+  expect(createBox!.height).toBe(28);
+  expect(createBox!.y + createBox!.height / 2).toBe(groupBox!.y + groupBox!.height / 2);
+  expect(createBox!.x + createBox!.width).toBeLessThan(groupBox!.x);
   if (process.platform === 'darwin') {
-    await expect(window.locator('app-toolbar')).toHaveCSS('app-region', 'no-drag');
+    await expect(window.locator('app-view-switcher')).toHaveCSS('app-region', 'no-drag');
+    await expect(editorPage.newNote).toHaveCSS('app-region', 'no-drag');
   }
   expect(
     Math.abs(groupBox!.x + groupBox!.width / 2 - mainBox!.x - mainBox!.width / 2),

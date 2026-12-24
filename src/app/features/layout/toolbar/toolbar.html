@@ -1,3 +1,22 @@
-<div role="toolbar" aria-label="Editor toolbar" class="inline-flex items-center gap-2">
-  <app-view-switcher [(mode)]="mode" />
+<div role="toolbar" aria-label="Editor toolbar" class="grid grid-cols-[1fr_auto_1fr] items-start">
+  <button
+    type="button"
+    aria-label="New note"
+    title="New note"
+    (click)="newNote.emit()"
+    class="pointer-events-auto ml-[var(--toolbar-start,0.5rem)] justify-self-start rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-gray-700 transition-[margin-left] duration-200 [app-region:no-drag] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
+  >
+    <svg
+      aria-hidden="true"
+      class="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  </button>
+  <app-view-switcher class="pointer-events-auto flex [app-region:no-drag]" [(mode)]="mode" />
 </div>

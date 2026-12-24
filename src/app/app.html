@@ -1,7 +1,7 @@
 @if (isMac) {
   <div class="titlebar" aria-hidden="true"></div>
 }
-<app-sidebar [isMac]="isMac" [expanded]="sidebarOpen()" (newNote)="requestNewNote()" />
+<app-sidebar [isMac]="isMac" [expanded]="sidebarOpen()" />
 <div
   class="shrink-0 transition-[width] duration-200 motion-reduce:transition-none"
   [class.w-12]="!sidebarOpen()"
@@ -38,8 +38,13 @@
   @if (!sidebarOpen()) {
     <h1 class="sr-only">Noteeditor</h1>
   }
-  <div class="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
-    <app-toolbar class="pointer-events-auto [app-region:no-drag]" [(mode)]="viewMode" />
+  <div class="pointer-events-none absolute inset-x-0 top-2 z-10">
+    <app-toolbar
+      class="block"
+      [style.--toolbar-start]="isMac && !sidebarOpen() ? '2.5rem' : '0.5rem'"
+      [(mode)]="viewMode"
+      (newNote)="requestNewNote()"
+    />
   </div>
   <header class="px-4 py-3">
     <div>
