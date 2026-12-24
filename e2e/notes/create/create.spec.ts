@@ -8,7 +8,7 @@ test('creates separate notes and protects unsaved changes', async ({ window, edi
   await editorPage.sidebarToggle.click();
   const newNote = editorPage.newNote;
   await expect(window.getByRole('heading', { name: 'Untitled' })).toBeVisible();
-  await expect(window.getByText('Ideas', { exact: true }).last()).toBeVisible();
+  await expect(window.locator('#sidebar').getByText('Ideas', { exact: true })).toBeVisible();
   await newNote.click();
   await expect(editor).toBeEmpty();
   await editor.fill('First note');
@@ -91,9 +91,11 @@ test('keeps newer edits when saving before a new note', async ({ app, window, ed
               resolve({
                 id: 'saved',
                 projectId: 'default',
+                notebookId: 'default',
                 title: 'Note',
                 revision: 1,
                 updatedAt: 0,
+                tags: [],
               }),
             500,
           ),

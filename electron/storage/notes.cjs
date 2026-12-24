@@ -2,6 +2,13 @@ const { randomUUID } = require('node:crypto');
 const { readdirSync, readFileSync } = require('node:fs');
 const { extname, join, parse } = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const sampleNotes = require('./sample-notes.cjs');
+
+const sampleTags = new Map(sampleNotes.map(({ id, tags }) => [id, tags]));
+
+function withSampleTags(note) {
+  return { ...note, tags: sampleTags.get(note.id) ?? [] };
+}
 
 const defaultProjectId = 'default';
 const noteColumns =
@@ -47,7 +54,7 @@ function openLibrary(directory) {
       .prepare(`SELECT ${noteColumns}, markdown FROM notes WHERE project_id = ? AND id = ?`)
       .get(projectId, id);
     if (!note) throw new Error('Note not found');
-    return note;
+    return withSampleTags(note);
   }
 
   function indexNote(note) {
@@ -59,15 +66,13 @@ function openLibrary(directory) {
     );
   }
 
-  function createNote(projectId, title, markdown) {
+  function createNote(projectId, title, markdown, { id = randomUUID(), now = Date.now() } = {}) {
     requireProject(projectId);
     if (typeof title !== 'string' || !title.trim() || typeof markdown !== 'string') {
       throw new Error('Invalid note');
     }
 
-    const id = randomUUID();
     ensureRootNotebook(projectId);
-    const now = Date.now();
     const note = db
       .prepare(
         `
@@ -78,7 +83,7 @@ function openLibrary(directory) {
       )
       .get(id, projectId, projectId, title.trim(), markdown, now, now);
     indexNote(note);
-    return note;
+    return withSampleTags(note);
   }
 
   function ensureRootNotebook(projectId) {
@@ -111,7 +116,8 @@ function openLibrary(directory) {
       ORDER BY updated_at DESC, title COLLATE NOCASE, id
     `,
       )
-      .all(projectId);
+      .all(projectId)
+      .map(withSampleTags);
   }
 
   function getSetting(key) {
@@ -120,6 +126,44 @@ function openLibrary(directory) {
 
   function setSetting(key, value) {
     db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, value);
+  }
+
+  function importLegacyNotes() {
+    if (getSetting('legacy-notes-imported')) return;
+
+    const legacy = join(directory, 'notes');
+    let entries;
+    try {
+      entries = readdirSync(legacy, { withFileTypes: true });
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      entries = [];
+    }
+    for (const entry of entries) {
+      if (entry.isFile() && extname(entry.name).toLowerCase() === '.md') {
+        createNote(
+          defaultProjectId,
+          parse(entry.name).name,
+          readMarkdown(join(legacy, entry.name)),
+        );
+      }
+    }
+    setSetting('legacy-notes-imported', 'true');
+  }
+
+  function seedSampleNotes() {
+    if (getSetting('sample-notes-seeded')) return;
+    const { oldest } = db
+      .prepare('SELECT MIN(updated_at) AS oldest FROM notes WHERE project_id = ?')
+      .get(defaultProjectId);
+    const firstSampleTime = (oldest ?? Date.now()) - 1;
+    sampleNotes.forEach((note, index) => {
+      createNote(defaultProjectId, note.title, note.markdown, {
+        id: note.id,
+        now: firstSampleTime - index,
+      });
+    });
+    setSetting('sample-notes-seeded', 'true');
   }
 
   try {
@@ -164,30 +208,26 @@ function openLibrary(directory) {
         'Default project',
       );
       ensureRootNotebook(defaultProjectId);
-      if (getSetting('legacy-notes-imported')) return;
-
-      const legacy = join(directory, 'notes');
-      let entries;
-      try {
-        entries = readdirSync(legacy, { withFileTypes: true });
-      } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        entries = [];
-      }
-      for (const entry of entries) {
-        if (entry.isFile() && extname(entry.name).toLowerCase() === '.md') {
-          createNote(
-            defaultProjectId,
-            parse(entry.name).name,
-            readMarkdown(join(legacy, entry.name)),
-          );
-        }
-      }
-      setSetting('legacy-notes-imported', 'true');
+      importLegacyNotes();
+      seedSampleNotes();
     });
   } catch (error) {
     close();
     throw error;
+  }
+
+  function getExplorer(projectId) {
+    const notes = listNotes(projectId);
+    const folders = db
+      .prepare(
+        `
+      SELECT id, name, parent_id AS parentId FROM notebooks
+      WHERE project_id = ? AND id != ?
+    `,
+      )
+      .all(projectId, projectId);
+    const sort = getSetting(`explorer-sort:${projectId}`) === 'name' ? 'name' : 'recent';
+    return { notes, folders, sort };
   }
 
   return {
@@ -201,19 +241,33 @@ function openLibrary(directory) {
       };
     },
     listNotes,
-    getExplorer(projectId) {
-      const notes = listNotes(projectId);
-      const folders = db
-        .prepare(
-          `
-        SELECT id, name, parent_id AS parentId FROM notebooks
-        WHERE project_id = ? AND id != ?
-      `,
-        )
-        .all(projectId, projectId);
-      const sort = getSetting(`explorer-sort:${projectId}`) === 'name' ? 'name' : 'recent';
-      return { notes, folders, sort };
+    createProject(name) {
+      if (typeof name !== 'string' || !name.trim()) throw new Error('Project name is required');
+      const trimmed = name.trim().normalize('NFC');
+      return transaction(() => {
+        const projects = db.prepare('SELECT name FROM projects').all();
+        if (
+          projects.some(
+            (project) => project.name.normalize('NFC').toLowerCase() === trimmed.toLowerCase(),
+          )
+        ) {
+          throw new Error('A project with that name already exists');
+        }
+        const id = randomUUID();
+        db.prepare('INSERT INTO projects (id, name) VALUES (?, ?)').run(id, trimmed);
+        ensureRootNotebook(id);
+        setSetting('last-project', id);
+        return { id, name: trimmed };
+      });
     },
+    openProject(projectId) {
+      return transaction(() => {
+        const explorer = getExplorer(projectId);
+        setSetting('last-project', projectId);
+        return explorer;
+      });
+    },
+    getExplorer,
     createFolder(projectId, name, parentId) {
       requireProject(projectId);
       if (typeof name !== 'string' || !name.trim()) throw new Error('Folder name is required');
@@ -285,7 +339,7 @@ function openLibrary(directory) {
           .get(markdown, Date.now(), noteId, projectId, expectedRevision);
         if (!note) throw new Error('Note revision conflict');
         indexNote(note);
-        return note;
+        return withSampleTags(note);
       });
     },
     importNote(projectId, title, markdown) {

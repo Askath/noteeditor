@@ -1,6 +1,11 @@
 const { app, BrowserWindow, Menu } = require('electron');
 const { enqueueImport, pickMarkdown } = require('./markdown-import');
-const { registerNoteHandlers, closeLibrary, setMoveNoteEnabled } = require('./notes-ipc');
+const {
+  registerNoteHandlers,
+  closeLibrary,
+  setMoveNoteEnabled,
+  queueProjectMenu,
+} = require('./notes-ipc');
 const { createWindow } = require('./window');
 
 process.on('uncaughtException', (error) => {
@@ -14,6 +19,11 @@ app.on('open-file', (event, filename) => {
   enqueueImport(filename);
 });
 
+function showProjectDialog(command, focusedWindow) {
+  const window = focusedWindow ?? BrowserWindow.getAllWindows()[0] ?? createWindow();
+  queueProjectMenu(window, command);
+}
+
 app.whenReady().then(() => {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
@@ -21,6 +31,17 @@ app.whenReady().then(() => {
       {
         label: 'File',
         submenu: [
+          {
+            id: 'new-project',
+            label: 'New Project…',
+            click: (_item, window) => showProjectDialog('new', window),
+          },
+          {
+            id: 'open-project',
+            label: 'Open Project…',
+            click: (_item, window) => showProjectDialog('open', window),
+          },
+          { type: 'separator' },
           {
             id: 'import-markdown',
             label: 'Import Markdown…',

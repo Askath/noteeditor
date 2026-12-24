@@ -3,8 +3,24 @@ import type { NoteSummary } from '../../../notes.types';
 import { ProjectExplorer } from './project-explorer';
 
 const notes: NoteSummary[] = [
-  { id: 'one', title: 'alpha', updatedAt: 0, projectId: 'work', notebookId: 'work', revision: 1 },
-  { id: 'two', title: 'Zeta', updatedAt: 1, projectId: 'work', notebookId: 'work', revision: 1 },
+  {
+    id: 'one',
+    title: 'alpha',
+    updatedAt: 0,
+    projectId: 'work',
+    notebookId: 'work',
+    revision: 1,
+    tags: [],
+  },
+  {
+    id: 'two',
+    title: 'Zeta',
+    updatedAt: 1,
+    projectId: 'work',
+    notebookId: 'work',
+    revision: 1,
+    tags: [],
+  },
   {
     id: 'three',
     title: 'Nested',
@@ -12,6 +28,7 @@ const notes: NoteSummary[] = [
     projectId: 'work',
     notebookId: 'inner',
     revision: 1,
+    tags: [],
   },
 ];
 

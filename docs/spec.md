@@ -104,7 +104,8 @@ Describe the main interaction and important failure cases.
 - [x] sort
 - [x] files get a small file icon, folders a folder icon
 - [x] Click on note will open it
-- [ ] as dummy data, add 1 or 2 Tags next to filenames to simulate how it would look
+- [x] as dummy data, add 1 or 2 Tags next to filenames to simulate how it would look
+- [x] open and create folders
 
 ### 0.7 database integration like architecture
 
@@ -137,6 +138,16 @@ Describe the main interaction and important failure cases.
 - [ ] Github actions for relaese
 - [ ] Switch back to native windows for file pick and save etc
 - [ ] edit filename
+- [ ] Error and warning messages as toasts in the bottom right
+- [ ] open database folder (into applicatoin data)
+
+### 1.1 Vim exteinsion
+
+- [ ] https://github.com/replit/codemirror-vim
+
+### 1.2 Keybinds
+
+- [ ] add new keybinds and remove old one.
 
 ## Constraints
 

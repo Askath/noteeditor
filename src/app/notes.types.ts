@@ -3,6 +3,11 @@ export interface Project {
   name: string;
 }
 
+export type ProjectCommand = 'new' | 'open';
+
+export type ProjectAction =
+  { kind: 'create-project'; name: string } | { kind: 'open-project'; projectId: string };
+
 export type ExplorerSort = 'recent' | 'name';
 
 export interface Folder {
@@ -24,6 +29,7 @@ export interface NoteSummary {
   title: string;
   revision: number;
   updatedAt: number;
+  tags: readonly string[];
 }
 
 export interface Note extends NoteSummary {
@@ -39,6 +45,10 @@ declare global {
     electronAPI?: {
       readonly isMac: boolean;
       getProjects: () => Promise<{ projects: Project[]; lastProjectId: string }>;
+      createProject: (name: string) => Promise<Project>;
+      openProject: (projectId: string) => Promise<Explorer>;
+      takeProjectMenu: () => Promise<ProjectCommand | null>;
+      onProjectMenuAvailable: (callback: () => void) => () => void;
       getExplorer: (projectId: string) => Promise<Explorer>;
       createFolder: (projectId: string, name: string, parentId: string | null) => Promise<Folder>;
       moveNote: (projectId: string, noteId: string, folderId: string | null) => Promise<void>;

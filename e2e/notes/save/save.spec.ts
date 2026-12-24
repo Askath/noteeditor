@@ -76,9 +76,11 @@ test('keeps edits made during a save unsaved', async ({ app, window, editorPage 
               resolve({
                 id: 'saved',
                 projectId: 'default',
+                notebookId: 'default',
                 title: 'Note',
                 revision: 1,
                 updatedAt: 0,
+                tags: [],
               }),
             500,
           ),

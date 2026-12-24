@@ -147,3 +147,24 @@ test('moves the open note from the File menu with the explorer closed', async ({
   await folder.click();
   await expect(explorer.getByRole('button', { name: /^Open note/ })).toBeHidden();
 });
+
+test('shows sample tags below the explorer note name and editor title', async ({
+  window,
+  editorPage,
+}, testInfo) => {
+  const explorer = await openExplorer(window);
+  const welcome = explorer.getByRole('button', { name: /^Welcome to Noteeditor/ });
+  await expect(welcome.getByText('Getting started', { exact: true })).toBeVisible();
+  await expect(welcome.getByText('Ideas', { exact: true })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^Project checklist/ })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^Reading list/ })).toBeVisible();
+  await welcome.click();
+
+  const header = window.locator('main > header');
+  await expect(header.getByRole('heading', { name: 'Welcome to Noteeditor' })).toBeVisible();
+  await expect(header.getByText('Getting started', { exact: true })).toBeVisible();
+  await expect(header.getByText('Ideas', { exact: true })).toBeVisible();
+  await expect(editorPage.editor).toContainText('Welcome to Noteeditor');
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('sample-note-tags.png') });
+});

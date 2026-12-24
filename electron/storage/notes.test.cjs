@@ -18,11 +18,11 @@ test('migrates legacy notes once and retains the original Markdown', (t) => {
   const original = join(root, 'notes', 'First.md');
   writeFileSync(original, '# First');
   let library = openLibrary(root);
-  assert.equal(library.listNotes('default').length, 1);
+  assert.equal(library.listNotes('default').filter(({ title }) => title === 'First').length, 1);
   library.close();
   library = openLibrary(root);
-  const [note] = library.listNotes('default');
-  assert.equal(library.listNotes('default').length, 1);
+  const note = library.listNotes('default').find(({ title }) => title === 'First');
+  assert.equal(library.listNotes('default').filter(({ title }) => title === 'First').length, 1);
   assert.equal(library.readNote('default', note.id).markdown, '# First');
   assert.equal(readFileSync(original, 'utf8'), '# First');
   library.close();
@@ -38,7 +38,10 @@ test('retries migration without duplicates after a source read fails', (t) => {
   assert.throws(() => openLibrary(root));
   writeFileSync(bad, 'Recovered');
   const library = openLibrary(root);
-  assert.equal(library.listNotes('default').length, 2);
+  const migrated = library
+    .listNotes('default')
+    .filter(({ title }) => ['Good', 'Unreadable'].includes(title));
+  assert.equal(migrated.length, 2);
   library.close();
 });
 
@@ -157,4 +160,62 @@ test('scopes nested folders and note moves to the project', (t) => {
   assert.throws(() => library.setExplorerSort('default', 'title'));
 
   assert.equal(library.importNote('work', 'Imported', 'body').notebookId, 'work');
+});
+
+test('creates an empty project and remembers which project was opened', (t) => {
+  const root = directory(t);
+  let library = openLibrary(root);
+  const project = library.createProject('  Research  ');
+  assert.equal(project.name, 'Research');
+  assert.equal(library.getProjects().lastProjectId, project.id);
+  assert.deepEqual(library.openProject(project.id), { notes: [], folders: [], sort: 'recent' });
+  assert.throws(() => library.createProject('research'), /already exists/);
+  assert.throws(() => library.createProject('   '), /required/);
+  assert.throws(() => library.openProject('missing'), /not found/);
+  assert.equal(library.getProjects().lastProjectId, project.id);
+  const note = library.saveNote({ projectId: project.id, title: 'Source', markdown: 'body' });
+  assert.equal(note.notebookId, project.id);
+  assert.equal(
+    library.openProject('default').notes.some(({ id }) => id === note.id),
+    false,
+  );
+  library.close();
+
+  library = openLibrary(root);
+  t.after(() => library.close());
+  assert.equal(library.getProjects().lastProjectId, 'default');
+  assert.equal(library.openProject(project.id).notes[0].id, note.id);
+  assert.equal(library.getProjects().lastProjectId, project.id);
+});
+
+test('adds tagged sample notes once alongside existing notes', (t) => {
+  const root = directory(t);
+  mkdirSync(join(root, 'notes'));
+  writeFileSync(join(root, 'notes', 'My note.md'), 'My own content');
+  let library = openLibrary(root);
+  const notes = library.listNotes('default');
+  const originals = notes.filter(({ title }) => title === 'My note');
+  const samples = notes.filter(({ tags }) => tags?.length);
+  assert.equal(samples.length, 3);
+  assert.equal(originals.length, 1);
+  assert.deepEqual(originals[0].tags, []);
+  assert.equal(notes[0].id, originals[0].id);
+  const sample = samples.find(({ title }) => title === 'Welcome to Noteeditor');
+  assert.deepEqual(sample.tags, ['Getting started', 'Ideas']);
+  assert.match(library.readNote('default', sample.id).markdown, /# Welcome to Noteeditor/);
+
+  const revised = library.saveNote({
+    projectId: 'default',
+    noteId: sample.id,
+    expectedRevision: sample.revision,
+    markdown: 'Updated sample',
+  });
+  assert.deepEqual(revised.tags, sample.tags);
+  library.close();
+
+  library = openLibrary(root);
+  t.after(() => library.close());
+  assert.equal(library.listNotes('default').length, notes.length);
+  assert.equal(library.readNote('default', sample.id).markdown, 'Updated sample');
+  assert.deepEqual(library.openProject(library.createProject('Clean project').id).notes, []);
 });

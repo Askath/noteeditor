@@ -3,6 +3,16 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('electronAPI', {
   isMac: process.platform === 'darwin',
   getProjects: () => ipcRenderer.invoke('get-projects'),
+  createProject: (name) => ipcRenderer.invoke('create-project', name),
+  openProject: (projectId) => ipcRenderer.invoke('open-project', projectId),
+  takeProjectMenu: () => ipcRenderer.invoke('take-project-menu'),
+  onProjectMenuAvailable: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('project-menu-available', listener);
+    return () => {
+      ipcRenderer.removeListener('project-menu-available', listener);
+    };
+  },
   getExplorer: (projectId) => ipcRenderer.invoke('get-explorer', projectId),
   createFolder: (projectId, name, parentId) =>
     ipcRenderer.invoke('create-folder', projectId, name, parentId),

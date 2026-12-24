@@ -1,0 +1,50 @@
+<app-dialog labelledBy="project-dialog-title" (canceled)="clear()">
+  @if (mode(); as command) {
+    <h2 id="project-dialog-title" class="text-lg font-semibold">
+      {{ command === 'new' ? 'New project' : 'Open project' }}
+    </h2>
+    @if (command === 'new') {
+      <form (submit)="submit($event, projectField.value)">
+        <label for="project-name" class="mt-4 block">Project name</label>
+        <input
+          id="project-name"
+          #projectField
+          required
+          class="block w-full rounded border border-gray-500 p-2"
+        />
+        <ng-container *ngTemplateOutlet="buttons; context: { $implicit: 'Create project' }" />
+      </form>
+    } @else {
+      <form (submit)="submit($event, projectField.value)">
+        <label for="existing-project" class="mt-4 block">Project</label>
+        <select
+          id="existing-project"
+          #projectField
+          required
+          class="block w-full rounded border border-gray-500 p-2"
+        >
+          @for (project of projects(); track project.id) {
+            <option [value]="project.id" [selected]="project.id === currentProjectId()">
+              {{ project.name }}
+            </option>
+          }
+        </select>
+        <ng-container *ngTemplateOutlet="buttons; context: { $implicit: 'Open' }" />
+      </form>
+    }
+  }
+</app-dialog>
+
+<ng-template #buttons let-submitLabel>
+  @if (error()) {
+    <p role="alert" class="mt-2 text-sm text-red-800">{{ error() }}</p>
+  }
+  <div class="mt-4 flex gap-3">
+    <button type="submit" class="rounded bg-blue-700 px-3 py-2 text-white">
+      {{ submitLabel }}
+    </button>
+    <button type="button" class="rounded border border-gray-500 px-3 py-2" (click)="cancel()">
+      Cancel
+    </button>
+  </div>
+</ng-template>

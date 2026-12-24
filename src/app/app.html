@@ -44,13 +44,16 @@
   <header class="px-4 py-3">
     <div>
       <h2 class="text-lg font-semibold">{{ title() }}</h2>
-      <div class="mt-1 flex items-center gap-2 text-xs text-gray-700">
-        <span class="rounded bg-gray-100 px-2 py-1">Ideas</span>
-        <span class="rounded bg-gray-100 px-2 py-1">Work</span>
-        @if (dirty()) {
-          <span aria-live="polite">Unsaved changes</span>
-        }
-      </div>
+      @if (activeNoteTags().length || dirty()) {
+        <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-gray-700">
+          @for (tag of activeNoteTags(); track tag) {
+            <span class="rounded-full bg-sky-100 px-2 py-0.5 text-sky-900">{{ tag }}</span>
+          }
+          @if (dirty()) {
+            <span aria-live="polite">Unsaved changes</span>
+          }
+        </div>
+      }
     </div>
   </header>
   @if (error()) {
@@ -91,6 +94,12 @@
 <app-unsaved-dialog
   (saved)="saveBeforeSwitch()"
   (discarded)="discardAndSwitch()"
-  (canceled)="cancelNoteAction()"
+  (canceled)="cancelEditorAction()"
 />
 <app-import-dialog (confirmed)="confirmImport($event)" (canceled)="cancelImport()" />
+<app-project-dialog
+  [projects]="projects()"
+  [currentProjectId]="projectId()"
+  (submitted)="requestProjectAction($event)"
+  (canceled)="cancelProjectDialog()"
+/>

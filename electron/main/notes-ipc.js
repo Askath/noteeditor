@@ -3,6 +3,7 @@ const path = require('node:path');
 const { openLibrary, isMarkdown, readMarkdown } = require('../storage/notes.cjs');
 const { peekImport, takeImport } = require('./markdown-import');
 
+const pendingProjectMenus = new WeakMap();
 let library;
 let libraryDirectory;
 
@@ -43,7 +44,18 @@ function setMoveNoteEnabled(enabled) {
   if (item) item.enabled = enabled;
 }
 
+function queueProjectMenu(window, command) {
+  pendingProjectMenus.set(window, command);
+  window.webContents.send('project-menu-available');
+}
+
 function registerNoteHandlers() {
+  ipcMain.handle('take-project-menu', (event) => {
+    const window = senderWindow(event);
+    const command = pendingProjectMenus.get(window);
+    pendingProjectMenus.delete(window);
+    return command ?? null;
+  });
   handle('set-move-note-enabled', setMoveNoteEnabled);
   ipcMain.handle('show-note-context-menu', (event, noteId) => {
     const window = senderWindow(event);
@@ -60,6 +72,8 @@ function registerNoteHandlers() {
     menu.popup({ window });
   });
 
+  handle('create-project', (name) => getLibrary().createProject(name));
+  handle('open-project', (projectId) => getLibrary().openProject(projectId));
   handle('get-projects', () => getLibrary().getProjects());
   handle('get-explorer', (projectId) => getLibrary().getExplorer(projectId));
   handle('create-folder', (projectId, name, parentId) =>
@@ -80,4 +94,4 @@ function registerNoteHandlers() {
   });
 }
 
-module.exports = { registerNoteHandlers, closeLibrary, setMoveNoteEnabled };
+module.exports = { registerNoteHandlers, closeLibrary, setMoveNoteEnabled, queueProjectMenu };
