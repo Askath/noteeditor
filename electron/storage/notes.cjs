@@ -11,6 +11,18 @@ function withSampleTags(note) {
 }
 
 const defaultProjectId = 'default';
+const editorFontFamilies = new Set(['default', 'menlo', 'consolas', 'courier-new']);
+const defaultEditorPreferences = Object.freeze({ fontFamily: 'default', fontSize: 14 });
+
+function validEditorPreferences(preferences) {
+  return (
+    preferences &&
+    editorFontFamilies.has(preferences.fontFamily) &&
+    Number.isInteger(preferences.fontSize) &&
+    preferences.fontSize >= 10 &&
+    preferences.fontSize <= 32
+  );
+}
 const noteColumns =
   'id, project_id AS projectId, notebook_id AS notebookId, title, revision, updated_at AS updatedAt';
 
@@ -232,6 +244,23 @@ function openLibrary(directory) {
 
   return {
     close,
+    getEditorPreferences() {
+      const value = getSetting('editor-preferences');
+      if (!value) return defaultEditorPreferences;
+      try {
+        const preferences = JSON.parse(value);
+        return validEditorPreferences(preferences)
+          ? { fontFamily: preferences.fontFamily, fontSize: preferences.fontSize }
+          : defaultEditorPreferences;
+      } catch {
+        return defaultEditorPreferences;
+      }
+    },
+    saveEditorPreferences(preferences) {
+      if (!validEditorPreferences(preferences)) throw new Error('Invalid editor preferences');
+      const { fontFamily, fontSize } = preferences;
+      setSetting('editor-preferences', JSON.stringify({ fontFamily, fontSize }));
+    },
     getProjects() {
       const projects = db.prepare('SELECT id, name FROM projects ORDER BY name, id').all();
       const last = getSetting('last-project');

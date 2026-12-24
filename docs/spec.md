@@ -91,7 +91,7 @@ Describe the main interaction and important failure cases.
 
 ### 0.5 open file on shortcut
 
-- [ ] cmd+o should open a fuzzy find for filenames and open the file on enter or click
+- [x] cmd+o should open a fuzzy find for filenames and open the file on enter or click
 
 ### 0.6 file browser
 

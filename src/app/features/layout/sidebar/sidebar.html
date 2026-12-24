@@ -6,8 +6,19 @@
   [attr.aria-hidden]="!expanded()"
 >
   <div class="sidebar-content" [hidden]="!expanded()">
-    <div class="mb-2 flex h-8 items-center pl-10">
+    <div class="mb-2 flex h-8 items-center gap-2 pl-10">
       <h1 class="m-0 text-xl font-semibold leading-snug text-gray-100">Noteeditor</h1>
+      <button
+        type="button"
+        aria-label="Settings"
+        aria-haspopup="dialog"
+        (click)="settingsRequested.emit()"
+        class="shrink-0 rounded p-1.5 text-gray-100 hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <svg aria-hidden="true" class="h-4 w-4" [attr.viewBox]="'0 0 ' + gear[0] + ' ' + gear[1]">
+          <path fill="currentColor" [attr.d]="gear[4]" />
+        </svg>
+      </button>
     </div>
     <section class="mt-6" aria-labelledby="recent-files-heading">
       <h2

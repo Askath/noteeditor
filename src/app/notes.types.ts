@@ -1,3 +1,8 @@
+export interface EditorPreferences {
+  fontFamily: 'default' | 'menlo' | 'consolas' | 'courier-new';
+  fontSize: number;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -44,6 +49,8 @@ declare global {
   interface Window {
     electronAPI?: {
       readonly isMac: boolean;
+      getEditorPreferences: () => Promise<EditorPreferences>;
+      saveEditorPreferences: (preferences: EditorPreferences) => Promise<void>;
       getProjects: () => Promise<{
         projects: Project[];
         lastProjectId: string;

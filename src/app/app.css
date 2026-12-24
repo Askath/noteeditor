@@ -16,6 +16,14 @@
   height: 100%;
 }
 
+:host .editor-host ::ng-deep .cm-editor {
+  font-size: var(--editor-font-size);
+}
+
+:host .editor-host ::ng-deep .cm-scroller {
+  font-family: var(--editor-font-family);
+}
+
 :host ::ng-deep .cm-editor.cm-focused {
   outline: none;
   border: none;

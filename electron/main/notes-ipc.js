@@ -74,6 +74,10 @@ function registerNoteHandlers() {
 
   handle('create-project', (name) => getLibrary().createProject(name));
   handle('open-project', (projectId) => getLibrary().openProject(projectId));
+  handle('get-editor-preferences', () => getLibrary().getEditorPreferences());
+  handle('save-editor-preferences', (preferences) =>
+    getLibrary().saveEditorPreferences(preferences),
+  );
   handle('get-projects', () => getLibrary().getProjects());
   handle('get-explorer', (projectId) => getLibrary().getExplorer(projectId));
   handle('create-folder', (projectId, name, parentId) =>

@@ -25,10 +25,22 @@ import { materialLight } from '@fsegurai/codemirror-theme-bundle';
 import { mapScrollPosition, type ScrollAnchor } from './features/preview/scroll-sync';
 
 import { ImportDialog } from './features/layout/dialog/import-dialog/import-dialog';
+import {
+  defaultEditorPreferences,
+  editorFonts,
+} from './features/layout/dialog/settings-dialog/editor-preferences';
+import { SettingsDialog } from './features/layout/dialog/settings-dialog/settings-dialog';
 import { OpenNoteDialog } from './features/layout/dialog/open-note-dialog/open-note-dialog';
 import { ProjectDialog } from './features/layout/dialog/project-dialog/project-dialog';
 import { ProjectExplorer } from './features/layout/project-explorer/project-explorer';
-import type { Explorer, Note, NoteSummary, Project, ProjectAction } from './notes.types';
+import type {
+  EditorPreferences,
+  Explorer,
+  Note,
+  NoteSummary,
+  Project,
+  ProjectAction,
+} from './notes.types';
 
 type EditorAction =
   | { kind: 'new' }
@@ -48,6 +60,7 @@ type EditorAction =
     ImportDialog,
     ProjectDialog,
     OpenNoteDialog,
+    SettingsDialog,
     ProjectExplorer,
   ],
   styleUrl: './app.css',
@@ -61,11 +74,17 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly importDialog = viewChild.required(ImportDialog);
+  private readonly settingsDialog = viewChild.required(SettingsDialog);
   private readonly openNoteDialog = viewChild.required(OpenNoteDialog);
   private readonly projectDialog = viewChild.required(ProjectDialog);
   private readonly projectExplorer = viewChild.required(ProjectExplorer);
   private readonly api = window.electronAPI;
   private readonly editable = new Compartment();
+  private loadingEditorPreferences?: Promise<void>;
+  protected readonly editorPreferences = signal(defaultEditorPreferences);
+  protected readonly editorFontFamily = computed(
+    () => editorFonts.find(({ id }) => id === this.editorPreferences().fontFamily)?.family,
+  );
   private editor?: EditorView;
   private previewTimer?: ReturnType<typeof setTimeout>;
   private scrollFrame?: number;
@@ -141,14 +160,6 @@ export class App implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     window.addEventListener('keydown', this.handleShortcut, true);
-    EditorView.theme({
-      '&': {
-        fontSize: '18px',
-      },
-      '.cm-content, .cm-gutters': {
-        fontFamily: "'JetBrains Mono', Menlo, Monaco, monospace",
-      },
-    });
     this.editor = new EditorView({
       parent: this.editorHost().nativeElement,
       state: this.createEditorState(),
@@ -164,6 +175,9 @@ export class App implements AfterViewInit, OnDestroy {
       this.resizeObserver.observe(this.editor.scrollDOM);
       const preview = this.previewHost()?.nativeElement;
       if (preview) this.resizeObserver.observe(preview);
+    }
+    if (this.api?.getEditorPreferences) {
+      this.loadingEditorPreferences = this.loadEditorPreferences();
     }
     if (this.api?.getProjects) void this.initializeLibrary();
   }
@@ -331,8 +345,32 @@ export class App implements AfterViewInit, OnDestroy {
       this.importDialog().open ||
       this.projectDialog().open ||
       this.openNoteDialog().open ||
+      this.settingsDialog().open ||
       this.projectExplorer().actionOpen
     );
+  }
+
+  private async loadEditorPreferences(): Promise<void> {
+    try {
+      const preferences = await this.api?.getEditorPreferences();
+      if (preferences && !this.destroyed) this.editorPreferences.set(preferences);
+    } catch {
+      if (!this.destroyed) this.error.set('Could not load editor settings.');
+    }
+  }
+
+  protected async showSettings(): Promise<void> {
+    await this.loadingEditorPreferences;
+    if (this.sidebarOpen() && !this.busy) this.settingsDialog().show(this.editorPreferences());
+  }
+
+  protected applyEditorPreferences(preferences: EditorPreferences): void {
+    this.editorPreferences.set(preferences);
+    this.closeSettings();
+  }
+
+  protected closeSettings(): void {
+    void this.offerFileRequest();
   }
 
   private async initializeLibrary(): Promise<void> {

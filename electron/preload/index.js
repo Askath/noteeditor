@@ -2,6 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
   isMac: process.platform === 'darwin',
+  getEditorPreferences: () => ipcRenderer.invoke('get-editor-preferences'),
+  saveEditorPreferences: (preferences) =>
+    ipcRenderer.invoke('save-editor-preferences', preferences),
   getProjects: () => ipcRenderer.invoke('get-projects'),
   createProject: (name) => ipcRenderer.invoke('create-project', name),
   openProject: (projectId) => ipcRenderer.invoke('open-project', projectId),

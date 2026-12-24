@@ -1,0 +1,63 @@
+import { _electron as electron, type Page } from '@playwright/test';
+import { expect, test } from '../../fixtures';
+import { EditorPage } from '../../pages/editor-page';
+import { expectNoAccessibilityViolations } from '../../utils/accessibility';
+
+async function openSettings(window: Page) {
+  const sidebar = window.getByRole('button', { name: 'Toggle sidebar' });
+  if ((await sidebar.getAttribute('aria-expanded')) === 'false') await sidebar.click();
+  const settings = window.getByRole('button', { name: 'Settings', exact: true });
+  await settings.click();
+  const dialog = window.getByRole('dialog', { name: 'Settings', exact: true });
+  await expect(dialog.getByRole('button', { name: 'Font', exact: true })).toBeFocused();
+  return { dialog, settings };
+}
+
+test('applies editor typography, keeps undo history, and restores preferences on launch', async ({
+  dataDir,
+}, testInfo) => {
+  const launch = () => electron.launch({ args: ['.', `--user-data-dir=${dataDir}`] });
+  let app = await launch();
+  try {
+    let window = await app.firstWindow();
+    const editor = new EditorPage(window).editor;
+    const preview = window.getByRole('region', { name: 'Markdown preview' });
+    await editor.fill('Draft note');
+    await expect(preview).toContainText('Draft note');
+    const originalPreviewFont = await preview.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.fontFamily, style.fontSize];
+    });
+    const { dialog, settings } = await openSettings(window);
+    await expectNoAccessibilityViolations(window);
+    await window.screenshot({ path: testInfo.outputPath('editor-settings.png') });
+    await dialog.getByRole('button', { name: 'Theme', exact: true }).click();
+    await expect(dialog.getByRole('heading', { name: 'Theme', exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Font', exact: true }).click();
+    await dialog.getByLabel('Font family').selectOption('menlo');
+    await dialog.getByLabel('Font size').fill('24');
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(settings).toBeFocused();
+    await expect(editor).toHaveCSS('font-size', '24px');
+    await expect(editor).toHaveCSS('font-family', /Menlo/);
+    await expect(editor).toContainText('Draft note');
+    await expect(preview).toHaveCSS('font-family', originalPreviewFont[0]);
+    await expect(preview).toHaveCSS('font-size', originalPreviewFont[1]);
+    await editor.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
+    await expect(editor).toBeEmpty();
+    await app.close();
+
+    app = await launch();
+    window = await app.firstWindow();
+    await expect(new EditorPage(window).editor).toHaveCSS('font-size', '24px');
+    const reopened = await openSettings(window);
+    await expect(reopened.dialog.getByLabel('Font family')).toHaveValue('menlo');
+    await expect(reopened.dialog.getByLabel('Font size')).toHaveValue('24');
+    await reopened.dialog.getByLabel('Font size').fill('18');
+    await reopened.dialog.getByLabel('Font size').press('Escape');
+    await expect(reopened.settings).toBeFocused();
+    await expect(new EditorPage(window).editor).toHaveCSS('font-size', '24px');
+  } finally {
+    await app.close();
+  }
+});

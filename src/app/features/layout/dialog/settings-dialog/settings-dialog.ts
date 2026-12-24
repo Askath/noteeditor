@@ -1,0 +1,67 @@
+import { Component, computed, ElementRef, output, signal, viewChild } from '@angular/core';
+import type { EditorPreferences } from '../../../../notes.types';
+import { Dialog } from '../dialog';
+import { defaultEditorPreferences, editorFonts } from './editor-preferences';
+
+@Component({
+  selector: 'app-settings-dialog',
+  imports: [Dialog],
+  templateUrl: './settings-dialog.html',
+})
+export class SettingsDialog {
+  readonly saved = output<EditorPreferences>();
+  readonly dismissed = output();
+
+  private readonly dialog = viewChild.required(Dialog);
+  private readonly fontPage = viewChild.required<ElementRef<HTMLButtonElement>>('fontPage');
+  protected readonly fonts = editorFonts;
+  protected readonly page = signal<'font' | 'theme'>('font');
+  protected readonly fontFamily = signal<EditorPreferences['fontFamily']>('default');
+  protected readonly fontSize = signal(String(defaultEditorPreferences.fontSize));
+  protected readonly saving = signal(false);
+  protected readonly error = signal('');
+  protected readonly validSize = computed(() => {
+    const size = Number(this.fontSize());
+    return Number.isInteger(size) && size >= 10 && size <= 32;
+  });
+
+  get open(): boolean {
+    return this.dialog().open;
+  }
+
+  show(preferences: EditorPreferences): void {
+    this.page.set('font');
+    this.fontFamily.set(preferences.fontFamily);
+    this.fontSize.set(String(preferences.fontSize));
+    this.error.set('');
+    this.dialog().show();
+    this.fontPage().nativeElement.focus();
+  }
+
+  protected selectFont(index: number): void {
+    const font = editorFonts.at(index);
+    if (index >= 0 && font) this.fontFamily.set(font.id);
+  }
+
+  protected cancel(): void {
+    this.dialog().close();
+    this.dismissed.emit();
+  }
+
+  protected async save(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    if (this.saving() || !this.validSize()) return;
+    const preferences = { fontFamily: this.fontFamily(), fontSize: Number(this.fontSize()) };
+    this.saving.set(true);
+    this.error.set('');
+    try {
+      await window.electronAPI?.saveEditorPreferences(preferences);
+      this.dialog().close();
+      this.saved.emit(preferences);
+    } catch {
+      this.error.set('Could not save settings. Try again.');
+    } finally {
+      this.saving.set(false);
+    }
+  }
+}

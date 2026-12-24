@@ -1,7 +1,7 @@
 @if (isMac) {
   <div class="titlebar" aria-hidden="true"></div>
 }
-<app-sidebar [isMac]="isMac" [expanded]="sidebarOpen()" />
+<app-sidebar [isMac]="isMac" [expanded]="sidebarOpen()" (settingsRequested)="showSettings()" />
 <div
   class="shrink-0 transition-[width] duration-200 motion-reduce:transition-none"
   [class.w-12]="!sidebarOpen()"
@@ -78,7 +78,9 @@
     />
     <div
       #editorHost
-      class="min-h-0 min-w-0 flex-1"
+      class="editor-host min-h-0 min-w-0 flex-1"
+      [style.--editor-font-family]="editorFontFamily()"
+      [style.--editor-font-size]="editorPreferences().fontSize + 'px'"
       [style.display]="viewMode() === 'preview' ? 'none' : null"
     ></div>
     @defer (on immediate) {
@@ -114,3 +116,4 @@
   (selected)="selectQuickOpenNote($event)"
   (canceled)="closeQuickOpen()"
 />
+<app-settings-dialog (saved)="applyEditorPreferences($event)" (dismissed)="closeSettings()" />

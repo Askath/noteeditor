@@ -243,3 +243,31 @@ test('remembers the last opened note per project without changing note metadata'
   assert.equal(library.getProjects().lastNoteId, original.id);
   library.close();
 });
+
+test('validates editor preferences and persists them across library sessions', (t) => {
+  const root = directory(t);
+  using db = new DatabaseSync(join(root, 'notes.sqlite'));
+  let library = openLibrary(root);
+  assert.deepEqual(library.getEditorPreferences(), { fontFamily: 'default', fontSize: 14 });
+  const preferences = { fontFamily: 'menlo', fontSize: 21 };
+  library.saveEditorPreferences(preferences);
+  for (const invalid of [
+    null,
+    { ...preferences, fontFamily: 'unknown' },
+    { ...preferences, fontSize: 14.5 },
+    { ...preferences, fontSize: 9 },
+    { ...preferences, fontSize: 33 },
+  ]) {
+    assert.throws(() => library.saveEditorPreferences(invalid), /Invalid editor preferences/);
+  }
+  library.close();
+
+  library = openLibrary(root);
+  try {
+    assert.deepEqual(library.getEditorPreferences(), preferences);
+    db.prepare('UPDATE settings SET value = ? WHERE key = ?').run('corrupt', 'editor-preferences');
+    assert.deepEqual(library.getEditorPreferences(), { fontFamily: 'default', fontSize: 14 });
+  } finally {
+    library.close();
+  }
+});

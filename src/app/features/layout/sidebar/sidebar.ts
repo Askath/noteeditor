@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { faGear } from '@fortawesome/free-solid-svg-icons';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,6 +14,8 @@ import { Component, input } from '@angular/core';
 export class Sidebar {
   readonly isMac = input(false);
   readonly expanded = input(false);
+  readonly settingsRequested = output();
+  protected readonly gear = faGear.icon;
   protected readonly recentFiles = ['Meeting notes', 'Project plan'];
   protected readonly commonTags = ['Ideas', 'Work'];
 }
