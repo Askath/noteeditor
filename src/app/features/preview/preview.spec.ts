@@ -1,6 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { Preview } from './preview';
 
+vi.mock('mermaid', () => ({
+  default: {
+    initialize: vi.fn(),
+    render: vi.fn((_id: string, source: string) =>
+      source.startsWith('flowchart')
+        ? Promise.resolve({ svg: '<svg aria-label="Test diagram"></svg>' })
+        : Promise.reject(new Error('Invalid diagram')),
+    ),
+  },
+}));
+
 describe('Preview', () => {
   it('renders Markdown and GitHub-flavored Markdown', async () => {
     const fixture = TestBed.createComponent(Preview);
@@ -49,6 +60,51 @@ describe('Preview', () => {
     expect(inputs[1].checked).toBe(false);
     expect(inputs[0].disabled).toBe(true);
     expect(inputs[0].getAttribute('aria-label')).toBe('Task');
+    fixture.destroy();
+  });
+
+  it('renders Mermaid diagrams with accessible source details', async () => {
+    const fixture = TestBed.createComponent(Preview);
+    fixture.componentRef.setInput('markdown', '```mermaid\nflowchart TD\n  A --> B\n```');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      expect(host.querySelector('svg')).not.toBeNull();
+    });
+    expect(host.querySelector('pre code.language-mermaid')).toBeNull();
+    expect(host.querySelector('details summary')?.textContent).toBe('Diagram source');
+    expect(host.querySelector('[data-source-line="1"] svg')).not.toBeNull();
+    fixture.destroy();
+  });
+
+  it('keeps Mermaid source visible when a diagram cannot render', async () => {
+    const fixture = TestBed.createComponent(Preview);
+    fixture.componentRef.setInput('markdown', '```mermaid\nnot a diagram\n```');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      expect(host.textContent).toContain('Could not render Mermaid diagram.');
+    });
+    expect(host.querySelector('pre code.language-mermaid')?.textContent).toContain('not a diagram');
+    fixture.destroy();
+  });
+
+  it('highlights code and styles task states', async () => {
+    const fixture = TestBed.createComponent(Preview);
+    fixture.componentRef.setInput(
+      'markdown',
+      '```javascript\nconst answer = 42;\n```\n\n- [x] Done\n- [ ] Pending',
+    );
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      expect(host.querySelector('.hljs-keyword')).not.toBeNull();
+    });
+    fixture.detectChanges();
+    expect(host.querySelector('pre')?.classList.contains('code-block')).toBe(true);
+    expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
+    expect(host.querySelector<HTMLInputElement>('input:checked')?.disabled).toBe(true);
+    expect(host.querySelector<HTMLInputElement>('input:not(:checked)')?.disabled).toBe(true);
     fixture.destroy();
   });
 

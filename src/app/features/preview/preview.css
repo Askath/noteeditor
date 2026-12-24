@@ -40,6 +40,92 @@
 :host ::ng-deep .preview pre {
   overflow: auto;
 }
+:host ::ng-deep .preview pre.code-block {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: #f3f4f6;
+  padding: 0.875rem 1rem;
+  color: #1f2937;
+  line-height: 1.55;
+}
+:host ::ng-deep .preview pre.code-block code {
+  background: transparent;
+  font-family: 'JetBrains Mono', Menlo, Monaco, monospace;
+  font-size: 0.875rem;
+}
+:host ::ng-deep .preview pre.code-block:focus-visible {
+  outline: 2px solid #111827;
+  outline-offset: 2px;
+}
+:host ::ng-deep .preview .hljs-comment,
+:host ::ng-deep .preview .hljs-quote {
+  color: #6b7280;
+}
+:host ::ng-deep .preview .hljs-keyword,
+:host ::ng-deep .preview .hljs-selector-tag,
+:host ::ng-deep .preview .hljs-literal {
+  color: #7c3aed;
+}
+:host ::ng-deep .preview .hljs-string,
+:host ::ng-deep .preview .hljs-attr {
+  color: #047857;
+}
+:host ::ng-deep .preview .hljs-number,
+:host ::ng-deep .preview .hljs-built_in {
+  color: #b45309;
+}
+:host ::ng-deep .preview .mermaid-diagram {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+:host ::ng-deep .preview .mermaid-diagram svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+:host ::ng-deep .preview details {
+  margin: 0.5rem 0 1rem;
+  color: #4b5563;
+  font-size: 0.875rem;
+}
+:host ::ng-deep .preview details summary {
+  cursor: pointer;
+}
+:host ::ng-deep .preview .mermaid-error {
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+:host ::ng-deep .preview input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.35rem 0 0;
+  place-content: center;
+  vertical-align: -0.15rem;
+  border: 1.5px solid #6b7280;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+:host ::ng-deep .preview input[type='checkbox']:checked {
+  border-color: #2563eb;
+  background: #2563eb;
+}
+:host ::ng-deep .preview input[type='checkbox']:checked::after {
+  width: 0.3rem;
+  height: 0.55rem;
+  transform: translateY(-0.05rem) rotate(45deg);
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  content: '';
+}
+@media (forced-colors: active) {
+  :host ::ng-deep .preview input[type='checkbox'] {
+    appearance: auto;
+    accent-color: auto;
+  }
+}
 :host ::ng-deep .preview th,
 :host ::ng-deep .preview td {
   border: 1px solid #d1d5db;

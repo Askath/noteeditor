@@ -91,7 +91,6 @@ Describe the main interaction and important failure cases.
 
 ### 0.5 open file on shortcut
 
-- [ ] fix tests - some tests fail as I changed the size of the create note button.
 - [ ] cmd+o should open a fuzzy find for filenames and open the file on enter or click
 
 ### 0.6 file browser
@@ -110,9 +109,9 @@ Describe the main interaction and important failure cases.
 
 ### 0.65 issues found
 
-- [ ] open architecture md in the editor, mermaid diagrams are not displayed
-- [ ] add some basic styling for the previewer that highlights codeblocks a bit better
-- [ ] add stying to checkboxes to make them a bit more modern
+- [x] open architecture md in the editor, mermaid diagrams are not displayed
+- [x] add some basic styling for the previewer that highlights codeblocks a bit better
+- [x] add stying to checkboxes to make them a bit more modern
 
 ### 0.7 database integration like architecture
 

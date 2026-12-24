@@ -28,6 +28,44 @@ test('updates the side-by-side preview and clears it for a new note', async ({
   await expect(preview).toHaveText('New note');
 });
 
+test('renders Mermaid diagrams and styled Markdown blocks', async ({
+  window,
+  editorPage,
+}, testInfo) => {
+  const markdown = [
+    '```mermaid',
+    'flowchart TD',
+    '  UI[Angular interface] --> IPC[Electron preload / IPC]',
+    '  IPC --> DB[SQLite database]',
+    '```',
+    '',
+    '```javascript',
+    `const longLine = '${'x'.repeat(180)}';`,
+    'const answer = 42;',
+    '```',
+    '',
+    '- [x] Done',
+    '- [ ] Pending',
+  ].join('\n');
+  await editorPage.editor.fill(markdown);
+
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  await expect(preview.locator('.mermaid-diagram svg')).toBeVisible();
+  await expect(preview.getByText('Diagram source')).toBeVisible();
+  const codeBlock = preview.locator('pre.code-block').last();
+  await expect(codeBlock.locator('.hljs-keyword')).toHaveCount(2);
+  expect(await codeBlock.evaluate((block) => block.scrollWidth > block.clientWidth)).toBe(true);
+  const tasks = preview.locator('input[type="checkbox"]');
+  await expect(tasks).toHaveCount(2);
+  await expect(tasks.nth(0)).toBeDisabled();
+  await expect(tasks.nth(1)).toBeDisabled();
+  await expectNoAccessibilityViolations(window);
+  await testInfo.attach('styled preview', {
+    body: await window.screenshot(),
+    contentType: 'image/png',
+  });
+});
+
 test('switches views with shortcuts from editor and preview', async ({ window, editorPage }) => {
   const editor = editorPage.editor;
   const preview = window.getByRole('region', { name: 'Markdown preview' });
@@ -185,8 +223,8 @@ test('selects editor, side-by-side, and preview views from the centered control'
   const mainBox = await window.locator('main').boundingBox();
   expect(groupBox!.y).toBe(8);
   const createBox = await editorPage.newNote.boundingBox();
-  expect(createBox!.width).toBe(28);
-  expect(createBox!.height).toBe(28);
+  expect(createBox!.width).toBe(38);
+  expect(createBox!.height).toBe(34);
   expect(createBox!.y + createBox!.height / 2).toBe(groupBox!.y + groupBox!.height / 2);
   expect(createBox!.x + createBox!.width).toBeLessThan(groupBox!.x);
   if (process.platform === 'darwin') {

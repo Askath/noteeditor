@@ -18,6 +18,7 @@ const decoratePreview: Plugin<[], ReturnType<typeof markdownToHtml.runSync>> = (
     labelTaskCheckboxes(node);
     if (node.type !== 'element' || !node.position) continue;
     node.properties['dataSourceLine'] = node.position.start.line;
+    if (node.tagName === 'pre') node.properties.className = ['code-block'];
   }
 };
 
@@ -47,6 +48,7 @@ export class Preview {
   readonly html = signal<SafeHtml | null>(null);
 
   private readonly processor = markdownToHtml().use(decoratePreview).use(rehypeStringify);
+  private nextDiagramId = 0;
 
   constructor() {
     effect((onCleanup) => {
@@ -63,12 +65,11 @@ export class Preview {
         return;
       }
 
-      this.processor
+      void this.processor
         .process(md)
-        .then((file) => {
-          if (!cancelled) {
-            this.html.set(this.sanitizer.bypassSecurityTrustHtml(String(file)));
-          }
+        .then(async (file) => {
+          const rendered = await this.renderContent(String(file));
+          if (!cancelled) this.html.set(this.sanitizer.bypassSecurityTrustHtml(rendered));
         })
         .catch((err: unknown) => {
           if (!cancelled) {
@@ -76,5 +77,83 @@ export class Preview {
           }
         });
     });
+  }
+
+  private async renderContent(content: string): Promise<string> {
+    const document = new DOMParser().parseFromString(content, 'text/html');
+    const codeBlocks = [...document.querySelectorAll<HTMLPreElement>('pre.code-block')];
+    codeBlocks.forEach((pre) => {
+      pre.setAttribute('tabindex', '0');
+    });
+    const diagrams = codeBlocks
+      .map((pre) => ({ pre, code: pre.querySelector('code.language-mermaid') }))
+      .filter((item): item is { pre: HTMLPreElement; code: HTMLElement } => item.code !== null);
+
+    const highlightable = codeBlocks.filter(
+      (pre) => pre.querySelector('code:not(.language-mermaid)') !== null,
+    );
+    if (highlightable.length) {
+      const hljs = (await import('highlight.js/lib/common')).default;
+      for (const pre of highlightable) {
+        const code = pre.querySelector<HTMLElement>('code:not(.language-mermaid)');
+        if (code) hljs.highlightElement(code);
+      }
+    }
+
+    if (diagrams.length) {
+      const mermaid = await import('mermaid');
+      mermaid.default.initialize({
+        securityLevel: 'strict',
+        startOnLoad: false,
+        suppressErrorRendering: true,
+        htmlLabels: false,
+        secure: [
+          'securityLevel',
+          'secure',
+          'startOnLoad',
+          'maxTextSize',
+          'maxEdges',
+          'suppressErrorRendering',
+          'htmlLabels',
+          'themeCSS',
+          'fontFamily',
+          'altFontFamily',
+        ],
+      });
+      await Promise.all(
+        diagrams.map(async ({ pre, code }) => {
+          try {
+            const { svg } = await mermaid.default.render(
+              `noteeditor-diagram-${String(this.nextDiagramId++)}`,
+              code.textContent,
+            );
+            const figure = document.createElement('figure');
+            figure.className = 'mermaid-diagram';
+            figure.dataset['sourceLine'] = pre.dataset['sourceLine'] ?? '';
+            figure.setAttribute('role', 'img');
+            figure.setAttribute('aria-label', 'Mermaid diagram');
+            figure.innerHTML = svg;
+            const details = document.createElement('details');
+            const summary = document.createElement('summary');
+            const source = document.createElement('pre');
+            const sourceCode = document.createElement('code');
+            summary.textContent = 'Diagram source';
+            sourceCode.textContent = code.textContent;
+            source.append(sourceCode);
+            details.append(summary, source);
+            pre.replaceWith(figure, details);
+          } catch (renderError) {
+            console.error(renderError);
+            const error = document.createElement('p');
+            error.className = 'mermaid-error';
+            error.setAttribute('role', 'status');
+            error.textContent = 'Could not render Mermaid diagram.';
+            pre.after(error);
+          }
+        }),
+      );
+    }
+
+    return document.body.innerHTML;
   }
 }
