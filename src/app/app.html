@@ -57,6 +57,14 @@
     <p role="alert">{{ error() }}</p>
   }
   <div class="flex min-h-0 min-w-0 flex-1">
+    <app-project-explorer
+      id="project-explorer"
+      [hidden]="!explorerOpen()"
+      [projectName]="projectName()"
+      [activeNoteId]="activeNoteId()"
+      [notes]="notes()"
+      (noteSelected)="requestOpenNote($event)"
+    />
     <div
       #editorHost
       class="min-h-0 min-w-0 flex-1"
@@ -71,11 +79,15 @@
       />
     }
   </div>
-  <app-footer />
+  <app-footer
+    [explorerOpen]="explorerOpen()"
+    (explorerToggled)="explorerOpen.set(!explorerOpen())"
+  />
 </main>
 <app-save-dialog (submitted)="submitSave($event)" (canceled)="cancelSave()" />
 <app-unsaved-dialog
-  (saved)="saveBeforeNew()"
-  (discarded)="discardAndNew()"
-  (canceled)="cancelNewNote()"
+  (saved)="saveBeforeSwitch()"
+  (discarded)="discardAndSwitch()"
+  (canceled)="cancelNoteAction()"
 />
+<app-import-dialog (confirmed)="confirmImport($event)" (canceled)="cancelImport()" />

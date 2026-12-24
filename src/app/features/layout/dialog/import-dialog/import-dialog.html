@@ -1,0 +1,20 @@
+<app-dialog labelledBy="import-title" (canceled)="canceled.emit()">
+  <form (submit)="confirm($event, project.value)">
+    <h2 id="import-title" class="text-lg font-semibold">Import Markdown</h2>
+    <p class="mt-2 max-w-80 wrap-break-word">{{ filename() }}</p>
+    <label for="import-project" class="mt-4 block">Project</label>
+    <select #project id="import-project" required class="w-full rounded border border-gray-500 p-2">
+      @for (entry of projects(); track entry.id) {
+        <option [value]="entry.id" [attr.selected]="entry.id === defaultProjectId() ? '' : null">
+          {{ entry.name }}
+        </option>
+      }
+    </select>
+    <div class="mt-4 flex gap-3">
+      <button type="submit" class="rounded bg-blue-700 px-3 py-2 text-white">Import</button>
+      <button type="button" class="rounded border border-gray-500 px-3 py-2" (click)="cancel()">
+        Cancel
+      </button>
+    </div>
+  </form>
+</app-dialog>

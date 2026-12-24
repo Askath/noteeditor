@@ -1,13 +1,9 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '../../fixtures';
 import { expectNoAccessibilityViolations } from '../../utils/accessibility';
 
-test('creates separate notes and protects unsaved changes', async ({
-  window,
-  dataDir,
-  editorPage,
-}) => {
+test('creates separate notes and protects unsaved changes', async ({ window, editorPage }) => {
   const editor = editorPage.editor;
   await editorPage.sidebarToggle.click();
   const newNote = editorPage.newNote;
@@ -31,24 +27,26 @@ test('creates separate notes and protects unsaved changes', async ({
   await expect(editor).toBeEmpty();
   await editor.press('Meta+z');
   await expect(editor).toBeEmpty();
-  await expect
-    .poll(() => readFile(join(dataDir, 'notes', 'First.md'), 'utf8').catch(() => ''))
-    .toBe('First note');
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+  const explorer = window.getByRole('complementary', { name: 'Project explorer' });
+  const first = explorer.getByRole('button', { name: /^First/ });
+  await expect(first).toBeVisible();
   await editor.fill('Second note');
   await editor.press('Meta+s');
   await saveDialog.getByLabel('Note title').fill('Second');
   await saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Second' })).toBeVisible();
-  await expect
-    .poll(() => readFile(join(dataDir, 'notes', 'Second.md'), 'utf8').catch(() => ''))
-    .toBe('Second note');
-  expect(await readFile(join(dataDir, 'notes', 'First.md'), 'utf8')).toBe('First note');
+  const second = explorer.getByRole('button', { name: /^Second/ });
+  await expect(second).toHaveAttribute('aria-current', 'true');
   await editor.fill('Discard me');
   await newNote.click();
   await editorPage.unsavedDialog.getByRole('button', { name: 'Discard' }).click();
   await expect(editor).toBeEmpty();
   await expect(window.getByRole('heading', { name: 'Untitled' })).toBeVisible();
-  expect(await readFile(join(dataDir, 'notes', 'Second.md'), 'utf8')).toBe('Second note');
+  await first.click();
+  await expect(editor).toContainText('First note');
+  await second.click();
+  await expect(editor).toContainText('Second note');
 });
 
 test('keeps the current note when creating a note is canceled or saving fails', async ({
@@ -86,7 +84,20 @@ test('keeps newer edits when saving before a new note', async ({ app, window, ed
     ipcMain.removeHandler('save-note');
     ipcMain.handle(
       'save-note',
-      () => new Promise((resolve) => setTimeout(() => resolve(true), 500)),
+      () =>
+        new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve({
+                id: 'saved',
+                projectId: 'default',
+                title: 'Note',
+                revision: 1,
+                updatedAt: 0,
+              }),
+            500,
+          ),
+        ),
     );
   });
   const editor = editorPage.editor;

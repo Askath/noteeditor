@@ -57,13 +57,13 @@ describe('App', () => {
     expect(host.querySelector('.cm-editor')).toBeNull();
   });
 
-  it('renders an empty footer below the editor', () => {
+  it('renders the explorer toggle below the editor', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const footer = (fixture.nativeElement as HTMLElement).querySelector('main footer');
 
     expect(footer).toBeTruthy();
-    expect(footer?.textContent?.trim()).toBe('');
+    expect(footer?.querySelector('[aria-controls=project-explorer]')).toBeTruthy();
     fixture.destroy();
   });
 

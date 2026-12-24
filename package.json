@@ -1,7 +1,7 @@
 {
   "name": "noteeditor",
   "version": "0.0.0",
-  "main": "main.js",
+  "main": "electron/main/index.js",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -10,11 +10,12 @@
     "serve-docs": "docmd serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "package": "electron-packager . --platform=darwin --arch=arm64 --asar  --out=dist",
+    "package": "pnpm build && electron-builder --dir --mac --arm64",
     "test": "ng test",
     "test:unit": "ng test --watch=false",
     "test:e2e": "pnpm build && playwright test",
-    "test:all": "pnpm test:unit && pnpm test:e2e",
+    "test:storage": "node --test electron/storage/notes.test.cjs",
+    "test:all": "pnpm test:unit && pnpm test:storage && pnpm test:e2e",
     "lint": "ng lint"
   },
   "private": true,
@@ -72,5 +73,48 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "8.73.0",
     "vitest": "^5.0.0"
+  },
+  "build": {
+    "directories": {
+      "output": "dist/desktop"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "files": [
+      "electron/**/*",
+      "!electron/**/*.test.cjs",
+      "dist/browser/**/*",
+      "!node_modules/**/*"
+    ],
+    "mac": {
+      "extendInfo": {
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Markdown",
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "net.daringfireball.markdown"
+            ]
+          }
+        ],
+        "UTImportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "net.daringfireball.markdown",
+            "UTTypeDescription": "Markdown",
+            "UTTypeConformsTo": [
+              "public.plain-text"
+            ],
+            "UTTypeTagSpecification": {
+              "public.filename-extension": [
+                "md",
+                "markdown"
+              ],
+              "public.mime-type": "text/markdown"
+            }
+          }
+        ]
+      }
+    }
   }
 }

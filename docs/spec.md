@@ -73,11 +73,11 @@ Describe the main interaction and important failure cases.
 - [x] by default preview window should be side by side with the editor on the right
 - [x] use icon for the button. book for preview, pen for edit, file-pen for side-by-side
 - [x] Toggle button is at the top, in a toolbar
-- [ ] move the view switcher compoienent into a component called tool bar, we will have more buttons horizontally from them
-- [ ] Side by side view should scroll syncronized
-- [ ] cmd+e should toggle between edit and preview
-- [ ] cmd+p should open split
-- [ ] update keybinding doc
+- [x] move the view switcher compoienent into a component called tool bar, we will have more buttons horizontally from them
+- [x] Side by side view should scroll syncronized
+- [x] cmd+e should toggle between edit and preview
+- [x] cmd+p should open split
+- [x] update keybinding doc
 
 ### 0.4 Editor
 
@@ -95,21 +95,18 @@ Describe the main interaction and important failure cases.
 
 ### 0.6 file browser
 
-- [ ] add a basic filebrowser right of the edit window
-- [ ] if the filebrowesr is openend, the sidebar pushes it
-- [ ] filebrowesr can be toggled in or out with a small button bottom left in the footer
+- [x] add a basic filebrowser right of the edit window
+- [x] if the filebrowesr is openend, the sidebar pushes it
+- [x] filebrowesr can be toggled in or out with a small button bottom left in the footer
   - not in the sidebar, still aligned with the edit or preview window
 - [ ] Displays files and subfolders
-- [ ] files get a small file icon, folders a folder icon
-- [ ] Should not be able to navigate upwards out of the cwd
-  - will be changed later to browser through files in database, so keep it easy and light
-- [ ] Click on note will open it
+- [x] files get a small file icon, folders a folder icon
+- [x] Click on note will open it
 - [ ] as dummy data, add 1 or 2 Tags next to filenames to simulate how it would look
 
 ### 0.7 database integration like architecture
 
-- [ ] figure out the how
-- [ ] newly opened files should be imported/copied into the database
+- [x] newly opened files should be imported/copied into the database
   - for example I open a file in a random folder in my pc
 
 ### 0.8 settings
@@ -136,6 +133,7 @@ Describe the main interaction and important failure cases.
 - [ ] MCP Server and Skills for AI to use this editor as help for dev
 - [ ] Create help and doc website with docmd and host on github pages
 - [ ] Github actions for relaese
+- [ ] Switch back to native windows for file pick and save etc
 
 ## Constraints
 

@@ -1,0 +1,33 @@
+<aside aria-label="Project explorer" class="h-full overflow-y-auto bg-white p-3">
+  <h2 class="truncate px-2 pb-2 font-semibold">{{ projectName() }}</h2>
+  @if (notes().length) {
+    <ul class="space-y-1">
+      @for (note of notes(); track note.id) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
+            (click)="noteSelected.emit(note.id)"
+            class="flex w-full items-start gap-2 rounded px-2 py-1 text-left hover:bg-gray-100 focus-visible:outline-2 aria-[current=true]:bg-gray-200"
+          >
+            <svg
+              aria-hidden="true"
+              class="mt-1 h-4 w-4 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path d="M6 3h8l4 4v14H6z M14 3v5h4" stroke-width="1.5" />
+            </svg>
+            <span class="min-w-0">
+              <span class="block truncate">{{ note.title }}</span>
+              <span class="block text-xs text-gray-600">{{ note.updatedAt | date: 'medium' }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="px-2 text-sm text-gray-600">No notes yet.</p>
+  }
+</aside>

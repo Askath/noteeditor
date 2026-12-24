@@ -30,7 +30,9 @@ is not required for this command.
 - `src/app/` contains Angular components, routes, and configuration. Keep component templates,
   styles, and unit tests beside their TypeScript files.
 - `src/styles.css` contains global styles; `public/` contains static assets.
-- `main.js` is the Electron main process. `preload.js` exposes the renderer's Electron API.
+- `electron/main/` contains app startup, window setup, native Markdown import, and IPC handlers.
+- `electron/preload/index.js` exposes the renderer's Electron API.
+- `electron/storage/` contains the SQLite note service and its tests.
 
 ## Checks
 

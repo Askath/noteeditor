@@ -1,8 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-footer',
   host: { class: 'shrink-0' },
-  template: '<footer class="h-8 bg-white"></footer>',
+  templateUrl: './footer.html',
 })
-export class Footer {}
+export class Footer {
+  readonly explorerOpen = input(false);
+  readonly explorerToggled = output();
+}

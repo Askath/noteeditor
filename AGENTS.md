@@ -5,7 +5,7 @@
 - `src/main.ts` bootstraps the Angular application. Components, routes, and configuration live in `src/app/`.
 - Group Angular feature components under `src/app/features/<feature>/`. Layout components live in `features/layout/`; composed save and unsaved dialogs live under `features/layout/dialog/`.
 - Keep component templates and styles beside their TypeScript files. Global styles live in `src/styles.css`.
-- Place static assets in `public/` and project specifications in `docs/spec.md`. Electron's main process starts in `main.js`.
+- Place static assets in `public/` and project specifications in `docs/spec.md`. Electron's main process starts in `electron/main/index.js`.
 - Keep unit tests beside their source files using the `*.spec.ts` suffix.
 - Group Electron E2E tests by feature under `e2e/`, such as `layout/sidebar/` and `notes/save/`.
 - Reuse `e2e/fixtures.ts` for isolated Electron setup and teardown, `e2e/pages/` for shared page locators, and `e2e/utils/` for shared test utilities. Use the accessibility helper for Electron axe scans.

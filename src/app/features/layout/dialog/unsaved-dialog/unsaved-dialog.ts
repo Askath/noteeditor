@@ -7,7 +7,7 @@ import { Dialog } from '../dialog';
   template: `
     <app-dialog labelledBy="unsaved-title" (canceled)="canceled.emit()">
       <h2 id="unsaved-title" class="text-lg font-semibold">Unsaved changes</h2>
-      <p class="mt-2">Save changes before creating a new note?</p>
+      <p class="mt-2">Save changes before leaving this note?</p>
       <div class="mt-4 flex gap-3">
         <button
           type="button"

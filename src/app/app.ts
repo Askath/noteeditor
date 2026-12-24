@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   effect,
   ElementRef,
   OnDestroy,
@@ -22,19 +23,25 @@ import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-d
 import { materialLight } from '@fsegurai/codemirror-theme-bundle';
 import { mapScrollPosition, type ScrollAnchor } from './features/preview/scroll-sync';
 
-declare global {
-  interface Window {
-    electronAPI: {
-      readonly isMac: boolean;
-      newNote: () => Promise<void>;
-      saveNote: (content: string, title?: string) => Promise<boolean>;
-    };
-  }
-}
+import { ImportDialog } from './features/layout/dialog/import-dialog/import-dialog';
+import { ProjectExplorer } from './features/layout/project-explorer/project-explorer';
+import type { Note, NoteSummary, Project } from './notes.types';
+
+type NoteAction =
+  { kind: 'new' } | { kind: 'open'; noteId: string } | { kind: 'import'; projectId: string };
 
 @Component({
   selector: 'app-root',
-  imports: [Sidebar, Footer, Toolbar, Preview, SaveDialog, UnsavedDialog],
+  imports: [
+    Sidebar,
+    Footer,
+    Toolbar,
+    Preview,
+    SaveDialog,
+    UnsavedDialog,
+    ImportDialog,
+    ProjectExplorer,
+  ],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
@@ -45,6 +52,8 @@ export class App implements AfterViewInit, OnDestroy {
   });
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
+  private readonly importDialog = viewChild.required(ImportDialog);
+  private readonly api = window.electronAPI;
   private readonly editable = new Compartment();
   private editor?: EditorView;
   private previewTimer?: ReturnType<typeof setTimeout>;
@@ -53,19 +62,30 @@ export class App implements AfterViewInit, OnDestroy {
   private previewMutationObserver?: MutationObserver;
   private readonly pendingScroll = new WeakMap<HTMLElement, number>();
   private lastScrollSource: 'editor' | 'preview' = 'editor';
-  private saved = false;
+  private checkingImport = false;
+  private importQueueChanged = false;
+  private unsubscribeImport?: () => void;
+  private destroyed = false;
   private saving = false;
-  private revision = 0;
+  private editVersion = 0;
   private switching = false;
-  private newAfterSave = false;
+  private pendingAction?: NoteAction;
+  private readonly projects = signal<Project[]>([]);
+  private readonly projectId = signal<string | undefined>(undefined);
+  private readonly activeNote = signal<NoteSummary | undefined>(undefined);
+  protected readonly activeNoteId = computed(() => this.activeNote()?.id);
+  protected readonly projectName = computed(
+    () => this.projects().find(({ id }) => id === this.projectId())?.name ?? 'Project',
+  );
+  protected readonly notes = signal<NoteSummary[]>([]);
+  protected readonly explorerOpen = signal(false);
   protected readonly sidebarOpen = signal(false);
   protected readonly dirty = signal(false);
   protected readonly error = signal('');
   protected readonly title = signal('Untitled');
   protected readonly previewMarkdown = signal('');
   protected readonly viewMode = signal<ViewMode>('split');
-  protected readonly isMac =
-    (Reflect.get(window, 'electronAPI') as { isMac: boolean } | undefined)?.isMac ?? false;
+  protected readonly isMac = this.api?.isMac ?? false;
 
   private readonly previewScrollEffect = effect((onCleanup) => {
     const preview = this.previewHost()?.nativeElement;
@@ -116,6 +136,7 @@ export class App implements AfterViewInit, OnDestroy {
       const preview = this.previewHost()?.nativeElement;
       if (preview) this.resizeObserver.observe(preview);
     }
+    if (this.api?.getProjects) void this.initializeLibrary();
   }
 
   private readonly handleViewShortcut = (event: KeyboardEvent): void => {
@@ -239,8 +260,9 @@ export class App implements AfterViewInit, OnDestroy {
     );
   }
 
-  private createEditorState(): EditorState {
+  private createEditorState(markdownText = ''): EditorState {
     return EditorState.create({
+      doc: markdownText,
       extensions: [
         basicSetup,
         markdown(),
@@ -259,7 +281,7 @@ export class App implements AfterViewInit, OnDestroy {
         ]),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
-            this.revision++;
+            this.editVersion++;
             this.dirty.set(true);
             this.previewTimer ??= setTimeout(() => {
               this.previewTimer = undefined;
@@ -271,11 +293,98 @@ export class App implements AfterViewInit, OnDestroy {
     });
   }
 
+  private get busy(): boolean {
+    return (
+      this.destroyed ||
+      this.saving ||
+      this.switching ||
+      this.checkingImport ||
+      this.saveDialog().open ||
+      this.unsavedDialog().open ||
+      this.importDialog().open
+    );
+  }
+
+  private async initializeLibrary(): Promise<void> {
+    if (!this.api) return;
+    try {
+      const { projects, lastProjectId } = await this.api.getProjects();
+      if (this.destroyed) return;
+      this.projects.set(projects);
+      this.projectId.set(lastProjectId);
+      await this.refreshNotes();
+    } catch {
+      this.error.set('Could not open the note library. Please restart the app to retry.');
+    }
+    if (this.destroyed) return;
+    this.unsubscribeImport = this.api.onImportAvailable(() => {
+      this.importQueueChanged = true;
+      void this.offerImport();
+    });
+    await this.offerImport();
+  }
+
+  private async refreshNotes(): Promise<void> {
+    const projectId = this.projectId();
+    if (!this.api || !projectId) return;
+    try {
+      const notes = await this.api.listNotes(projectId);
+      if (projectId === this.projectId()) this.notes.set(notes);
+    } catch {
+      this.error.set('Could not load notes for this project.');
+    }
+  }
+
+  private async offerImport(): Promise<void> {
+    if (!this.api || this.busy) return;
+    let filename: string | null = null;
+    this.checkingImport = true;
+    this.importQueueChanged = false;
+    try {
+      filename = await this.api.peekImport();
+      if (!filename) return;
+      const { projects, lastProjectId } = await this.api.getProjects();
+      if (this.destroyed) return;
+      this.projects.set(projects);
+      const projectId = this.projectId();
+      const destination =
+        projectId && projects.some(({ id }) => id === projectId) ? projectId : lastProjectId;
+      this.importDialog().show(filename, projects, destination);
+    } catch {
+      this.error.set('Could not prepare the Markdown import.');
+      if (filename && (await this.discardImport())) this.importQueueChanged = true;
+    } finally {
+      this.checkingImport = false;
+      if (this.importQueueChanged) void this.offerImport();
+    }
+  }
+
+  private async discardImport(): Promise<boolean> {
+    try {
+      await this.api?.finishImport();
+      return true;
+    } catch {
+      this.error.set('Could not cancel the Markdown import.');
+      return false;
+    }
+  }
+
+  protected confirmImport(projectId: string): void {
+    this.requestNoteAction({ kind: 'import', projectId });
+  }
+
+  protected async cancelImport(): Promise<void> {
+    this.switching = true;
+    const discarded = await this.discardImport();
+    this.switching = false;
+    this.editor?.focus();
+    if (discarded) await this.offerImport();
+  }
+
   protected requestSave(): void {
-    if (this.saving || this.switching || this.saveDialog().open || this.unsavedDialog().open)
-      return;
+    if (this.busy) return;
     this.error.set('');
-    if (!this.saved) {
+    if (!this.activeNote()) {
       this.saveDialog().show();
       return;
     }
@@ -287,86 +396,142 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   protected cancelSave(): void {
-    this.newAfterSave = false;
-    this.editor?.focus();
+    void this.cancelNoteAction();
   }
 
   protected requestNewNote(): void {
-    if (this.saving || this.switching || this.saveDialog().open || this.unsavedDialog().open)
-      return;
+    this.requestNoteAction({ kind: 'new' });
+  }
+
+  protected requestOpenNote(noteId: string): void {
+    if (noteId !== this.activeNoteId()) this.requestNoteAction({ kind: 'open', noteId });
+  }
+
+  private requestNoteAction(action: NoteAction): void {
+    if (this.busy) return;
     if (this.dirty()) {
+      this.pendingAction = action;
       this.unsavedDialog().show();
     } else {
-      void this.openNewNote();
+      void this.openNote(action);
     }
   }
 
-  protected saveBeforeNew(): void {
-    this.newAfterSave = true;
+  protected saveBeforeSwitch(): void {
     this.requestSave();
   }
 
-  protected discardAndNew(): void {
-    void this.openNewNote();
+  protected discardAndSwitch(): void {
+    const action = this.pendingAction;
+    this.pendingAction = undefined;
+    if (action) void this.openNote(action);
   }
 
-  protected cancelNewNote(): void {
-    this.editor?.focus();
+  protected async cancelNoteAction(): Promise<void> {
+    const action = this.pendingAction;
+    this.pendingAction = undefined;
+    if (action?.kind === 'import') {
+      await this.cancelImport();
+    } else {
+      this.editor?.focus();
+      await this.offerImport();
+    }
   }
 
-  private async openNewNote(): Promise<void> {
+  private async openNote(action: NoteAction): Promise<void> {
     if (!this.editor || this.switching) return;
     this.switching = true;
     this.editor.dispatch({ effects: this.editable.reconfigure(EditorView.editable.of(false)) });
     try {
-      await window.electronAPI.newNote();
-      this.editor.setState(this.createEditorState());
+      let note: Note | null = null;
+      if (action.kind === 'import') {
+        note = (await this.api?.finishImport(action.projectId)) ?? null;
+        if (!note) throw new Error('Import did not return a note');
+      } else if (action.kind === 'open') {
+        const projectId = this.projectId();
+        if (!this.api || !projectId) throw new Error('Project not found');
+        note = await this.api.readNote(projectId, action.noteId);
+      }
+      this.editor.setState(this.createEditorState(note?.markdown));
       clearTimeout(this.previewTimer);
       this.previewTimer = undefined;
-      this.previewMarkdown.set('');
+      this.previewMarkdown.set(note?.markdown ?? '');
       this.editor.scrollDOM.scrollTop = 0;
       const preview = this.previewHost()?.nativeElement;
       if (preview) preview.scrollTop = 0;
       this.lastScrollSource = 'editor';
-      this.saved = false;
-      this.revision = 0;
+      this.activeNote.set(note ?? undefined);
+      this.editVersion = 0;
       this.dirty.set(false);
-      this.title.set('Untitled');
+      this.title.set(note?.title ?? 'Untitled');
       this.error.set('');
+      if (action.kind === 'import' && note) {
+        this.projectId.set(note.projectId);
+        await this.refreshNotes();
+      }
     } catch {
-      this.error.set('Could not create a new note. Please try again.');
+      this.error.set(
+        action.kind === 'import'
+          ? 'Could not import the Markdown file.'
+          : 'Could not open the note.',
+      );
       this.editor.dispatch({ effects: this.editable.reconfigure(EditorView.editable.of(true)) });
     } finally {
       this.switching = false;
       this.editor.focus();
     }
+    await this.offerImport();
   }
 
   private async save(title?: string): Promise<void> {
     if (!this.editor || this.saving) return;
     this.saving = true;
-    const revision = this.revision;
-    const content = this.editor.state.doc.toString();
+    const editVersion = this.editVersion;
+    const markdown = this.editor.state.doc.toString();
+    const projectId = this.projectId();
+    const note = this.activeNote();
+    let saved = false;
     try {
-      if (await window.electronAPI.saveNote(content, title)) {
-        this.saved = true;
-        if (title) this.title.set(title);
-        this.dirty.set(this.revision !== revision);
-      } else {
-        this.error.set('Could not save the note. Please try again.');
-      }
-    } catch {
-      this.error.set('Could not save the note. Please try again.');
+      if (!this.api || !projectId) throw new Error('Project not found');
+      const result = await this.api.saveNote(
+        note
+          ? {
+              projectId: note.projectId,
+              markdown,
+              noteId: note.id,
+              expectedRevision: note.revision,
+            }
+          : { projectId, markdown, title: title ?? '' },
+      );
+      this.activeNote.set(result);
+      this.title.set(result.title);
+      this.dirty.set(this.editVersion !== editVersion);
+      saved = true;
+      await this.refreshNotes();
+    } catch (error) {
+      this.error.set(
+        error instanceof Error && error.message.includes('Note revision conflict')
+          ? 'Could not save. This note changed since you opened it.'
+          : 'Could not save the note. Please try again.',
+      );
     } finally {
       this.saving = false;
       this.editor.focus();
     }
-    const openNew = this.newAfterSave && !this.dirty() && !this.error();
-    this.newAfterSave = false;
-    if (openNew) await this.openNewNote();
+    const action = this.pendingAction;
+    this.pendingAction = undefined;
+    if (action && saved && !this.dirty()) {
+      await this.openNote(action);
+    } else if (action?.kind === 'import') {
+      await this.cancelImport();
+    } else {
+      await this.offerImport();
+    }
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    this.unsubscribeImport?.();
     window.removeEventListener('keydown', this.handleViewShortcut, true);
     clearTimeout(this.previewTimer);
     if (this.scrollFrame !== undefined) cancelAnimationFrame(this.scrollFrame);

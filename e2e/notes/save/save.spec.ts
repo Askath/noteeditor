@@ -1,17 +1,9 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '../../fixtures';
 import { expectNoAccessibilityViolations } from '../../utils/accessibility';
 
-test('saves Markdown on first and subsequent shortcuts', async ({
-  app,
-  window,
-  dataDir,
-  editorPage,
-}) => {
-  const file = join(dataDir, 'notes', 'Note 1.md');
-  await mkdir(join(dataDir, 'notes'));
-  await writeFile(join(dataDir, 'notes', 'Note.md'), 'Existing note');
+test('saves Markdown on first and subsequent shortcuts', async ({ app, window, editorPage }) => {
   await app.evaluate(({ dialog }) => {
     dialog.showSaveDialog = async () => {
       throw new Error('Native dialog must not open');
@@ -30,11 +22,19 @@ test('saves Markdown on first and subsequent shortcuts', async ({
   await expectNoAccessibilityViolations(window);
   await modal.getByLabel('Note title').fill('Note');
   await modal.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => readFile(file, 'utf8').catch(() => '')).toBe('# First');
-  expect(await readFile(join(dataDir, 'notes', 'Note.md'), 'utf8')).toBe('Existing note');
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+  const note = window
+    .getByRole('complementary', { name: 'Project explorer' })
+    .getByRole('button', { name: /^Note/ });
+  await expect(note).toHaveAttribute('aria-current', 'true');
   await editor.fill('# Second');
   await editor.press('Meta+s');
-  await expect.poll(() => readFile(file, 'utf8')).toBe('# Second');
+  await expect(window.getByRole('main').getByText('Unsaved changes')).toBeHidden();
+  await window.getByRole('button', { name: 'Toggle sidebar' }).click();
+  await editorPage.newNote.click();
+  await expect(editor).toBeEmpty();
+  await note.press('Enter');
+  await expect(editor).toContainText('# Second');
 });
 
 test('preserves edits when saving is canceled or fails', async ({
@@ -69,7 +69,20 @@ test('keeps edits made during a save unsaved', async ({ app, window, editorPage 
     ipcMain.removeHandler('save-note');
     ipcMain.handle(
       'save-note',
-      () => new Promise((resolve) => setTimeout(() => resolve(true), 500)),
+      () =>
+        new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve({
+                id: 'saved',
+                projectId: 'default',
+                title: 'Note',
+                revision: 1,
+                updatedAt: 0,
+              }),
+            500,
+          ),
+        ),
     );
   });
   const editor = editorPage.editor;
