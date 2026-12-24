@@ -108,6 +108,12 @@ Describe the main interaction and important failure cases.
 - [x] as dummy data, add 1 or 2 Tags next to filenames to simulate how it would look
 - [x] open and create folders
 
+### 0.65 issues found
+
+- [ ] open architecture md in the editor, mermaid diagrams are not displayed
+- [ ] add some basic styling for the previewer that highlights codeblocks a bit better
+- [ ] add stying to checkboxes to make them a bit more modern
+
 ### 0.7 database integration like architecture
 
 - [x] newly opened files should be imported/copied into the database
