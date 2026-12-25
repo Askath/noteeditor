@@ -55,3 +55,17 @@ test('keeps the explorer border distinct from keyboard focus in both themes', as
     }
   }
 });
+
+test('keeps focus on the explorer toggle and respects reduced motion', async ({ window }) => {
+  const toggle = window.getByRole('button', { name: 'Toggle project explorer' });
+  const panel = window.locator('#project-explorer');
+  await window.emulateMedia({ reducedMotion: 'no-preference' });
+  await toggle.press('Enter');
+  await expect(toggle).toBeFocused();
+  await expect(panel).toHaveCSS('transition-property', 'width');
+  await window.emulateMedia({ reducedMotion: 'reduce' });
+  await toggle.press('Enter');
+  await expect(toggle).toBeFocused();
+  await expect(panel).toHaveCSS('transition-property', 'none');
+  await expect(panel.locator('aside')).toBeHidden();
+});

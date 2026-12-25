@@ -113,3 +113,15 @@ describe('ProjectExplorer', () => {
     expect(visibleNotes()[0]).toContain('Nested');
   });
 });
+
+it('keeps the explorer inert when collapsed', () => {
+  const fixture = TestBed.createComponent(ProjectExplorer);
+  fixture.componentRef.setInput('visible', false);
+  fixture.detectChanges();
+  const aside = (fixture.nativeElement as HTMLElement).querySelector('aside');
+  expect(aside?.hasAttribute('inert')).toBe(true);
+  fixture.componentRef.setInput('visible', true);
+  fixture.detectChanges();
+  expect(aside?.hasAttribute('inert')).toBe(false);
+  fixture.destroy();
+});

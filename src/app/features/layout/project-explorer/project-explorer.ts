@@ -39,7 +39,8 @@ const noteDragType = 'application/x-noteeditor-note';
   imports: [Icon, DatePipe, Dialog, NgTemplateOutlet, TagPill],
   templateUrl: './project-explorer.html',
   host: {
-    class: 'shrink-0 border-gray-200',
+    class:
+      'shrink-0 overflow-hidden border-gray-200 transition-[width] duration-200 motion-reduce:transition-none',
     '[class]': 'visible() ? "w-56 border-r lg:w-64" : "w-0"',
   },
 })
