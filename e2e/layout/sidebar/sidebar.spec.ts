@@ -85,27 +85,34 @@ test('keeps the sidebar toggle clear of the note title while animating', async (
 }) => {
   const toggle = editorPage.sidebarToggle;
   for (const expanded of [true, false]) {
+    // Freeze transitions at the DOM update, before a slow Playwright round trip
+    // can outlast the 200 ms animation.
+    await toggle.evaluate((button) => {
+      const observer = new MutationObserver(() => {
+        observer.disconnect();
+        for (const animation of document.getAnimations()) {
+          if (
+            animation instanceof CSSTransition &&
+            ['width', 'color'].includes(animation.transitionProperty)
+          ) {
+            animation.pause();
+          }
+        }
+      });
+      observer.observe(button, { attributes: true, attributeFilter: ['aria-expanded'] });
+    });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', String(expanded));
-    const transitions = await window.evaluate(async () => {
-      await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      );
-      const animations = document
+    const transitions = await window.evaluate(() => {
+      const properties = document
         .getAnimations()
-        .filter(
-          (animation) =>
-            animation instanceof CSSTransition && animation.transitionProperty === 'width',
+        .flatMap((animation) =>
+          animation instanceof CSSTransition ? [animation.transitionProperty] : [],
         );
-      for (const animation of animations) animation.pause();
-      const color = document
-        .getAnimations()
-        .find(
-          (animation) =>
-            animation instanceof CSSTransition && animation.transitionProperty === 'color',
-        );
-      color?.pause();
-      return { width: animations.length, color: !!color };
+      return {
+        width: properties.filter((name) => name === 'width').length,
+        color: properties.includes('color'),
+      };
     });
     expect(transitions).toEqual({ width: 2, color: true });
     for (const time of [20, 100, 180]) {

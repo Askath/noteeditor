@@ -21,7 +21,7 @@ async function makeFolder(window: Page, explorer: Locator, name: string) {
 
 async function saveNote(editorPage: EditorPage, title: string, markdown = 'Saved body') {
   await editorPage.editor.fill(markdown);
-  await editorPage.editor.press('Meta+s');
+  await editorPage.editor.press('ControlOrMeta+s');
   const dialog = editorPage.saveDialog;
   await dialog.getByLabel('Note title').fill(title);
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
@@ -34,7 +34,7 @@ test('shows five recently saved notes and keeps order when opening one', async (
   for (let index = 1; index <= 6; index++) {
     if (index > 1) await editorPage.newNote.click();
     await editorPage.editor.fill(`Saved body ${index}`);
-    await editorPage.editor.press('Meta+s');
+    await editorPage.editor.press('ControlOrMeta+s');
     await editorPage.saveDialog.getByLabel('Note title').fill(`Recent ${index}`);
     await editorPage.saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
   }
@@ -110,7 +110,7 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
 
   await research.click();
   await editorPage.editor.fill('# Source with no tags');
-  await editorPage.editor.press('Meta+s');
+  await editorPage.editor.press('ControlOrMeta+s');
   await expect(research).toBeHidden();
   await expect(explorer.getByText('No notes with this tag.')).toBeVisible();
 
@@ -197,7 +197,9 @@ test('remembers Name sort and nested folders after restarting', async ({ dataDir
     const noteButtons = () => explorer.locator('button[draggable=true]');
     await expect(noteButtons().first()).toContainText('Zeta');
     await explorer.getByRole('button', { name: 'Sort' }).click();
-    await explorer.getByRole('radio', { name: 'Name' }).check();
+    const byName = explorer.getByRole('radio', { name: 'Name' });
+    await byName.click();
+    await expect(byName).toBeHidden();
     await expect(noteButtons().first()).toContainText('Alpha');
     await app.close();
 

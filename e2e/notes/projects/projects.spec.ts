@@ -56,6 +56,7 @@ test('preserves the current project on cancel and restores the last opened proje
 }) => {
   const launch = () => electron.launch({ args: ['.', `--user-data-dir=${dataDir}`] });
   let app = await launch();
+  let closedByWindow = false;
   try {
     let window = await app.firstWindow();
     await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
@@ -82,6 +83,14 @@ test('preserves the current project on cancel and restores the last opened proje
     await clickProjectMenu(app, 'open-project');
     const project = window.getByRole('dialog', { name: 'Open project' }).getByLabel('Project');
     await expect(project.locator('option:checked')).toHaveText('Research');
+    // Only macOS keeps the app menu alive after closing the last window.
+    if (process.platform !== 'darwin') {
+      const closed = app.waitForEvent('close');
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
+      await closed;
+      closedByWindow = true;
+      return;
+    }
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
     await expect
       .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length))
@@ -92,7 +101,7 @@ test('preserves the current project on cancel and restores the last opened proje
     ]);
     await expect(reopened.getByRole('dialog', { name: 'Open project' })).toBeVisible();
   } finally {
-    await app.close();
+    if (!closedByWindow) await app.close();
   }
 });
 

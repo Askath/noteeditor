@@ -23,11 +23,15 @@ test('restores window size after restarting', async ({ dataDir }) => {
       .toEqual([900, 650]);
     await app.close();
     app = undefined;
-    app = await launch();
-    await app.firstWindow();
-    expect(
-      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
-    ).toEqual([900, 650]);
+    const reopened = await launch();
+    app = reopened;
+    await reopened.firstWindow();
+    // The first window can appear before Electron restores its saved bounds.
+    await expect
+      .poll(() =>
+        reopened.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
+      )
+      .toEqual([900, 650]);
   } finally {
     await app?.close();
   }

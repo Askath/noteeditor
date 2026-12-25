@@ -104,3 +104,45 @@ test('keeps edits made during a save unsaved', async ({ app, window, editorPage 
   await expect(window.getByRole('main').getByText('Unsaved changes')).toBeVisible();
   await expect(editor).toContainText('Changed during save');
 });
+
+test('preserves Markdown through view and theme changes, save and reopen', async ({
+  editorPage,
+  window,
+}) => {
+  const { editor, saveDialog, newNote } = editorPage;
+  const lines = [
+    '---',
+    'tags: [travel, ideas]',
+    '---',
+    '',
+    '# Café at dawn',
+    '',
+    'First line  ',
+    'second line',
+    '',
+    '- [ ] Pack',
+  ];
+  await editor.fill(lines.join('\n'));
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  await expect(preview.getByRole('heading', { name: 'Café at dawn' })).toBeVisible();
+  const views = window.getByRole('group', { name: 'Editor view' });
+  await views.getByRole('button', { name: 'Preview only' }).click();
+  await expect(editor).toBeHidden();
+  await window.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(window.locator('html')).toHaveAttribute('data-theme', 'light');
+  await views.getByRole('button', { name: 'Side-by-side' }).click();
+  await expect(window.getByRole('main').getByText('Unsaved changes')).toBeVisible();
+  await editor.press('ControlOrMeta+s');
+  await saveDialog.getByLabel('Note title').fill('Route journal');
+  await saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(window.getByRole('heading', { name: 'Route journal', exact: true })).toBeVisible();
+  await newNote.click();
+  await expect(editor).toBeEmpty();
+  await editor.press('ControlOrMeta+o');
+  const dialog = window.getByRole('dialog', { name: 'Open note' });
+  await dialog.getByRole('combobox').fill('Route journal');
+  await dialog.getByRole('option', { name: /Route journal/ }).click();
+  await expect(preview.getByRole('heading', { name: 'Café at dawn' })).toBeVisible();
+  // Compare each line exactly, including the two spaces that encode a hard break.
+  await expect.poll(() => editor.locator('.cm-line').allTextContents()).toEqual(lines);
+});
