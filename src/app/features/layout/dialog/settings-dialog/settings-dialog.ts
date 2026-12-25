@@ -4,7 +4,7 @@ import type { EditorPreferences } from '../../../../notes.types';
 import { Dialog } from '../dialog';
 import {
   defaultEditorPreferences,
-  editorFonts,
+  fontName,
   EditorSettings,
 } from '../../../editor/editor-preferences';
 
@@ -20,9 +20,10 @@ export class SettingsDialog {
   private readonly dialog = viewChild.required(Dialog);
   private readonly fontPage = viewChild.required<ElementRef<HTMLButtonElement>>('fontPage');
   protected readonly themes = themes;
-  protected readonly fonts = editorFonts;
+  protected readonly fonts = signal<string[]>([]);
+  protected readonly fontError = signal(false);
   protected readonly page = signal<'font' | 'theme'>('font');
-  protected readonly fontFamily = signal<EditorPreferences['fontFamily']>('default');
+  protected readonly fontFamily = signal('');
   protected readonly fontSize = signal(String(defaultEditorPreferences.fontSize));
   protected readonly theme = signal('dark');
   private readonly settings = inject(EditorSettings);
@@ -40,16 +41,27 @@ export class SettingsDialog {
   show(preferences: EditorPreferences): void {
     this.page.set('font');
     this.theme.set(preferences.theme ?? 'dark');
-    this.fontFamily.set(preferences.fontFamily);
+    this.fontFamily.set(fontName(preferences.fontFamily));
+    void this.loadFonts();
     this.fontSize.set(String(preferences.fontSize));
     this.error.set('');
     this.dialog().show();
     this.fontPage().nativeElement.focus();
   }
 
-  protected selectFont(index: number): void {
-    const font = editorFonts.at(index);
-    if (index >= 0 && font) this.fontFamily.set(font.id);
+  private async loadFonts(): Promise<void> {
+    this.fontError.set(false);
+    try {
+      const browser = window as Window & {
+        queryLocalFonts?: () => Promise<{ family: string }[]>;
+      };
+      const faces = await browser.queryLocalFonts?.();
+      const names = new Set(faces?.map(({ family }) => family));
+      this.fonts.set([...names].sort((a, b) => a.localeCompare(b)));
+      this.fontError.set(!names.size);
+    } catch {
+      this.fontError.set(true);
+    }
   }
 
   protected cancel(): void {
@@ -60,8 +72,8 @@ export class SettingsDialog {
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (this.saving() || !this.validSize()) return;
-    const preferences = {
-      fontFamily: this.fontFamily(),
+    const preferences: EditorPreferences = {
+      fontFamily: this.fontFamily() ? `local:${this.fontFamily()}` : 'default',
       fontSize: Number(this.fontSize()),
       theme: this.theme(),
     };

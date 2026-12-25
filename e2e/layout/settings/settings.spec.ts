@@ -34,12 +34,20 @@ test('applies editor typography, keeps undo history, and restores preferences on
     await dialog.getByRole('button', { name: 'Theme', exact: true }).click();
     await expect(dialog.getByRole('heading', { name: 'Theme', exact: true })).toBeVisible();
     await dialog.getByRole('button', { name: 'Font', exact: true }).click();
-    await dialog.getByLabel('Font family').selectOption('menlo');
+    const family = dialog.getByLabel('Font family');
+    const installed = family
+      .locator('option')
+      .filter({ hasText: /^[A-Za-z ]+$/ })
+      .filter({ hasNotText: /^(Default|Menlo|Consolas|Courier New)$/ })
+      .first();
+    const name = await installed.innerText();
+    const expectedFont = new RegExp(name);
+    await family.selectOption({ label: name });
     await dialog.getByLabel('Font size').fill('24');
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(settings).toBeFocused();
     await expect(editor).toHaveCSS('font-size', '24px');
-    await expect(editor).toHaveCSS('font-family', /Menlo/);
+    await expect(editor).toHaveCSS('font-family', expectedFont);
     await expect(editor).toContainText('Draft note');
     await expect(preview).toHaveCSS('font-family', originalPreviewFont[0]);
     await expect(preview).toHaveCSS('font-size', originalPreviewFont[1]);
@@ -50,8 +58,9 @@ test('applies editor typography, keeps undo history, and restores preferences on
     app = await launch();
     window = await app.firstWindow();
     await expect(new EditorPage(window).editor).toHaveCSS('font-size', '24px');
+    await expect(new EditorPage(window).editor).toHaveCSS('font-family', expectedFont);
     const reopened = await openSettings(window);
-    await expect(reopened.dialog.getByLabel('Font family')).toHaveValue('menlo');
+    await expect(reopened.dialog.getByLabel('Font family')).toHaveValue(name);
     await expect(reopened.dialog.getByLabel('Font size')).toHaveValue('24');
     await reopened.dialog.getByLabel('Font size').fill('18');
     await reopened.dialog.getByLabel('Font size').press('Escape');

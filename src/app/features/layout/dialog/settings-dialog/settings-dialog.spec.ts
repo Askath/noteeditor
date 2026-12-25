@@ -51,6 +51,39 @@ describe('SettingsDialog', () => {
     return { fixture, host, dialog, show, click, fontSize, setSize, save, saved };
   }
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('lists each installed family once and restores a legacy choice', async () => {
+    vi.stubGlobal('queryLocalFonts', () =>
+      Promise.resolve([{ family: 'Menlo' }, { family: 'Arial' }, { family: 'Menlo' }]),
+    );
+    const { fixture, host } = setup();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const select = host.querySelector('select');
+    if (!select) throw new Error('Expected the font selector');
+    expect(Array.from(select.options, (option) => option.label)).toEqual([
+      'Default',
+      'Arial',
+      'Menlo',
+    ]);
+    fixture.componentInstance.show({ fontFamily: 'menlo', fontSize: 14 });
+    fixture.detectChanges();
+    expect(select.selectedOptions[0].label).toBe('Menlo');
+  });
+
+  it('keeps a missing family when saving other settings', async () => {
+    const { fixture, host, click, save } = setup();
+    fixture.componentInstance.show({ fontFamily: 'local:Missing', fontSize: 14 });
+    fixture.detectChanges();
+    expect(host.querySelector('option:checked')?.textContent).toContain('Missing (unavailable)');
+    click('Save');
+    await fixture.whenStable();
+    expect(save).toHaveBeenCalledWith({ fontFamily: 'local:Missing', fontSize: 14, theme: 'dark' });
+  });
+
   it('switches pages and discards a canceled draft', () => {
     const { click, show, fontSize, setSize, host, dialog, save } = setup();
     setSize('24');

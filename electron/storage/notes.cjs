@@ -38,7 +38,10 @@ const defaultEditorPreferences = Object.freeze({
 function validEditorPreferences(preferences) {
   return (
     preferences &&
-    editorFontFamilies.has(preferences.fontFamily) &&
+    (editorFontFamilies.has(preferences.fontFamily) ||
+      (typeof preferences.fontFamily === 'string' &&
+        /^local:[^\x00-\x1f\x7f]{1,256}$/u.test(preferences.fontFamily) &&
+        preferences.fontFamily.slice(6).trim().length > 0)) &&
     Number.isInteger(preferences.fontSize) &&
     preferences.fontSize >= 10 &&
     preferences.fontSize <= 32 &&

@@ -20,7 +20,7 @@ import type { ViewMode } from '../layout/view-switcher/view-switcher';
 import { Preview } from '../preview/preview';
 import { resolveTheme } from '../../themes/themes';
 import { mapScrollPosition, type ScrollAnchor } from '../preview/scroll-sync';
-import { defaultEditorPreferences, editorFonts } from './editor-preferences';
+import { defaultEditorPreferences, fontName } from './editor-preferences';
 
 @Component({
   selector: 'app-editor',
@@ -45,9 +45,10 @@ export class Editor implements AfterViewInit, OnDestroy {
     this.editor?.dispatch({ effects: this.themeCompartment.reconfigure(theme.editor) });
   });
   private readonly editable = new Compartment();
-  protected readonly editorFontFamily = computed(
-    () => editorFonts.find(({ id }) => id === this.preferences().fontFamily)?.family,
-  );
+  protected readonly editorFontFamily = computed(() => {
+    const family = fontName(this.preferences().fontFamily);
+    return family ? JSON.stringify(family) + ', monospace' : 'monospace';
+  });
   private editor?: EditorView;
   private previewTimer?: ReturnType<typeof setTimeout>;
   private scrollFrame?: number;

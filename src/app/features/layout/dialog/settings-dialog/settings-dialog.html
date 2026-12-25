@@ -31,15 +31,22 @@
               #fontSelect
               id="editor-font-family"
               [disabled]="saving()"
-              (change)="selectFont(fontSelect.selectedIndex)"
+              (change)="fontFamily.set(fontSelect.value)"
               class="w-full rounded border border-line px-2 py-1.5"
             >
-              @for (font of fonts; track font.id) {
-                <option [value]="font.id" [selected]="font.id === fontFamily()">
-                  {{ font.label }}
+              <option value="" [selected]="!fontFamily()">Default</option>
+              @if (fontFamily() && !fonts().includes(fontFamily())) {
+                <option [value]="fontFamily()" selected disabled>
+                  {{ fontFamily() }} (unavailable)
                 </option>
               }
+              @for (font of fonts(); track font) {
+                <option [value]="font" [selected]="font === fontFamily()">{{ font }}</option>
+              }
             </select>
+            @if (fontError()) {
+              <p role="status" class="mt-1 text-sm text-muted">Could not list installed fonts.</p>
+            }
           </div>
           <div>
             <label for="editor-font-size" class="mb-1 block text-sm">Font size</label>

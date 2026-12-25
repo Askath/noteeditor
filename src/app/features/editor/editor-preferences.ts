@@ -3,12 +3,20 @@ import { ELECTRON_API } from '../../electron-api';
 import { resolveTheme } from '../../themes/themes';
 import type { EditorPreferences } from '../../notes.types';
 
-export const editorFonts = [
-  { id: 'default', label: 'Default', family: 'monospace' },
-  { id: 'menlo', label: 'Menlo', family: 'Menlo, Monaco, monospace' },
-  { id: 'consolas', label: 'Consolas', family: 'Consolas, "Liberation Mono", monospace' },
-  { id: 'courier-new', label: 'Courier New', family: '"Courier New", Courier, monospace' },
-] satisfies { id: EditorPreferences['fontFamily']; label: string; family: string }[];
+export function fontName(id: EditorPreferences['fontFamily']): string {
+  switch (id) {
+    case 'default':
+      return '';
+    case 'menlo':
+      return 'Menlo';
+    case 'consolas':
+      return 'Consolas';
+    case 'courier-new':
+      return 'Courier New';
+    default:
+      return id.slice(6);
+  }
+}
 
 export const defaultEditorPreferences: EditorPreferences = {
   fontFamily: 'default',
