@@ -62,8 +62,8 @@ export class OpenNoteDialog {
   constructor() {
     effect(() => {
       const viewport = this.viewport();
-      if (!viewport?.getViewportSize()) return;
       const top = this.activeIndex() * this.rowHeight;
+      if (!viewport?.getViewportSize()) return;
       const offset = viewport.measureScrollOffset();
       if (top < offset) viewport.scrollToOffset(top);
       else if (top + this.rowHeight > offset + viewport.getViewportSize())
