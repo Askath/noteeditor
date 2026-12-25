@@ -13,7 +13,7 @@ function getLibrary() {
     library?.close();
     library = undefined;
     libraryDirectory = undefined;
-    library = openLibrary(directory);
+    library = openLibrary(directory, { backgroundSearch: true });
     libraryDirectory = directory;
   }
   return library;
@@ -80,7 +80,7 @@ function registerNoteHandlers() {
   );
   handle('get-projects', () => getLibrary().getProjects());
   handle('get-explorer', (projectId) => getLibrary().getExplorer(projectId));
-  handle('get-searchable-notes', (projectId) => getLibrary().getSearchableNotes(projectId));
+  handle('search-note-bodies', (request) => getLibrary().searchNoteBodies(request));
   handle('create-folder', (projectId, name, parentId) =>
     getLibrary().createFolder(projectId, name, parentId),
   );

@@ -105,11 +105,13 @@
   (submitted)="requestProjectAction($event)"
   (canceled)="cancelProjectDialog()"
 />
-<app-open-note-dialog
-  [projectId]="library.projectId()"
-  [explorer]="library.explorer()"
-  [searchableNotes]="library.searchableNotes() ?? []"
-  (selected)="selectQuickOpenNote($event)"
-  (canceled)="offerFileRequest()"
-/>
+@defer (on immediate) {
+  <app-open-note-dialog
+    #quickOpen
+    [projectId]="library.projectId()"
+    [explorer]="library.explorer()"
+    (selected)="selectQuickOpenNote($event)"
+    (canceled)="offerFileRequest()"
+  />
+}
 <app-settings-dialog (saved)="offerFileRequest()" (dismissed)="offerFileRequest()" />

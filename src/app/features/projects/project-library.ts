@@ -1,17 +1,10 @@
 import { computed, inject, linkedSignal, Service, signal } from '@angular/core';
-import { ELECTRON_API } from '../../electron-api';
-import type {
-  Explorer,
-  ExplorerSort,
-  Folder,
-  Project,
-  ProjectAction,
-  SearchableNote,
-} from '../../notes.types';
+import { NOTE_LIBRARY } from '../../electron-api';
+import type { Explorer, ExplorerSort, Folder, Project, ProjectAction } from '../../notes.types';
 
 @Service()
 export class ProjectLibrary {
-  private readonly api = inject(ELECTRON_API);
+  private readonly api = inject(NOTE_LIBRARY);
   private readonly selected = signal<string | undefined>(undefined);
   private readonly list = signal<Project[]>([]);
   private readonly data = linkedSignal({
@@ -26,11 +19,6 @@ export class ProjectLibrary {
   readonly projectName = computed(
     () => this.projects().find(({ id }) => id === this.projectId())?.name ?? 'Project',
   );
-  readonly searchableNotes = linkedSignal({
-    source: this.selected,
-    computation: (): SearchableNote[] | undefined => undefined,
-  });
-
   private get bridge() {
     if (!this.api) throw new Error('Project library unavailable');
     return this.api;
@@ -84,14 +72,7 @@ export class ProjectLibrary {
 
   async notesChanged(projectId?: string): Promise<void> {
     if (projectId) this.selected.set(projectId);
-    this.searchableNotes.set(undefined);
     await this.refresh();
-  }
-
-  async loadSearch(projectId: string): Promise<void> {
-    if (this.searchableNotes()) return;
-    const notes = await this.bridge.getSearchableNotes(projectId);
-    if (projectId === this.projectId()) this.searchableNotes.set(notes);
   }
 
   async sort(projectId: string, sort: ExplorerSort): Promise<void> {

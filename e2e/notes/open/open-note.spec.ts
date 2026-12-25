@@ -49,7 +49,7 @@ test('opens notes with Enter or click while the explorer is closed', async ({
   ).toBeVisible();
 });
 
-test('filters Open Note by exact tags and fuzzy body content', async ({
+test('filters Open Note by exact tags and body prefixes', async ({
   app,
   window,
   editorPage,
@@ -58,13 +58,13 @@ test('filters Open Note by exact tags and fuzzy body content', async ({
   await openNoteMenu(app);
   const dialog = window.getByRole('dialog', { name: 'Open note' });
   const search = dialog.getByRole('combobox', { name: 'Search notes and content' });
-  await search.fill('#Ideas wrte');
+  await search.fill('#Ideas wri');
   await expect(dialog.getByRole('option')).toHaveCount(1);
   await expect(dialog.getByRole('option')).toContainText('Reading list');
   await window.screenshot({ path: testInfo.outputPath('open-note-tag-body-search.png') });
   await search.fill('#Ideas started');
   await expect(dialog.getByRole('option')).toHaveCount(0);
-  await search.fill('#Work wrte');
+  await search.fill('#Work wri');
   await expect(dialog.getByRole('option')).toHaveCount(1);
   await expect(dialog.getByRole('option')).toContainText('Project checklist');
   await dialog.getByRole('option').click();
@@ -151,4 +151,47 @@ test('restores editing and the dirty draft after a failed open', async ({
   await expect(editorPage.editor).toBeEditable();
   await expect(window.getByRole('main').getByText('Unsaved changes')).toBeVisible();
   await expectNoAccessibilityViolations(window);
+});
+
+test('keeps the active option visible across virtual pages in both themes', async ({
+  window,
+  app,
+  editorPage,
+}, testInfo) => {
+  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await window.evaluate(async () => {
+    for (let i = 0; i < 99; i++)
+      await window.electronAPI?.saveNote({
+        projectId: 'default',
+        title: 'Long label '.repeat(8) + String(i),
+        markdown: 'meeting',
+      });
+  });
+  await editorPage.editor.fill('meeting');
+  await editorPage.editor.press('ControlOrMeta+s');
+  await editorPage.saveDialog.getByLabel('Note title').fill('Current');
+  await editorPage.saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(window.getByRole('heading', { name: 'Current', level: 2 })).toBeVisible();
+  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  for (const theme of ['dark', 'light']) {
+    if (theme === 'light') await window.getByRole('button', { name: 'Dark mode' }).click();
+    await openNoteMenu(app);
+    const input = window.getByRole('combobox');
+    await expect(input).toBeFocused();
+    await expect(window.getByRole('option').first()).toHaveAttribute('aria-setsize', '103');
+    expect(await window.getByRole('option').count()).toBeLessThanOrEqual(50);
+    for (let i = 0; i < 60; i++) await input.press('ArrowDown');
+    await expect(input).toHaveAttribute('aria-activedescendant', 'open-note-option-60');
+    const active = window.getByRole('option', { selected: true });
+    await expect(active).toHaveId('open-note-option-60');
+    await expect(active).toBeInViewport({ ratio: 0.99 });
+    expect(
+      await window.getByRole('listbox').evaluate((el) => el.scrollWidth === el.clientWidth),
+    ).toBe(true);
+    await expect(active).toHaveAccessibleName(/Long label .*Project root/);
+    await expect(input).toBeFocused();
+    await expectNoAccessibilityViolations(window);
+    await window.screenshot({ path: testInfo.outputPath('virtual-' + theme + '.png') });
+    await input.press('Escape');
+  }
 });

@@ -1,6 +1,6 @@
 # Search optimization and modular storage
 
-**Status** — Planned. Make Open Note responsive with 10,000 notes and keep database-specific code behind a shared API. The completed refactoring plan follows this section.
+**Status** — Implemented. See [search measurements](docs/performance.md) and the [benchmark commands](README.md#search-performance). The completed refactoring plan follows this section.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ flowchart TD
     Benchmark["Performance benchmarks"] --> Service
 ```
 
-Solid lines show the planned local implementation. Dashed lines show a possible future cloud backend. Keep PostgreSQL dependencies and cloud infrastructure out of this implementation.
+Solid lines show the local implementation. Dashed lines show a possible future cloud backend. Keep PostgreSQL dependencies and cloud infrastructure out of this implementation.
 
 ## Search behavior
 
@@ -60,27 +60,17 @@ The original benchmark used 10,000 generated notes plus three samples. Its body 
 
 Write focused tests before each implementation step. Preserve existing uncommitted changes and leave `docs/spec.md` untouched.
 
-1. [ ] Create the benchmark script and capture baseline measurements.
-2. [ ] Separate the note library API from native Electron operations. Define shared behavioral tests for storage adapters.
-3. [ ] Implement FTS5 search and index migration. Verify Unicode, punctuation, project isolation, front matter exclusion, revisions and index updates.
-4. [ ] Integrate asynchronous Angular search. Test ranking, exact tags, rapid typing, stale responses, errors and unsaved drafts.
-5. [ ] Add virtual scrolling. Test keyboard navigation beyond the viewport, focus and screen reader behavior. Review screenshots and axe results in both themes.
-6. [ ] Run Angular, storage and Electron tests, ESLint, Prettier and the production build. Repeat benchmarks and investigate missed targets. If broad queries block Electron's main thread, move search to a read-only worker.
-7. [ ] Document before-and-after results in `docs/performance.md`. After implementation, create the PostgreSQL checklist below using the actual API and module names.
+1. [x] Create the benchmark script and capture baseline measurements.
+2. [x] Separate the note library API from native Electron operations. Define shared behavioral tests for storage adapters.
+3. [x] Implement FTS5 search and index migration. Verify Unicode, punctuation, project isolation, front matter exclusion, revisions and index updates.
+4. [x] Integrate asynchronous Angular search. Test ranking, exact tags, rapid typing, stale responses, errors and unsaved drafts.
+5. [x] Add virtual scrolling. Test keyboard navigation beyond the viewport, focus and screen reader behavior. Review screenshots and axe results in both themes.
+6. [x] Run Angular, storage and Electron tests, ESLint, Prettier and the production build. Repeat benchmarks and investigate missed targets. If broad queries block Electron's main thread, move search to a read-only worker.
+7. [x] Document before-and-after results in `docs/performance.md`. After implementation, create the PostgreSQL checklist below using the actual API and module names.
 
 ## Future PostgreSQL migration checklist
 
-Keep `docs/postgresql-todo.md` short and link to the implemented storage contract and benchmark instructions.
-
-- [ ] Implement a backend API using the shared note library contract.
-- [ ] Add PostgreSQL storage and schema migrations.
-- [ ] Replace FTS5 with PostgreSQL full-text search while preserving prefix behavior.
-- [ ] Implement authentication and project authorization.
-- [ ] Preserve revision-based conflict detection.
-- [ ] Build a SQLite data migration and verification tool.
-- [ ] Decide whether to retain SQLite for offline functionality.
-- [ ] Run shared behavioral tests against both storage implementations.
-- [ ] Compare performance using the reusable benchmark workload.
+See [PostgreSQL migration checklist](docs/postgresql-todo.md).
 
 ---
 

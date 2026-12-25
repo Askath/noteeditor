@@ -23,7 +23,7 @@ import { resolveTheme } from './themes/themes';
 import { ImportDialog } from './features/layout/dialog/import-dialog/import-dialog';
 import { EditorSettings } from './features/editor/editor-preferences';
 import { NativeRequests } from './native-requests';
-import { ELECTRON_API } from './electron-api';
+import { ELECTRON_API, NOTE_LIBRARY } from './electron-api';
 import { SettingsDialog } from './features/layout/dialog/settings-dialog/settings-dialog';
 import { OpenNoteDialog } from './features/layout/dialog/open-note-dialog/open-note-dialog';
 import { ProjectDialog } from './features/layout/dialog/project-dialog/project-dialog';
@@ -66,7 +66,15 @@ export class App implements AfterViewInit {
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly importDialog = viewChild.required(ImportDialog);
   private readonly settingsDialog = viewChild.required(SettingsDialog);
-  private readonly openNoteDialog = viewChild.required(OpenNoteDialog);
+  private readonly openNoteDialog = viewChild<OpenNoteDialog>('quickOpen');
+  private readonly openRequested = signal(false);
+  private readonly showWhenReady = effect(() => {
+    const dialog = this.openNoteDialog();
+    if (dialog && this.openRequested()) {
+      this.openRequested.set(false);
+      dialog.show();
+    }
+  });
   private readonly projectDialog = viewChild.required(ProjectDialog);
   private readonly projectExplorer = viewChild.required(ProjectExplorer);
   private readonly api = inject(ELECTRON_API);
@@ -79,7 +87,7 @@ export class App implements AfterViewInit {
   private readonly lifetime = inject(DestroyRef);
   protected readonly session = inject(NoteSession);
   private operation: 'idle' | 'saving' | 'switching' = 'idle';
-  private loadingSearchableNotes = false;
+  private readonly notes = inject(NOTE_LIBRARY);
   private pendingAction?: EditorAction;
   protected readonly library = inject(ProjectLibrary);
   protected readonly explorerOpen = signal(false);
@@ -100,7 +108,7 @@ export class App implements AfterViewInit {
 
   private readonly moveMenuState = effect(() => {
     const enabled = this.session.id() !== undefined;
-    if (this.api?.getProjects) {
+    if (this.api?.setMoveNoteEnabled) {
       void this.api.setMoveNoteEnabled(enabled).catch(() => {
         this.error.set('Could not update the File menu.');
       });
@@ -115,7 +123,7 @@ export class App implements AfterViewInit {
     void this.settings.ready.then((loaded) => {
       if (!loaded) this.error.set('Could not load editor settings.');
     });
-    if (this.api?.getProjects) void this.initializeLibrary();
+    if (this.notes?.getProjects) void this.initializeLibrary();
   }
 
   private readonly handleShortcut = (event: KeyboardEvent): void => {
@@ -125,7 +133,7 @@ export class App implements AfterViewInit {
     if (key === 'o' && this.library.projectId()) {
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) void this.showOpenNote();
+      if (!event.repeat) this.showOpenNote();
       return;
     }
     this.editor()?.handleViewShortcut(event);
@@ -140,8 +148,8 @@ export class App implements AfterViewInit {
       this.unsavedDialog().open ||
       this.importDialog().open ||
       this.projectDialog().open ||
-      this.openNoteDialog().open ||
-      this.loadingSearchableNotes ||
+      this.openRequested() ||
+      (this.openNoteDialog()?.open ?? false) ||
       this.settingsDialog().open ||
       this.projectExplorer().actionOpen
     );
@@ -174,7 +182,7 @@ export class App implements AfterViewInit {
         void this.offerFileRequest();
       },
       () => {
-        void this.showOpenNote();
+        this.showOpenNote();
       },
       (noteId) => {
         if (this.busy) return;
@@ -223,7 +231,7 @@ export class App implements AfterViewInit {
         this.projectDialog().show(command);
       },
       open: () => {
-        void this.showOpenNote();
+        this.showOpenNote();
       },
       error: (message) => {
         this.error.set(message);
@@ -263,20 +271,9 @@ export class App implements AfterViewInit {
     this.requestEditorAction({ kind: 'new' });
   }
 
-  private async showOpenNote(): Promise<void> {
-    const projectId = this.library.projectId();
-    if (!projectId) return;
-    if (this.native.deferOpen() || this.busy) return;
-    this.loadingSearchableNotes = true;
-    try {
-      await this.library.loadSearch(projectId);
-      if (!this.lifetime.destroyed && projectId === this.library.projectId())
-        this.openNoteDialog().show();
-    } catch {
-      this.error.set('Could not search note content.');
-    } finally {
-      this.loadingSearchableNotes = false;
-    }
+  private showOpenNote(): void {
+    if (!this.library.projectId() || this.native.deferOpen() || this.busy) return;
+    this.openRequested.set(true);
   }
 
   protected selectQuickOpenNote(noteId: string): void {
@@ -330,8 +327,8 @@ export class App implements AfterViewInit {
         if (!note) throw new Error('Import did not return a note');
       } else if (action.kind === 'open') {
         const projectId = this.library.projectId();
-        if (!this.api || !projectId) throw new Error('Project not found');
-        note = await this.api.openNote(projectId, action.noteId);
+        if (!this.notes || !projectId) throw new Error('Project not found');
+        note = await this.notes.openNote(projectId, action.noteId);
       }
       if (this.lifetime.destroyed) return;
       editor.load(note?.markdown);

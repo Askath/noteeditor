@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ELECTRON_API } from '../../electron-api';
+import { NOTE_LIBRARY } from '../../electron-api';
 import type { Explorer } from '../../notes.types';
 import { ProjectLibrary } from './project-library';
 
@@ -21,7 +21,7 @@ it('ignores stale explorer responses and failures when the project changes', asy
         fail = reject;
       }),
     );
-  TestBed.overrideProvider(ELECTRON_API, {
+  TestBed.overrideProvider(NOTE_LIBRARY, {
     useValue: {
       getProjects: vi
         .fn()
@@ -41,30 +41,4 @@ it('ignores stale explorer responses and failures when the project changes', asy
   expect(library.projectId()).toBe('new');
   expect(library.explorer()).toEqual(byName);
   expect(library.error()).toBe('');
-});
-
-it('reuses search bodies until a save, import or project change', async () => {
-  const getSearchableNotes = vi.fn().mockResolvedValue([]);
-  TestBed.overrideProvider(ELECTRON_API, {
-    useValue: {
-      getProjects: vi
-        .fn()
-        .mockResolvedValue({ projects: [], lastProjectId: 'old', lastNoteId: null }),
-      openProject: vi.fn().mockResolvedValue(recent),
-      getExplorer: vi.fn().mockResolvedValue(recent),
-      getSearchableNotes,
-    },
-  });
-  const library = TestBed.inject(ProjectLibrary);
-  await library.initialize();
-  await library.loadSearch('old');
-  await library.loadSearch('old');
-  expect(getSearchableNotes).toHaveBeenCalledOnce();
-  await library.notesChanged();
-  await library.loadSearch('old');
-  await library.notesChanged('imported');
-  await library.loadSearch('imported');
-  await library.switchProject({ kind: 'open-project', projectId: 'new' });
-  await library.loadSearch('new');
-  expect(getSearchableNotes.mock.calls).toEqual([['old'], ['old'], ['imported'], ['new']]);
 });

@@ -24,7 +24,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     };
   },
   getExplorer: (projectId) => ipcRenderer.invoke('get-explorer', projectId),
-  getSearchableNotes: (projectId) => ipcRenderer.invoke('get-searchable-notes', projectId),
+  searchNoteBodies: (request) => ipcRenderer.invoke('search-note-bodies', request),
   createFolder: (projectId, name, parentId) =>
     ipcRenderer.invoke('create-folder', projectId, name, parentId),
   moveNote: (projectId, noteId, folderId) =>

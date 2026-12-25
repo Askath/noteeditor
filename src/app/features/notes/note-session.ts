@@ -1,5 +1,5 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { ELECTRON_API } from '../../electron-api';
+import { NOTE_LIBRARY } from '../../electron-api';
 import type { NoteSummary, ProjectAction } from '../../notes.types';
 
 export type EditorAction =
@@ -26,7 +26,7 @@ export function decideSwitch(
 
 @Service()
 export class NoteSession {
-  private readonly api = inject(ELECTRON_API);
+  private readonly api = inject(NOTE_LIBRARY);
   private readonly active = signal<NoteSummary | undefined>(undefined);
   private editVersion = 0;
   private readonly modified = signal(false);

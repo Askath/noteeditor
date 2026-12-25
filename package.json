@@ -12,6 +12,7 @@
     "watch": "ng build --watch --configuration development",
     "package": "pnpm build && electron-builder --dir --mac --arm64",
     "test": "ng test",
+    "benchmark:search": "node scripts/benchmark-search.mjs",
     "test:unit": "ng test --watch=false",
     "test:e2e": "pnpm build && playwright test",
     "test:storage": "node --test electron/storage/notes.test.cjs",
@@ -20,6 +21,7 @@
   },
   "private": true,
   "dependencies": {
+    "@angular/cdk": "^22.3.5",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",

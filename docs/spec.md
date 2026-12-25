@@ -175,6 +175,7 @@ Miscellanious stuff needed for the MCP to work properly with it
 - [ ] every note and project should have its unique id.
 - [ ] every note should have a frontmatter inserted by default with project_id and note_id
 - [ ] existing notes shuld have some added afterwards. Since there are no users now feel free to just recreate notes and delete existing ones
+- [ ] open external notes as temporary
 
 ### 2.1 templates
 
@@ -193,6 +194,7 @@ Miscellanious stuff needed for the MCP to work properly with it
 - explorer button does not have outine
 - lots of ng build warning
 - clear button for explorer search does not have a border/looks different
+- modals not rezisable
 
 ## Constraints
 

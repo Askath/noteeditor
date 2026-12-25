@@ -1,3 +1,4 @@
+const { searchBodies, startSearchWorker } = require('./body-search.cjs');
 const { randomUUID } = require('node:crypto');
 const { readdirSync, readFileSync } = require('node:fs');
 const { extname, join, parse } = require('node:path');
@@ -67,9 +68,14 @@ function readMarkdown(filename) {
   return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(readFileSync(filename));
 }
 
-function openLibrary(directory) {
-  const db = new DatabaseSync(join(directory, 'notes.sqlite'));
-  const close = () => db.close();
+function openLibrary(directory, { backgroundSearch = false } = {}) {
+  const filename = join(directory, 'notes.sqlite');
+  const db = new DatabaseSync(filename);
+  let worker;
+  const close = () => {
+    db.close();
+    return worker?.close();
+  };
 
   function transaction(operation) {
     db.exec('BEGIN IMMEDIATE');
@@ -115,11 +121,10 @@ function openLibrary(directory) {
   }
 
   function indexNote(note) {
-    db.prepare('DELETE FROM notes_fts WHERE note_id = ?').run(note.id);
     db.prepare('INSERT INTO notes_fts (note_id, title, markdown) VALUES (?, ?, ?)').run(
       note.id,
       note.title,
-      note.markdown,
+      markdownBody(note.markdown).normalize('NFC'),
     );
   }
 
@@ -275,6 +280,12 @@ function openLibrary(directory) {
         for (const note of db.prepare('SELECT id, markdown FROM notes').iterate()) indexTags(note);
         setSetting('note-tags-backfilled', 'true');
       }
+      if (!getSetting('body-index-v1')) {
+        db.exec('DELETE FROM notes_fts');
+        for (const note of db.prepare('SELECT id, title, markdown FROM notes').iterate())
+          indexNote(note);
+        setSetting('body-index-v1', 'true');
+      }
       importLegacyNotes();
       seedSampleNotes();
     });
@@ -358,12 +369,12 @@ function openLibrary(directory) {
       });
     },
     getExplorer,
-    getSearchableNotes(projectId) {
+    async searchNoteBodies({ projectId, query }) {
       requireProject(projectId);
-      return db
-        .prepare('SELECT id, markdown FROM notes WHERE project_id = ? ORDER BY id')
-        .all(projectId)
-        .map(({ id, markdown }) => ({ id, body: markdownBody(markdown) }));
+      if (typeof query !== 'string') throw new Error('Invalid search');
+      if (!backgroundSearch) return searchBodies(db, projectId, query);
+      worker ??= startSearchWorker(filename);
+      return worker.search(projectId, query);
     },
     createFolder(projectId, name, parentId) {
       requireProject(projectId);
@@ -445,6 +456,7 @@ function openLibrary(directory) {
           )
           .get(markdown, markdown, Date.now(), noteId, projectId, expectedRevision);
         if (!note) throw new Error('Note revision conflict');
+        db.prepare('DELETE FROM notes_fts WHERE note_id = ?').run(note.id);
         indexNote(note);
         return { ...note, tags: indexTags(note) };
       });

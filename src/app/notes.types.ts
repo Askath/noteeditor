@@ -42,38 +42,40 @@ export interface Note extends NoteSummary {
   markdown: string;
 }
 
-export interface SearchableNote {
-  id: string;
-  body: string;
+export interface BodyMatch {
+  noteId: string;
 }
 
 export type SaveNote = { projectId: string; markdown: string } & (
   { title: string } | { noteId: string; expectedRevision: number }
 );
 
+export interface NoteLibrary {
+  getProjects: () => Promise<{
+    projects: Project[];
+    lastProjectId: string;
+    lastNoteId: string | null;
+  }>;
+  createProject: (name: string) => Promise<Project>;
+  openProject: (projectId: string) => Promise<Explorer>;
+  getExplorer: (projectId: string) => Promise<Explorer>;
+  searchNoteBodies: (request: { projectId: string; query: string }) => Promise<BodyMatch[]>;
+  createFolder: (projectId: string, name: string, parentId: string | null) => Promise<Folder>;
+  moveNote: (projectId: string, noteId: string, folderId: string | null) => Promise<void>;
+  setExplorerSort: (projectId: string, sort: ExplorerSort) => Promise<void>;
+  openNote: (projectId: string, id: string) => Promise<Note>;
+  saveNote: (request: SaveNote) => Promise<NoteSummary>;
+}
+
 declare global {
   interface Window {
-    electronAPI?: {
+    electronAPI?: NoteLibrary & {
       readonly isMac: boolean;
       getEditorPreferences: () => Promise<EditorPreferences>;
       saveEditorPreferences: (preferences: EditorPreferences) => Promise<void>;
-      getProjects: () => Promise<{
-        projects: Project[];
-        lastProjectId: string;
-        lastNoteId: string | null;
-      }>;
-      createProject: (name: string) => Promise<Project>;
-      openProject: (projectId: string) => Promise<Explorer>;
       takeProjectMenu: () => Promise<ProjectCommand | null>;
       onProjectMenuAvailable: (callback: () => void) => () => void;
       onOpenNoteRequested: (callback: () => void) => () => void;
-      getExplorer: (projectId: string) => Promise<Explorer>;
-      getSearchableNotes: (projectId: string) => Promise<SearchableNote[]>;
-      createFolder: (projectId: string, name: string, parentId: string | null) => Promise<Folder>;
-      moveNote: (projectId: string, noteId: string, folderId: string | null) => Promise<void>;
-      setExplorerSort: (projectId: string, sort: ExplorerSort) => Promise<void>;
-      openNote: (projectId: string, id: string) => Promise<Note>;
-      saveNote: (request: SaveNote) => Promise<NoteSummary>;
       peekImport: () => Promise<string | null>;
       finishImport: (projectId?: string) => Promise<Note | null>;
       onImportAvailable: (callback: () => void) => () => void;

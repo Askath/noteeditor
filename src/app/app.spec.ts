@@ -88,7 +88,6 @@ describe('App', () => {
           lastNoteId: null,
         }),
         getExplorer,
-        getSearchableNotes: vi.fn().mockResolvedValue([]),
         takeProjectMenu: vi.fn().mockResolvedValue(null),
         peekImport,
         onProjectMenuAvailable: () => unsubscribe,
@@ -102,6 +101,11 @@ describe('App', () => {
     });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
+    await vi.waitFor(() => {
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('app-open-note-dialog dialog'),
+      ).toBeTruthy();
+    });
     const dialog = (fixture.nativeElement as HTMLElement).querySelector<HTMLDialogElement>(
       'app-open-note-dialog dialog',
     );

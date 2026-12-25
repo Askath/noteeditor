@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ELECTRON_API } from '../../electron-api';
+import { NOTE_LIBRARY } from '../../electron-api';
 import { NoteSession, decideSwitch } from './note-session';
 
 const action = { kind: 'import', projectId: 'work' } as const;
@@ -30,7 +30,7 @@ describe('note switching', () => {
       .fn()
       .mockResolvedValueOnce(note)
       .mockRejectedValueOnce(new Error('Note revision conflict'));
-    TestBed.overrideProvider(ELECTRON_API, { useValue: { saveNote } });
+    TestBed.overrideProvider(NOTE_LIBRARY, { useValue: { saveNote } });
     const session = TestBed.inject(NoteSession);
     session.edit();
     const saving = session.save('work', 'first', 'Draft');

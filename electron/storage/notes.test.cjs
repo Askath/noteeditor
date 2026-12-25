@@ -98,7 +98,37 @@ test('scopes notes to projects and updates revisions and FTS together', (t) => {
   assert.equal(library.getProjects().lastProjectId, 'work');
 });
 
-test('returns searchable saved bodies without front matter and scoped to project', (t) => {
+require('./library-contract.test.cjs')((t) => {
+  const library = openLibrary(directory(t));
+  t.after(() => library.close());
+  return library;
+});
+
+test('rebuilds the legacy index once without changing imported notes', async (t) => {
+  const root = directory(t);
+  let library = openLibrary(root);
+  const note = library.importNote(
+    'default',
+    'Example',
+    '---\ntags: [Secretword]\n---\nVisibleword',
+  );
+  library.close();
+  const db = new DatabaseSync(join(root, 'notes.sqlite'));
+  db.exec("DELETE FROM settings WHERE key='body-index-v1'; DELETE FROM notes_fts");
+  library = openLibrary(root);
+  const search = (query) => library.searchNoteBodies({ projectId: 'default', query });
+  assert.deepEqual(await search('secretword'), []);
+  assert.deepEqual(await search('visibleword'), [{ noteId: note.id }]);
+  assert.deepEqual(library.readNote('default', note.id), note);
+  library.close();
+  db.exec('DELETE FROM notes_fts');
+  db.close();
+  library = openLibrary(root);
+  t.after(() => library.close());
+  assert.deepEqual(await search('visibleword'), []);
+});
+
+test('returns searchable saved bodies without front matter and scoped to project', async (t) => {
   const library = openLibrary(directory(t));
   t.after(() => library.close());
   const work = library.createProject('Work').id;
@@ -106,7 +136,9 @@ test('returns searchable saved bodies without front matter and scoped to project
   const note = library.importNote(work, 'Reference', '---\ntags: [Work]\n---\n\nUseful body');
   library.importNote(other, 'Private', 'Other project body');
 
-  assert.deepEqual(library.getSearchableNotes(work), [{ id: note.id, body: 'Useful body' }]);
+  assert.deepEqual(await library.searchNoteBodies({ projectId: work, query: 'body' }), [
+    { noteId: note.id },
+  ]);
 });
 
 test('upgrades a flat notebook database and preserves existing root notes', (t) => {
@@ -364,4 +396,14 @@ test('persists theme and upgrades legacy font preferences', (t) => {
   assert.throws(() =>
     library.saveEditorPreferences({ fontFamily: 'menlo', fontSize: 18, theme: '../invalid' }),
   );
+});
+
+test('routes concurrent worker searches to the right caller and rejects invalid requests', async (t) => {
+  const library = openLibrary(directory(t), { backgroundSearch: true });
+  t.after(() => library.close());
+  const search = (query) => library.searchNoteBodies({ projectId: 'default', query });
+  const [first, second] = await Promise.all([search('gather'), search('essay')]);
+  assert.deepEqual(first, [{ noteId: 'sample-checklist' }]);
+  assert.deepEqual(second, [{ noteId: 'sample-reading' }]);
+  await assert.rejects(search(42));
 });
