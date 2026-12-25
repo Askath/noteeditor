@@ -201,10 +201,10 @@ it('only consumes Command-wheel and clamps zoom to a readable range', () => {
   }
   expect(wheel(false, 10)).toBe(true);
   expect(wheel(true, -10)).toBe(false);
-  expect(fixture.componentInstance.zoom()).toBe(110);
+  expect(fixture.componentInstance.zoom.value()).toBe(110);
   for (let i = 0; i < 20; i++) wheel(true, -10);
-  expect(fixture.componentInstance.zoom()).toBe(200);
+  expect(fixture.componentInstance.zoom.value()).toBe(200);
   for (let i = 0; i < 20; i++) wheel(true, 10);
-  expect(fixture.componentInstance.zoom()).toBe(50);
+  expect(fixture.componentInstance.zoom.value()).toBe(50);
   fixture.destroy();
 });

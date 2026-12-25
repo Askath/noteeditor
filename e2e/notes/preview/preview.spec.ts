@@ -289,17 +289,19 @@ test('zooms only the preview with buttons and Command-wheel', async ({
 }, testInfo) => {
   await editorPage.editor.fill('# Zoom test');
   const preview = window.getByRole('region', { name: 'Markdown preview' });
+  const controls = window.getByRole('toolbar').getByRole('group', { name: 'Preview zoom' });
+  await expect(preview.getByRole('group', { name: 'Preview zoom' })).toHaveCount(0);
   const font = () => editorPage.editor.evaluate((el) => getComputedStyle(el).fontSize);
   const initial = await font();
-  await preview.getByRole('button', { name: 'Zoom in' }).click();
+  await controls.getByRole('button', { name: 'Zoom in' }).click();
   await expect(preview.locator('.preview')).toHaveCSS('zoom', '1.1');
   await preview.dispatchEvent('wheel', { metaKey: true, deltaY: 10 });
   await expect(preview.locator('.preview')).toHaveCSS('zoom', '1');
-  await preview.getByRole('button', { name: 'Zoom out' }).click();
+  await controls.getByRole('button', { name: 'Zoom out' }).click();
   await expect(preview.locator('.preview')).toHaveCSS('zoom', '0.9');
   expect(await font()).toBe(initial);
   await expectNoAccessibilityViolations(window);
   await window.screenshot({ path: testInfo.outputPath('zoom.png') });
-  await preview.getByRole('button', { name: /Reset zoom/ }).click();
+  await controls.getByRole('button', { name: /Reset zoom/ }).click();
   await expect(preview.locator('.preview')).toHaveCSS('zoom', '1');
 });

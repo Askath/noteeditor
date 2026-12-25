@@ -1,3 +1,4 @@
+import { PreviewZoom } from './preview-zoom';
 import { renderMarkdown } from './render-markdown';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -15,16 +16,12 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 })
 export class Preview {
   private readonly sanitizer = inject(DomSanitizer);
-  readonly zoom = signal(100);
-
-  protected adjustZoom(delta: number): void {
-    this.zoom.update((value) => Math.max(50, Math.min(200, value + delta)));
-  }
+  readonly zoom = inject(PreviewZoom);
 
   protected onWheel(event: WheelEvent): void {
     if (!event.metaKey || !event.deltaY) return;
     event.preventDefault();
-    this.adjustZoom(event.deltaY < 0 ? 10 : -10);
+    this.zoom.step(event.deltaY < 0 ? 1 : -1);
   }
 
   readonly markdown = input('');
