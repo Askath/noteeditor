@@ -36,3 +36,7 @@ The production build passed with a 24.87 kB initial bundle warning above the 980
 ## PR #51 review
 
 [PR #51](https://github.com/Askath/noteeditor/pull/51) is open. Captured the actual Electron app with a disposable profile in [review](docs/design/review/). The 62-scenario desktop run is in progress. Early findings include cramped split panes at minimum width and tests that assume the previous default panel state. Leave app changes frozen during the review.
+
+## Exploratory review
+
+The [issue log](docs/design/UI-ISSUES.md) now records accessibility, CSS precedence, narrow windows, filtered lists, nested folder creation and conflict handling. Verified all six formatting actions and undo, folded Markdown persistence, drag-and-drop, CSS recovery and restart behavior. The full automated run is still in progress.
