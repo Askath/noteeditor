@@ -154,6 +154,12 @@ it('announces independent failures without taking editor focus', async () => {
     expect(host.querySelector('[role=alert]')?.textContent).toContain('Could not save theme');
   });
   expect(document.activeElement).toBe(editor);
+  expect(host.querySelector('[role=alert]')?.parentElement?.classList.contains('toast-error')).toBe(
+    true,
+  );
+  expect(
+    host.querySelector('[role=status]')?.parentElement?.classList.contains('toast-warning'),
+  ).toBe(true);
   host.querySelector<HTMLButtonElement>('[aria-label="Dismiss error"]')?.click();
   fixture.detectChanges();
   expect(host.querySelector('[role=alert]')).toBeNull();
