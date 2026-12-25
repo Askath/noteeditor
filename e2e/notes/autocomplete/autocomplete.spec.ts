@@ -15,7 +15,7 @@ test('searches and inserts a Markdown command with keyboard and undo', async ({
   await expectNoAccessibilityViolations(window);
   await editor.press('Enter');
   await expect(editor).toHaveText('## ');
-  await editor.press('Meta+z');
+  await editor.press('ControlOrMeta+z');
   await expect(editor).toContainText('/h2');
   await editor.press('Escape');
   await expect(menu).toBeHidden();

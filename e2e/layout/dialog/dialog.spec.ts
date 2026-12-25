@@ -18,7 +18,7 @@ for (const [name, tabs] of [
       await window.getByRole('button', { name, exact: true }).click();
     } else {
       await editorPage.editor.fill('Draft');
-      await editorPage.editor.press(name === 'Save note' ? 'Meta+s' : 'Meta+o');
+      await editorPage.editor.press(name === 'Save note' ? 'ControlOrMeta+s' : 'ControlOrMeta+o');
     }
 
     const dialog = window.getByRole('dialog', { name });
