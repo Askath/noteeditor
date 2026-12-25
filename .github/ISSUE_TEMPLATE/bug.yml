@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a problem with Noteeditor.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - accessibility
+        - build
+        - editor
+        - explorer
+        - files
+        - front matter
+        - keyboard
+        - MCP/AI integration
+        - note library
+        - Other or unsure
+        - performance
+        - preview
+        - search
+        - settings
+        - storage
+        - templates
+        - UI
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with the note or view you opened. Include any shortcuts you used.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include error text or a screenshot if helpful. Remove private notes and paths first.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Noteeditor version and operating system
+      description: For a development build, include the commit if known.

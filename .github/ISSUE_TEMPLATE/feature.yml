@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest a new capability or an improvement to Noteeditor.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - accessibility
+        - build
+        - editor
+        - explorer
+        - files
+        - front matter
+        - keyboard
+        - MCP/AI integration
+        - note library
+        - Other or unsure
+        - performance
+        - preview
+        - search
+        - settings
+        - storage
+        - templates
+        - UI
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe one task and where the current workflow gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should change?
+      description: Walk through the behavior you want and how you would verify it.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Related examples or alternatives
+      description: Share a workaround, mockup or related issue. Remove any private information.
