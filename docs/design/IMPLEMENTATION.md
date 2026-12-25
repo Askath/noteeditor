@@ -4,6 +4,7 @@ Use [the studio](index.html) as the visual reference. The steps below describe p
 
 ## 1. Capture the baseline
 
+- [ ] Follow the [Electron regression plan](REGRESSION.md) before the first UI change. Run the entire end-to-end suite against the starting commit. Inventory past bug fixes and write missing regression tests before replacing the affected controls.
 - [ ] Start with a disposable library. Cover opening a note, editing Markdown with YAML, saving, canceling, reopening, switching projects, and recovering an unsaved draft. Capture both themes at 1500 × 944 and the minimum supported window size.
 - [ ] Record the selected theme, editor and preview fonts, and pane preferences. Add regression tests before changing each surface. Check which existing feature PRs have merged before reimplementing controls.
 - [ ] Keep the current note service, project IDs, revision checks and SQLite schema. This redesign requires no note conversion.
@@ -55,6 +56,6 @@ Add roles for the note list, secondary text and warning color. Keep link and syn
 
 ## 6. Verify the replacement and rollback
 
-- [ ] Run affected unit tests, Electron workflows and axe checks with custom CSS disabled and with the example enabled. Review screenshots against the [screen registry](screens.js) in both themes. Check narrow windows, keyboard-only navigation, high zoom and visible focus.
+- [ ] Run affected unit tests, the **full Electron suite** and axe checks with default styling. Repeat theme, persistence and recovery flows with custom CSS enabled. Review screenshots against the [screen registry](screens.js) in both themes. Check narrow windows, keyboard-only navigation, high zoom and visible focus.
 - [ ] Upgrade a copy of an existing profile. Confirm note content, attachments, preferences and revisions survive. Test rollback on a separate branch by reverting the migration commits with Git. Reopen the same notes and compare the saved Markdown.
-- [ ] Ship Notebooks as the only layout once the checks pass. Document the supported CSS selectors with examples and explain how to recover using **Disable Custom CSS**.
+- [ ] Attach the [before and after results](REGRESSION.md#release-checklist) to the redesign PR. Ship Notebooks as the only layout once the checks pass. Document the supported CSS selectors with examples and explain how to recover using **Disable Custom CSS**.
