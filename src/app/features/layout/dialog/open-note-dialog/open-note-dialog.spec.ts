@@ -182,6 +182,21 @@ describe('OpenNoteDialog', () => {
     expect(selected).toHaveBeenCalledWith('ABC Recent');
   });
 
+  it('keeps arrow navigation pending until body-only results arrive', async () => {
+    const { search, options, searchFor, press, selected } = await setup();
+    searchFor('missing');
+    press('ArrowDown');
+    press('Enter');
+    expect(selected).not.toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(options()).toHaveLength(2);
+    });
+    expect(options()[1]?.getAttribute('aria-selected')).toBe('true');
+    expect(search.getAttribute('aria-activedescendant')).toBe(options()[1]?.id);
+    press('Enter');
+    expect(selected).toHaveBeenCalledWith('Other writing');
+  });
+
   it('distinguishes no matches from an empty project', async () => {
     const { fixture, host, searchFor, press, selected } = await setup();
     searchFor('Outside');

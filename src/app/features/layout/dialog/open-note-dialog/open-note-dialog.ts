@@ -7,6 +7,7 @@ import { NOTE_LIBRARY } from '../../../../electron-api';
 import { parseTagQuery } from '../../../tags/tag-query';
 import { folderPaths, groupFolders } from '../../../projects/explorer-tree';
 import {
+  effect,
   Component,
   computed,
   inject,
@@ -45,7 +46,10 @@ export class OpenNoteDialog {
   private readonly dialog = viewChild.required(Dialog);
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   protected readonly query = signal('');
-  protected readonly activeIndex = signal(0);
+  private readonly requestedIndex = signal(0);
+  protected readonly activeIndex = computed(() =>
+    Math.min(this.requestedIndex(), this.results().length - 1),
+  );
   private timer?: ReturnType<typeof setTimeout>;
   private generation = 0;
   private readonly hits = linkedSignal<BodyMatch[]>(() => {
@@ -56,6 +60,15 @@ export class OpenNoteDialog {
   protected readonly failed = signal(false);
 
   constructor() {
+    effect(() => {
+      const viewport = this.viewport();
+      if (!viewport?.getViewportSize()) return;
+      const top = this.activeIndex() * this.rowHeight;
+      const offset = viewport.measureScrollOffset();
+      if (top < offset) viewport.scrollToOffset(top);
+      else if (top + this.rowHeight > offset + viewport.getViewportSize())
+        viewport.scrollToOffset(top + this.rowHeight - viewport.getViewportSize());
+    });
     inject(DestroyRef).onDestroy(() => {
       this.stopSearch();
     });
@@ -92,7 +105,7 @@ export class OpenNoteDialog {
     this.hits.set([]);
     if (this.viewport()?.measureScrollOffset()) this.viewport()?.scrollToIndex(0);
     this.query.set(query);
-    this.activeIndex.set(0);
+    this.requestedIndex.set(0);
     const projectId = this.projectId();
     const text = parseTagQuery(query).text;
     if (!projectId || !text || !this.library) return;
@@ -132,7 +145,7 @@ export class OpenNoteDialog {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
       return;
     const results = this.results();
-    if (!results.length) return;
+    if (!results.length && !this.pending()) return;
     const index = this.activeIndex();
 
     if (event.key === 'Enter' && results[index]) {
@@ -141,15 +154,9 @@ export class OpenNoteDialog {
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const direction = event.key === 'ArrowDown' ? 1 : -1;
-      const next = Math.max(0, Math.min(results.length - 1, index + direction));
-      this.activeIndex.set(next);
-      const viewport = this.viewport();
-      if (!viewport) return;
-      const top = next * this.rowHeight;
-      const offset = viewport.measureScrollOffset();
-      if (top < offset) viewport.scrollToOffset(top);
-      else if (top + this.rowHeight > offset + viewport.getViewportSize())
-        viewport.scrollToOffset(top + this.rowHeight - viewport.getViewportSize());
+      const current = results.length ? index : this.requestedIndex();
+      const next = Math.max(0, current + direction);
+      this.requestedIndex.set(results.length ? Math.min(results.length - 1, next) : next);
     }
   }
 }

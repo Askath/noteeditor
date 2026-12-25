@@ -195,3 +195,30 @@ test('keeps the active option visible across virtual pages in both themes', asyn
     await input.press('Escape');
   }
 });
+
+test('keeps arrow selection while waiting for body matches', async ({
+  window,
+  editorPage,
+}, testInfo) => {
+  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await editorPage.editor.press('ControlOrMeta+o');
+  const search = window.getByRole('combobox');
+  await expect(search).toBeFocused();
+  await search.fill('wri');
+  await window.keyboard.press('ArrowDown');
+  const active = window.getByRole('option', { selected: true });
+  await expect(window.getByRole('option')).toHaveCount(2);
+  await expect(active).toHaveId('open-note-option-1');
+  await search.press('ArrowUp');
+  await expect(active).toHaveId('open-note-option-0');
+  await expect(search).toHaveAttribute('aria-activedescendant', 'open-note-option-0');
+  await search.press('ArrowDown');
+  await expect(active).toHaveId('open-note-option-1');
+  await expect(search).toHaveAttribute('aria-activedescendant', 'open-note-option-1');
+  await expect(active).toBeInViewport({ ratio: 0.99 });
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('filtered-selection.png') });
+  const title = await active.locator('span').first().innerText();
+  await search.press('Enter');
+  await expect(window.getByRole('heading', { name: title, exact: true, level: 2 })).toBeVisible();
+});
