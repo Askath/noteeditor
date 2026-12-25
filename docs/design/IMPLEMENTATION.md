@@ -1,6 +1,6 @@
 # Switching Noteeditor to Notebooks
 
-Use [the studio](index.html) as the visual reference. The steps below describe proposed changes to the Angular and Electron app. Ship each numbered section in a separate reviewable change. Keep the existing layout available until the final checks pass.
+Use [the studio](index.html) as the visual reference. The steps below describe proposed changes to the Angular and Electron app. Record the current Git commit before starting. Replace the layout in place through small, reviewable changes. Maintain a single interface throughout the migration.
 
 ## 1. Capture the baseline
 
@@ -38,7 +38,7 @@ Add roles for the note list, secondary text and warning color. Keep link and syn
 
 - [ ] Use a parsed, scoped stylesheet for the workspace. Exclude settings and recovery controls. Reject imports, external resources and unsupported rule types. Enforce resource restrictions in Electron as well. Never load CSS embedded in a note automatically.
 - [ ] Store the approved CSS text and enabled flag per device, separately from theme tokens and note data. Use narrow preload methods for reading and saving a user-selected file. Only persist on Apply. Cancel discards the draft, Disable preserves the text, and Save CSS exports a copy.
-- [ ] Test restart, theme changes, an unreadable file and a rule that hides the entire workspace. Provide a native menu command to disable custom styles before rendering. Verify recovery without deleting settings.
+- [ ] Test restart, theme changes, an unreadable file and a rule that hides the entire workspace. Provide a native **Disable Custom CSS** command that works even when the workspace is hidden. Verify recovery without deleting settings.
 
 ## 4. Migrate the workspace
 
@@ -53,8 +53,8 @@ Add roles for the note list, secondary text and warning color. Keep link and syn
 - [ ] Connect note menus, templates, history and tag actions only when their backing operations exist. Check empty projects, canceled operations and stale revisions. Preserve edits on every failed save.
 - [ ] Use translucent red or yellow notifications with solid leading borders, text labels and dismiss buttons. Announce errors and warnings appropriately. Respect reduced motion.
 
-## 6. Switch the default and verify rollback
+## 6. Verify the replacement and rollback
 
 - [ ] Run affected unit tests, Electron workflows and axe checks with custom CSS disabled and with the example enabled. Review screenshots against the [screen registry](screens.js) in both themes. Check narrow windows, keyboard-only navigation, high zoom and visible focus.
-- [ ] Upgrade a copy of an existing profile. Confirm note content, attachments, preferences and revisions survive. Revert to the old layout and disable user styles independently. Reopen the same notes and compare the saved Markdown.
-- [ ] Make Notebooks the default after those checks pass. Remove the old layout in a follow-up. Keep the user stylesheet recovery command and document supported selectors for users.
+- [ ] Upgrade a copy of an existing profile. Confirm note content, attachments, preferences and revisions survive. Test rollback on a separate branch by reverting the migration commits with Git. Reopen the same notes and compare the saved Markdown.
+- [ ] Ship Notebooks as the only layout once the checks pass. Document the supported CSS selectors with examples and explain how to recover using **Disable Custom CSS**.
