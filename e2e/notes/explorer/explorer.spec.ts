@@ -27,6 +27,30 @@ async function saveNote(editorPage: EditorPage, title: string, markdown = 'Saved
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 }
 
+test('shows five recently saved notes and keeps order when opening one', async ({
+  window,
+  editorPage,
+}) => {
+  for (let index = 1; index <= 6; index++) {
+    if (index > 1) await editorPage.newNote.click();
+    await editorPage.editor.fill(`Saved body ${index}`);
+    await editorPage.editor.press('Meta+s');
+    await editorPage.saveDialog.getByLabel('Note title').fill(`Recent ${index}`);
+    await editorPage.saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
+  }
+
+  await editorPage.sidebarToggle.click();
+  const recent = window.locator(
+    'app-sidebar section[aria-labelledby="recent-files-heading"] button',
+  );
+  await expect(recent).toHaveCount(5);
+  await expect(recent.first()).toHaveText('Recent 6');
+  await expect(recent.last()).toHaveText('Recent 2');
+  await recent.first().click();
+  await expect(window.getByRole('heading', { name: 'Recent 6', level: 2 })).toBeVisible();
+  await expect(recent.first()).toHaveText('Recent 6');
+});
+
 test('filters the explorer from sidebar tags, including notes in closed folders', async ({
   app,
   window,
@@ -51,6 +75,13 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   await research.press('Enter');
   await expect(source).toBeVisible();
   await expect(explorer.getByRole('button', { name: /^Welcome to Noteeditor/ })).toBeHidden();
+  const tagSearch = explorer.getByRole('searchbox', { name: 'Search tags' });
+  await tagSearch.fill('#research #ideas');
+  await expect(source).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^Project checklist/ })).toBeHidden();
+  await tagSearch.fill('#research #missing');
+  await expect(explorer.getByText('No notes with this tag.')).toBeVisible();
+  await tagSearch.fill('#Research');
   const clear = explorer.getByRole('button', { name: 'Clear tag filter' });
   for (const theme of ['dark', 'light']) {
     if (theme === 'light')

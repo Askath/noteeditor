@@ -42,6 +42,11 @@ export interface Note extends NoteSummary {
   markdown: string;
 }
 
+export interface SearchableNote {
+  id: string;
+  body: string;
+}
+
 export type SaveNote = { projectId: string; markdown: string } & (
   { title: string } | { noteId: string; expectedRevision: number }
 );
@@ -63,6 +68,7 @@ declare global {
       onProjectMenuAvailable: (callback: () => void) => () => void;
       onOpenNoteRequested: (callback: () => void) => () => void;
       getExplorer: (projectId: string) => Promise<Explorer>;
+      getSearchableNotes: (projectId: string) => Promise<SearchableNote[]>;
       createFolder: (projectId: string, name: string, parentId: string | null) => Promise<Folder>;
       moveNote: (projectId: string, noteId: string, folderId: string | null) => Promise<void>;
       setExplorerSort: (projectId: string, sort: ExplorerSort) => Promise<void>;

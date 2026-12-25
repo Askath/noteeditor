@@ -25,7 +25,7 @@ test('opens notes with Enter or click while the explorer is closed', async ({
   await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
   await editorPage.editor.press(process.platform === 'darwin' ? 'Meta+o' : 'Control+o');
   const dialog = window.getByRole('dialog', { name: 'Open note' });
-  const search = dialog.getByRole('combobox', { name: 'Search note titles' });
+  const search = dialog.getByRole('combobox', { name: 'Search notes and content' });
   await expect(search).toBeFocused();
   await expectNoAccessibilityViolations(window);
   await window.screenshot({ path: testInfo.outputPath('open-note.png') });
@@ -47,6 +47,29 @@ test('opens notes with Enter or click while the explorer is closed', async ({
   await expect(
     window.getByRole('heading', { name: secondTitle, exact: true, level: 2 }),
   ).toBeVisible();
+});
+
+test('filters Open Note by exact tags and fuzzy body content', async ({
+  app,
+  window,
+  editorPage,
+}, testInfo) => {
+  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await openNoteMenu(app);
+  const dialog = window.getByRole('dialog', { name: 'Open note' });
+  const search = dialog.getByRole('combobox', { name: 'Search notes and content' });
+  await search.fill('#Ideas wrte');
+  await expect(dialog.getByRole('option')).toHaveCount(1);
+  await expect(dialog.getByRole('option')).toContainText('Reading list');
+  await window.screenshot({ path: testInfo.outputPath('open-note-tag-body-search.png') });
+  await search.fill('#Ideas started');
+  await expect(dialog.getByRole('option')).toHaveCount(0);
+  await search.fill('#Work wrte');
+  await expect(dialog.getByRole('option')).toHaveCount(1);
+  await expect(dialog.getByRole('option')).toContainText('Project checklist');
+  await dialog.getByRole('option').click();
+  await expect(window.getByRole('heading', { name: 'Project checklist', level: 2 })).toBeVisible();
+  await expect(editorPage.editor).toContainText('Gather reference material');
 });
 
 for (const action of ['Cancel', 'Discard', 'Save'] as const) {

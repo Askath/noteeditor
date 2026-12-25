@@ -5,9 +5,10 @@
   [isMac]="isMac"
   [expanded]="sidebarOpen()"
   [notes]="explorer().notes"
-  [activeTag]="tagFilter()"
+  [activeTag]="activeTag()"
   (settingsRequested)="showSettings()"
   (tagSelected)="filterByTag($event)"
+  (noteSelected)="requestOpenNote($event)"
 />
 <div
   class="shrink-0 transition-[width] duration-200 motion-reduce:transition-none"
@@ -74,7 +75,8 @@
       [projectId]="projectId()"
       [explorer]="explorer()"
       [tagFilter]="tagFilter()"
-      (tagFilterCleared)="tagFilter.set(undefined)"
+      (tagFilterCleared)="tagFilter.set('')"
+      (tagFilterChanged)="updateTagFilter($event)"
       (explorerChanged)="refreshExplorer()"
       (actionClosed)="onExplorerActionClosed()"
       (noteSelected)="requestOpenNote($event)"
@@ -117,6 +119,7 @@
 <app-open-note-dialog
   [projectId]="projectId()"
   [explorer]="explorer()"
+  [searchableNotes]="searchableNotes() ?? []"
   (selected)="selectQuickOpenNote($event)"
   (canceled)="closeQuickOpen()"
 />

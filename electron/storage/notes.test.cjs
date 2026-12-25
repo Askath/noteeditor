@@ -80,12 +80,33 @@ test('scopes notes to projects and updates revisions and FTS together', (t) => {
     markdown: 'newword',
   });
   assert.equal(saved.revision, note.revision + 1);
+  assert.ok(saved.updatedAt > note.updatedAt);
+  const same = library.saveNote({
+    projectId: 'default',
+    noteId: note.id,
+    expectedRevision: saved.revision,
+    markdown: 'newword',
+  });
+  assert.equal(same.revision, saved.revision + 1);
+  assert.equal(same.updatedAt, saved.updatedAt);
   const search = db.prepare('SELECT note_id FROM notes_fts WHERE notes_fts MATCH ?');
   assert.equal(search.get('oldword'), undefined);
   assert.equal(search.get('newword').note_id, note.id);
   const imported = library.importNote('work', 'Copy', 'Imported');
   assert.equal(imported.projectId, 'work');
+  assert.ok(imported.updatedAt > 0);
   assert.equal(library.getProjects().lastProjectId, 'work');
+});
+
+test('returns searchable saved bodies without front matter and scoped to project', (t) => {
+  const library = openLibrary(directory(t));
+  t.after(() => library.close());
+  const work = library.createProject('Work').id;
+  const other = library.createProject('Other').id;
+  const note = library.importNote(work, 'Reference', '---\ntags: [Work]\n---\n\nUseful body');
+  library.importNote(other, 'Private', 'Other project body');
+
+  assert.deepEqual(library.getSearchableNotes(work), [{ id: note.id, body: 'Useful body' }]);
 });
 
 test('upgrades a flat notebook database and preserves existing root notes', (t) => {

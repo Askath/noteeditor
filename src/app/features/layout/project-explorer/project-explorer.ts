@@ -24,6 +24,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import type { Explorer, ExplorerSort, Folder, NoteSummary } from '../../../notes.types';
 import { Dialog } from '../dialog/dialog';
+import { noteHasTags, parseTagQuery } from '../../tags/tag-query';
 
 type ExplorerAction =
   { kind: 'create'; parentId: string | null } | { kind: 'move'; note: NoteSummary };
@@ -48,6 +49,7 @@ export class ProjectExplorer {
   readonly activeNoteId = input<string>();
   readonly tagFilter = input<string>();
   readonly tagFilterCleared = output();
+  readonly tagFilterChanged = output<string>();
   readonly noteSelected = output<string>();
   readonly explorerChanged = output();
   readonly actionClosed = output();
@@ -83,6 +85,7 @@ export class ProjectExplorer {
   protected readonly action = signal<ExplorerAction | undefined>(undefined);
   protected readonly error = signal('');
   protected readonly pending = signal(false);
+  protected readonly queryTags = computed(() => parseTagQuery(this.tagFilter() ?? '').tags);
 
   protected readonly foldersByParent = computed(() => {
     const groups = new Map<string | null, Folder[]>();
@@ -97,9 +100,9 @@ export class ProjectExplorer {
 
   protected readonly notesByFolder = computed(() => {
     const { notes, sort } = this.explorer();
-    const key = this.tagFilter()?.toLowerCase();
-    const visibleNotes = key
-      ? notes.filter(({ tags }) => tags.some((tag) => tag.toLowerCase() === key))
+    const queryTags = this.queryTags();
+    const visibleNotes = queryTags.length
+      ? notes.filter(({ tags }) => noteHasTags(tags, queryTags))
       : notes;
     const groups = new Map<string | null, NoteSummary[]>();
     const byName = (a: NoteSummary, b: NoteSummary) =>
@@ -107,7 +110,8 @@ export class ProjectExplorer {
     for (const note of [...visibleNotes].sort(
       (a, b) => (sort === 'recent' ? b.updatedAt - a.updatedAt : 0) || byName(a, b),
     )) {
-      const folder = key || note.notebookId === this.projectId() ? null : note.notebookId;
+      const folder =
+        queryTags.length || note.notebookId === this.projectId() ? null : note.notebookId;
       const siblings = groups.get(folder);
       if (siblings) siblings.push(note);
       else groups.set(folder, [note]);
@@ -158,6 +162,10 @@ export class ProjectExplorer {
   protected clearTagFilter(): void {
     this.tagFilterCleared.emit();
     this.sortButton().nativeElement.focus();
+  }
+
+  protected updateTagFilter(query: string): void {
+    this.tagFilterChanged.emit(query);
   }
 
   protected async sortNotes(sort: ExplorerSort): Promise<void> {

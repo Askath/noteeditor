@@ -20,11 +20,16 @@ export class Sidebar {
   protected readonly faFileLines = faFileLines;
   readonly isMac = input(false);
   readonly expanded = input(false);
-  readonly notes = input<readonly Pick<NoteSummary, 'tags'>[]>([]);
+  readonly notes = input<readonly NoteSummary[]>([]);
   readonly activeTag = input<string>();
   readonly settingsRequested = output();
+  readonly noteSelected = output<string>();
   readonly tagSelected = output<string>();
-  protected readonly recentFiles = ['Meeting notes', 'Project plan'];
+  protected readonly recentFiles = computed(() =>
+    [...this.notes()]
+      .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
+      .slice(0, 5),
+  );
   protected readonly commonTags = computed(() => {
     const counts = new Map<string, { key: string; name: string; count: number }>();
     for (const note of this.notes()) {

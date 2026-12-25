@@ -146,7 +146,7 @@ Miscellanious stuff needed for the MCP to work properly with it
 - [ ] edit filename
 - [ ] Error and warning messages as toasts in the bottom right
 - [ ] open database folder (into applicatoin data)
-- [ ] make tags and recent files in sidebar work
+- [x] make tags and recent files in sidebar work
 - [x] better icon for add notes and move button to toolbar
 
 ### 1.1 Vim exteinsion
@@ -156,6 +156,7 @@ Miscellanious stuff needed for the MCP to work properly with it
 ### 1.2 Keybinds
 
 - [ ] add new keybinds and remove old one.
+- [ ] add a command picker
 
 ### 2.0 Fancy shit
 
@@ -178,6 +179,7 @@ Miscellanious stuff needed for the MCP to work properly with it
 - Add button is a different size then other toolbar icons
 - explorer button does not have outine
 - lots of ng build warning
+- clear button for explorer search does not have a border/looks different
 
 ## Constraints
 

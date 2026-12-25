@@ -33,6 +33,36 @@ const notes: NoteSummary[] = [
 ];
 
 describe('ProjectExplorer', () => {
+  it('searches exact tag filters and returns matching notes across folders', () => {
+    const fixture = TestBed.createComponent(ProjectExplorer);
+    fixture.componentRef.setInput('projectId', 'work');
+    fixture.componentRef.setInput('explorer', {
+      notes: [
+        { ...notes[0], tags: ['Work', 'Ideas'] },
+        { ...notes[1], tags: ['Work'] },
+        { ...notes[2], tags: ['Ideas'] },
+      ],
+      sort: 'recent',
+      folders: [{ id: 'inner', name: 'Inner', parentId: null }],
+    });
+    fixture.componentInstance.tagFilterChanged.subscribe((query) => {
+      fixture.componentRef.setInput('tagFilter', query);
+      fixture.detectChanges();
+    });
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const search = host.querySelector<HTMLInputElement>('input[aria-label="Search tags"]');
+    if (!search) throw new Error('Expected the tag search input');
+    search.value = '#work #ideas';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const matchingNotes = Array.from(host.querySelectorAll('button[draggable]'));
+    expect(matchingNotes).toHaveLength(1);
+    expect(matchingNotes[0]?.textContent).toContain('alpha');
+    expect(host.textContent).not.toContain('Zeta');
+    expect(host.textContent).not.toContain('Nested');
+  });
+
   it('marks the active note and emits the chosen ID', () => {
     const fixture = TestBed.createComponent(ProjectExplorer);
     const selected = vi.fn();

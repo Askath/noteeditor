@@ -54,6 +54,11 @@ function decodeTags(note) {
   return { ...note, tags: JSON.parse(note.tags) };
 }
 
+function markdownBody(markdown) {
+  const frontMatter = /^\uFEFF?---[ \t]*\r?\n[\s\S]*?(?<=\n)---[ \t]*(?:\r?\n|$)/.exec(markdown);
+  return frontMatter ? markdown.slice(frontMatter[0].length).replace(/^\r?\n/, '') : markdown;
+}
+
 function isMarkdown(filename) {
   return ['.md', '.markdown'].includes(extname(filename).toLowerCase());
 }
@@ -353,6 +358,13 @@ function openLibrary(directory) {
       });
     },
     getExplorer,
+    getSearchableNotes(projectId) {
+      requireProject(projectId);
+      return db
+        .prepare('SELECT id, markdown FROM notes WHERE project_id = ? ORDER BY id')
+        .all(projectId)
+        .map(({ id, markdown }) => ({ id, body: markdownBody(markdown) }));
+    },
     createFolder(projectId, name, parentId) {
       requireProject(projectId);
       if (typeof name !== 'string' || !name.trim()) throw new Error('Folder name is required');
@@ -425,12 +437,13 @@ function openLibrary(directory) {
         const note = db
           .prepare(
             `
-          UPDATE notes SET markdown = ?, revision = revision + 1, updated_at = ?
+          UPDATE notes SET markdown = ?, revision = revision + 1,
+            updated_at = CASE WHEN markdown <> ? THEN MAX(updated_at + 1, ?) ELSE updated_at END
           WHERE id = ? AND project_id = ? AND revision = ?
           RETURNING ${noteColumns}, markdown
         `,
           )
-          .get(markdown, Date.now(), noteId, projectId, expectedRevision);
+          .get(markdown, markdown, Date.now(), noteId, projectId, expectedRevision);
         if (!note) throw new Error('Note revision conflict');
         indexNote(note);
         return { ...note, tags: indexTags(note) };

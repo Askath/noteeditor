@@ -80,6 +80,7 @@ function registerNoteHandlers() {
   );
   handle('get-projects', () => getLibrary().getProjects());
   handle('get-explorer', (projectId) => getLibrary().getExplorer(projectId));
+  handle('get-searchable-notes', (projectId) => getLibrary().getSearchableNotes(projectId));
   handle('create-folder', (projectId, name, parentId) =>
     getLibrary().createFolder(projectId, name, parentId),
   );

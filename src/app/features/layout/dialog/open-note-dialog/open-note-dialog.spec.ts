@@ -2,8 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import type { NoteSummary } from '../../../../notes.types';
 import { OpenNoteDialog } from './open-note-dialog';
 
-function note(title: string, notebookId = 'work', projectId = 'work'): NoteSummary {
-  return { id: title, title, notebookId, projectId, revision: 1, updatedAt: 1, tags: [] };
+function note(
+  title: string,
+  notebookId = 'work',
+  projectId = 'work',
+  tags: string[] = [],
+): NoteSummary {
+  return { id: title, title, notebookId, projectId, revision: 1, updatedAt: 1, tags };
 }
 
 describe('OpenNoteDialog', () => {
@@ -17,6 +22,8 @@ describe('OpenNoteDialog', () => {
         note('ABC Recent'),
         note('ABC Older'),
         note('ABC', 'child'),
+        note('Tagged writing', 'work', 'work', ['Ideas', 'Reference']),
+        note('Other writing', 'work', 'work', ['Ideas']),
         note('Outside', 'other', 'other'),
       ],
       folders: [
@@ -25,6 +32,10 @@ describe('OpenNoteDialog', () => {
       ],
       sort: 'name',
     });
+    fixture.componentRef.setInput('searchableNotes', [
+      { id: 'Tagged writing', body: 'Write a reference summary for this note.' },
+      { id: 'Other writing', body: 'Write a quick draft.' },
+    ]);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const dialog = host.querySelector('dialog');
@@ -56,7 +67,7 @@ describe('OpenNoteDialog', () => {
 
   it('orders fuzzy title matches and shows nested paths within the current project', () => {
     const { options, searchFor } = setup();
-    expect(options()).toHaveLength(5);
+    expect(options()).toHaveLength(7);
     expect(options()[0]?.textContent).toContain('Alpha Bird Collection');
     searchFor(' abc ');
     const labels = options().map((option) => option.firstElementChild?.textContent.trim());
@@ -74,6 +85,50 @@ describe('OpenNoteDialog', () => {
     searchFor('ABC');
     expect(options()[0]?.textContent).toContain('Project root');
     expect(options()[1]?.textContent).toContain('Drafts');
+  });
+
+  it('filters by every exact tag and fuzzy matches the remaining text in note bodies', () => {
+    const { options, searchFor } = setup();
+    searchFor('#ideas #reference wrte');
+    expect(options().map((option) => option.textContent)).toHaveLength(1);
+    expect(options()[0]?.textContent).toContain('Tagged writing');
+    searchFor('#ideas #missing wrte');
+    expect(options()).toHaveLength(0);
+  });
+
+  it('requires fuzzy body terms to match note words', () => {
+    const { fixture, options, searchFor } = setup();
+    fixture.componentRef.setInput('explorer', {
+      notes: [note('Body note', 'work', 'work', ['Ideas'])],
+      folders: [],
+      sort: 'recent',
+    });
+    fixture.componentRef.setInput('searchableNotes', [
+      { id: 'Body note', body: 'project to edit' },
+    ]);
+    searchFor('sent');
+    expect(options()).toHaveLength(0);
+    searchFor('wrte');
+    expect(options()).toHaveLength(0);
+    fixture.componentRef.setInput('searchableNotes', [{ id: 'Body note', body: 'write it' }]);
+    fixture.detectChanges();
+    expect(options()).toHaveLength(1);
+  });
+
+  it('matches tag names with spaces and keeps plain fuzzy title search', () => {
+    const { fixture, options, searchFor } = setup();
+    fixture.componentRef.setInput('explorer', {
+      notes: [note('Getting Started guide', 'work', 'work', ['Getting Started'])],
+      folders: [],
+      sort: 'recent',
+    });
+    fixture.componentRef.setInput('searchableNotes', [
+      { id: 'Getting Started guide', body: 'A guide with notes.' },
+    ]);
+    searchFor('#"getting started" gting');
+    expect(options()).toHaveLength(1);
+    searchFor('gting guide');
+    expect(options()).toHaveLength(1);
   });
 
   it('selects by keyboard and closes before emitting', () => {

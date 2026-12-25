@@ -44,7 +44,9 @@ import type {
   NoteSummary,
   Project,
   ProjectAction,
+  SearchableNote,
 } from './notes.types';
+import { formatTagQuery, parseTagQuery } from './features/tags/tag-query';
 
 type EditorAction =
   | { kind: 'new' }
@@ -107,6 +109,7 @@ export class App implements AfterViewInit, OnDestroy {
   private lastScrollSource: 'editor' | 'preview' = 'editor';
   private checkingFileRequest = false;
   private fileRequestChanged = false;
+  private openNotePending = false;
   private projectMenuPending = true;
   private unsubscribeImport?: () => void;
   private unsubscribeMoveNote?: () => void;
@@ -116,6 +119,7 @@ export class App implements AfterViewInit, OnDestroy {
   private saving = false;
   private editVersion = 0;
   private switching = false;
+  private loadingSearchableNotes = false;
   private pendingAction?: EditorAction;
   protected readonly projects = signal<Project[]>([]);
   protected readonly projectId = signal<string | undefined>(undefined);
@@ -134,6 +138,14 @@ export class App implements AfterViewInit, OnDestroy {
   protected readonly tagFilter = linkedSignal({
     source: this.projectId,
     computation: (): string | undefined => undefined,
+  });
+  protected readonly activeTag = computed(() => {
+    const { tags, text } = parseTagQuery(this.tagFilter() ?? '');
+    return tags.length === 1 && !text ? tags[0] : undefined;
+  });
+  protected readonly searchableNotes = linkedSignal({
+    source: this.projectId,
+    computation: (): SearchableNote[] | undefined => undefined,
   });
   protected readonly sidebarOpen = signal(false);
   protected readonly dirty = signal(false);
@@ -206,7 +218,7 @@ export class App implements AfterViewInit, OnDestroy {
     if (key === 'o' && this.unsubscribeOpenNote) {
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) this.showOpenNote();
+      if (!event.repeat) void this.showOpenNote();
       return;
     }
     if (key !== 'e' && key !== 'p') return;
@@ -363,6 +375,7 @@ export class App implements AfterViewInit, OnDestroy {
       this.importDialog().open ||
       this.projectDialog().open ||
       this.openNoteDialog().open ||
+      this.loadingSearchableNotes ||
       this.settingsDialog().open ||
       this.projectExplorer().actionOpen
     );
@@ -417,8 +430,7 @@ export class App implements AfterViewInit, OnDestroy {
       if (this.destroyed) return;
       this.projects.set(projects);
       this.projectId.set(lastProjectId);
-      await this.refreshExplorer();
-      if (this.explorer().notes.some(({ id }) => id === savedNoteId)) lastNoteId = savedNoteId;
+      lastNoteId = savedNoteId;
     } catch {
       this.error.set('Could not open the note library. Please restart the app to retry.');
     }
@@ -433,7 +445,7 @@ export class App implements AfterViewInit, OnDestroy {
       void this.offerFileRequest();
     });
     this.unsubscribeOpenNote = this.api.onOpenNoteRequested(() => {
-      this.showOpenNote();
+      void this.showOpenNote();
     });
     this.unsubscribeMoveNote = this.api.onMoveNoteRequested((noteId) => {
       if (this.busy) return;
@@ -441,6 +453,8 @@ export class App implements AfterViewInit, OnDestroy {
       const note = this.explorer().notes.find((entry) => entry.id === id);
       if (note) this.projectExplorer().showMove(note);
     });
+    await this.refreshExplorer();
+    if (!this.explorer().notes.some(({ id }) => id === lastNoteId)) lastNoteId = null;
     if (lastNoteId && !this.dirty() && !this.activeNoteId() && !this.busy) {
       await this.applyEditorAction({ kind: 'open', noteId: lastNoteId });
     } else {
@@ -482,8 +496,12 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   protected filterByTag(tag: string): void {
-    this.tagFilter.set(tag);
+    this.tagFilter.set(formatTagQuery(tag));
     this.explorerOpen.set(true);
+  }
+
+  protected updateTagFilter(query: string): void {
+    this.tagFilter.set(query);
   }
 
   private async offerFileRequest(): Promise<void> {
@@ -519,6 +537,10 @@ export class App implements AfterViewInit, OnDestroy {
     } finally {
       this.checkingFileRequest = false;
       if (this.fileRequestChanged) void this.offerFileRequest();
+      else if (this.openNotePending) {
+        this.openNotePending = false;
+        void this.showOpenNote();
+      }
     }
   }
 
@@ -566,8 +588,25 @@ export class App implements AfterViewInit, OnDestroy {
     this.requestEditorAction({ kind: 'new' });
   }
 
-  private showOpenNote(): void {
-    if (this.projectId() && !this.busy) this.openNoteDialog().show();
+  private async showOpenNote(): Promise<void> {
+    const projectId = this.projectId();
+    if (!projectId) return;
+    if (this.checkingFileRequest) {
+      this.openNotePending = true;
+      return;
+    }
+    if (this.busy) return;
+    this.loadingSearchableNotes = true;
+    try {
+      if (!this.searchableNotes() && this.api) {
+        this.searchableNotes.set(await this.api.getSearchableNotes(projectId));
+      }
+      if (projectId === this.projectId()) this.openNoteDialog().show();
+    } catch {
+      this.error.set('Could not search note content.');
+    } finally {
+      this.loadingSearchableNotes = false;
+    }
   }
 
   protected selectQuickOpenNote(noteId: string): void {
@@ -665,6 +704,7 @@ export class App implements AfterViewInit, OnDestroy {
         if (openedExplorer) this.explorer.set(openedExplorer);
         this.explorerOpen.set(true);
       } else if (action.kind === 'import' && note) {
+        this.searchableNotes.set(undefined);
         this.projectId.set(note.projectId);
         await this.refreshExplorer();
       }
@@ -705,6 +745,7 @@ export class App implements AfterViewInit, OnDestroy {
             }
           : { projectId, markdown, title: title ?? '' },
       );
+      if (note?.updatedAt !== result.updatedAt) this.searchableNotes.set(undefined);
       this.activeNote.set(result);
       this.title.set(result.title);
       this.dirty.set(this.editVersion !== editVersion);

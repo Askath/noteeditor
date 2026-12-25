@@ -57,7 +57,7 @@ test('launches the application without accessibility violations', async ({
   ).toBeLessThan(3);
   await expect(sidebar.getByRole('heading', { name: 'Recent files' })).toBeVisible();
   await expect(sidebar.getByRole('heading', { name: 'Most common tags' })).toBeVisible();
-  await expect(sidebar.getByText('Meeting notes')).toBeVisible();
+  await expect(sidebar.getByText('Welcome to Noteeditor')).toBeVisible();
   await expect(sidebar.getByText('Ideas')).toBeVisible();
   await expect(sidebar.getByRole('button', { name: 'New note' })).toHaveCount(0);
   const create = window.getByRole('toolbar').getByRole('button', { name: 'New note' });

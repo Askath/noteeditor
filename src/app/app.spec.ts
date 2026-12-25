@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EditorView } from '@codemirror/view';
 import type { WritableSignal } from '@angular/core';
+import type { Explorer } from './notes.types';
 import { App } from './app';
 
 describe('App', () => {
@@ -16,7 +17,7 @@ describe('App', () => {
     fixture.destroy();
   });
 
-  it('shows the sidebar without tags when the library is unavailable', () => {
+  it('shows the sidebar empty state when the library is unavailable', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -34,7 +35,7 @@ describe('App', () => {
     expect(sidebar?.querySelector('h1')?.textContent).toContain('Noteeditor');
     expect(sidebar?.textContent).toContain('Recent files');
     expect(sidebar?.textContent).toContain('Most common tags');
-    expect(sidebar?.textContent).toContain('Meeting notes');
+    expect(sidebar?.textContent).toContain('No recent files yet');
     expect(sidebar?.querySelector('app-tag-pill')).toBeNull();
     expect(sidebar?.querySelector('button[aria-label="New note"]')).toBeNull();
     expect(host.querySelector('[role=toolbar] button[aria-label="New note"]')).toBeTruthy();
@@ -66,6 +67,62 @@ describe('App', () => {
     expect(footer).toBeTruthy();
     expect(footer?.querySelector('[aria-controls=project-explorer]')).toBeTruthy();
     fixture.destroy();
+  });
+
+  it('handles Open Note requests during library startup', async () => {
+    let resolveExplorer!: (explorer: Explorer) => void;
+    let resolveImport!: (filename: string | null) => void;
+    let requestOpenNote: (() => void) | undefined;
+    const getExplorer = vi.fn(
+      () => new Promise<Explorer>((resolve) => (resolveExplorer = resolve)),
+    );
+    const peekImport = vi.fn(
+      () => new Promise<string | null>((resolve) => (resolveImport = resolve)),
+    );
+    vi.stubGlobal('electronAPI', {
+      isMac: false,
+      setMoveNoteEnabled: vi.fn().mockResolvedValue(undefined),
+      getProjects: vi.fn().mockResolvedValue({
+        projects: [{ id: 'default', name: 'Default project' }],
+        lastProjectId: 'default',
+        lastNoteId: null,
+      }),
+      getExplorer,
+      getSearchableNotes: vi.fn().mockResolvedValue([]),
+      takeProjectMenu: vi.fn().mockResolvedValue(null),
+      peekImport,
+      onProjectMenuAvailable: () => vi.fn(),
+      onImportAvailable: () => vi.fn(),
+      onOpenNoteRequested: (callback: () => void) => {
+        requestOpenNote = callback;
+        return vi.fn();
+      },
+      onMoveNoteRequested: () => vi.fn(),
+    });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector<HTMLDialogElement>(
+      'app-open-note-dialog dialog',
+    );
+    if (!dialog) throw new Error('Expected the Open Note dialog');
+    const showModal = vi.fn();
+    dialog.showModal = showModal;
+    try {
+      await vi.waitFor(() => {
+        expect(requestOpenNote).toBeTypeOf('function');
+      });
+      resolveExplorer({ notes: [], folders: [], sort: 'recent' });
+      await vi.waitFor(() => {
+        expect(peekImport).toHaveBeenCalledOnce();
+      });
+      requestOpenNote?.();
+      resolveImport(null);
+      await vi.waitFor(() => {
+        expect(showModal).toHaveBeenCalledOnce();
+      });
+    } finally {
+      fixture.destroy();
+    }
   });
 
   it('updates preview during continuous edits and stops updating when idle', () => {

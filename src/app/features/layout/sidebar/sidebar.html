@@ -26,11 +26,19 @@
         Recent files
       </h2>
       <ul class="mt-2 flex flex-col gap-1 text-sm">
-        @for (file of recentFiles; track file) {
-          <li class="flex items-center gap-3 rounded-lg px-4 py-3">
-            <app-icon class="h-5 w-5 shrink-0 text-muted" [icon]="faFileLines" />
-            <span class="min-w-0 break-words">{{ file }}</span>
+        @for (note of recentFiles(); track note.id) {
+          <li>
+            <button
+              type="button"
+              (click)="noteSelected.emit(note.id)"
+              class="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-4 py-2 text-left hover:bg-sidebar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <app-icon class="h-5 w-5 shrink-0 text-muted" [icon]="faFileLines" />
+              <span class="min-w-0 break-words">{{ note.title }}</span>
+            </button>
           </li>
+        } @empty {
+          <li class="px-4 py-2 text-sm text-muted">No recent files yet.</li>
         }
       </ul>
     </section>
@@ -46,7 +54,7 @@
           <li class="min-w-0 max-w-full">
             <button
               type="button"
-              [attr.aria-pressed]="activeTag()?.toLowerCase() === tag.key"
+              [attr.aria-pressed]="activeTag()?.normalize('NFC')?.toLowerCase() === tag.key"
               (click)="tagSelected.emit(tag.name)"
               class="min-h-6 max-w-full cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2"
             >

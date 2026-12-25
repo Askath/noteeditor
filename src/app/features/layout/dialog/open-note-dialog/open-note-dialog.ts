@@ -1,6 +1,7 @@
 import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
-import type { Explorer } from '../../../../notes.types';
+import type { Explorer, SearchableNote } from '../../../../notes.types';
 import { Dialog } from '../dialog';
+import { noteHasTags, parseTagQuery } from '../../../tags/tag-query';
 
 function matchRank(title: string, query: string): number {
   if (!query || title === query) return 0;
@@ -16,6 +17,17 @@ function matchRank(title: string, query: string): number {
   return 3;
 }
 
+function matchBodyRank(body: string, query: string): number {
+  const words = body.match(/[\p{L}\p{N}]+/gu) ?? [];
+  let rank = 0;
+  for (const term of query.split(' ')) {
+    const matches = words.map((word) => matchRank(word, term)).filter((wordRank) => wordRank >= 0);
+    if (!matches.length) return -1;
+    rank += Math.min(...matches);
+  }
+  return rank;
+}
+
 @Component({
   selector: 'app-open-note-dialog',
   imports: [Dialog],
@@ -24,12 +36,16 @@ function matchRank(title: string, query: string): number {
 export class OpenNoteDialog {
   readonly projectId = input<string>();
   readonly explorer = input.required<Explorer>();
+  readonly searchableNotes = input<readonly SearchableNote[]>([]);
   readonly selected = output<string>();
   readonly canceled = output();
   private readonly dialog = viewChild.required(Dialog);
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   protected readonly query = signal('');
   protected readonly activeIndex = signal(0);
+  private readonly searchableBodies = computed(
+    () => new Map(this.searchableNotes().map(({ id, body }) => [id, body])),
+  );
 
   protected readonly notes = computed(() =>
     this.explorer().notes.filter((note) => note.projectId === this.projectId()),
@@ -40,9 +56,19 @@ export class OpenNoteDialog {
   );
 
   protected readonly results = computed(() => {
-    const query = this.query().trim().normalize('NFC').toLowerCase();
+    const parsed = parseTagQuery(this.query());
+    const query = parsed.text.normalize('NFC').toLowerCase();
+    const searchableNotes = this.searchableBodies();
     return this.notes()
-      .map((note) => ({ note, rank: matchRank(note.title.normalize('NFC').toLowerCase(), query) }))
+      .filter((note) => noteHasTags(note.tags, parsed.tags))
+      .map((note) => {
+        if (!query) return { note, rank: 0 };
+        const titleRank = matchRank(note.title.normalize('NFC').toLowerCase(), query);
+        if (titleRank >= 0) return { note, rank: titleRank };
+        const body = (searchableNotes.get(note.id) ?? '').normalize('NFC').toLowerCase();
+        const bodyRank = matchBodyRank(body, query);
+        return { note, rank: bodyRank < 0 ? -1 : bodyRank + 4 };
+      })
       .filter(({ rank }) => rank >= 0)
       .sort((a, b) => a.rank - b.rank)
       .map(({ note }) => ({

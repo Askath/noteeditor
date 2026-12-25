@@ -65,6 +65,29 @@
     <p role="alert" class="px-2 py-1 text-sm text-danger">{{ error() }}</p>
   }
 
+  <div class="mb-2 flex flex-wrap items-center gap-2 px-2 text-sm">
+    <label class="sr-only" for="explorer-tag-search">Search tags</label>
+    <input
+      #tagSearch
+      id="explorer-tag-search"
+      type="search"
+      aria-label="Search tags"
+      placeholder="#tag1 #tag2"
+      [value]="tagFilter() ?? ''"
+      (input)="updateTagFilter(tagSearch.value)"
+      class="min-w-0 flex-1 rounded border border-line bg-canvas px-2 py-1.5 text-sm focus-visible:outline-2"
+    />
+    @if (queryTags().length) {
+      <button
+        type="button"
+        aria-label="Clear tag filter"
+        (click)="clearTagFilter()"
+        class="min-h-6 cursor-pointer rounded px-2 text-ink hover:bg-surface focus-visible:outline-2"
+      >
+        Clear
+      </button>
+    }
+  </div>
   <button
     #rootButton
     type="button"
@@ -80,18 +103,7 @@
     <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.openFolder }" />
     Project root
   </button>
-  @if (tagFilter(); as tag) {
-    <div class="mb-2 flex flex-wrap items-center gap-2 px-2 text-sm">
-      <app-tag-pill [name]="tag" />
-      <button
-        type="button"
-        aria-label="Clear tag filter"
-        (click)="clearTagFilter()"
-        class="min-h-6 cursor-pointer rounded px-2 text-ink hover:bg-surface focus-visible:outline-2"
-      >
-        Clear
-      </button>
-    </div>
+  @if (queryTags().length) {
     @if (notesByFolder().get(null)?.length) {
       <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
     } @else {
@@ -106,7 +118,10 @@
 
 <ng-template #branch let-parentId>
   <ul class="space-y-1">
-    @for (folder of tagFilter() ? [] : (foldersByParent().get(parentId) ?? []); track folder.id) {
+    @for (
+      folder of queryTags().length ? [] : (foldersByParent().get(parentId) ?? []);
+      track folder.id
+    ) {
       <li>
         <button
           type="button"
@@ -141,7 +156,7 @@
       <li>
         <button
           type="button"
-          [draggable]="!tagFilter()"
+          [draggable]="!queryTags().length"
           [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
           (click)="noteSelected.emit(note.id)"
           (contextmenu)="showNoteContextMenu($event, note.id)"
