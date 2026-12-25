@@ -5,6 +5,14 @@
   Write in plain text and watch your checklists, code and diagrams take shape beside it.
 </p>
 
+<table>
+  <tr>
+    <td><img width="3190" height="1888" alt="grafik" src="https://github.com/user-attachments/assets/181131b0-b0d2-4578-baa1-b189340586f2"/></td>
+    <td><img width="3190" height="1888" alt="grafik" src="https://github.com/user-attachments/assets/d4ed4018-9aff-42cc-90db-47ea6b8741f1" /></td>
+  </tr>
+</table>
+
+
 <p align="center">
   <a href="https://github.com/Askath/noteeditor/releases"><strong>Download for Mac (Apple silicon)</strong></a>
   &nbsp;·&nbsp;
@@ -13,13 +21,3 @@
   <a href="docs/site/shortcuts.md">Keyboard shortcuts</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/images/noteeditor-dark.png">
-  <img src=".github/images/noteeditor-light.png" alt="Noteeditor showing a photo walk checklist and Mermaid route diagram beside their Markdown source" width="100%">
-</picture>
-
-## Three shortcuts to try
-
-- **`/`** on an empty line opens a menu of [Markdown blocks](docs/site/markdown.md).
-- **⌘P** opens a [live preview](docs/site/preview.md) that scrolls with your draft.
-- **⌘O** [searches your project](docs/site/search.md) by title, tag or a phrase you remember.
