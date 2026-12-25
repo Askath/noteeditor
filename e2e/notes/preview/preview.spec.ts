@@ -109,6 +109,7 @@ test('synchronizes scrolling by matching Markdown blocks in both directions', as
   window,
   editorPage,
 }, testInfo) => {
+  test.slow(); // Render the long fixture twice and verify both directions after reflow.
   const editor = editorPage.editor;
   const editorScroller = window.locator('.cm-scroller');
   const preview = window.getByRole('region', { name: 'Markdown preview' });

@@ -164,6 +164,7 @@ test('keeps the active option visible across virtual pages in both themes', asyn
   app,
   editorPage,
 }, testInfo) => {
+  test.slow(); // Seed 99 notes and navigate both virtual lists with real key presses.
   await expect(editorPage.project).toHaveText('Default project');
   await window.evaluate(async () => {
     for (let i = 0; i < 99; i++)

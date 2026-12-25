@@ -92,8 +92,13 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
     if (theme === 'light')
       await window.getByRole('button', { name: 'Dark mode', exact: true }).click();
     await expect(window.locator('html')).toHaveAttribute('data-theme', theme);
-    const border = await tagSearch.evaluate((input) => getComputedStyle(input).border);
-    await expect(clear).toHaveCSS('border', border);
+    // The search input takes the accent on focus. Clear retains its neutral border.
+    await tagSearch.focus();
+    await expect(clear).toHaveCSS('border-width', '1px');
+    await expect(clear).toHaveCSS('border-style', 'solid');
+    await expect(clear).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+    const border = await clear.evaluate((button) => getComputedStyle(button).border);
+    await expect(tagSearch).not.toHaveCSS('border', border);
     await clear.hover();
     await expect(clear).toHaveCSS('border', border);
     await tagSearch.press('Tab');
