@@ -132,3 +132,31 @@ describe('App', () => {
     }
   });
 });
+
+it('announces independent failures without taking editor focus', async () => {
+  TestBed.overrideProvider(ELECTRON_API, {
+    useValue: {
+      getEditorPreferences: vi.fn().mockRejectedValue(new Error('Unavailable')),
+      saveEditorPreferences: vi.fn().mockRejectedValue(new Error('Read only')),
+    },
+  });
+  const fixture = TestBed.createComponent(App);
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  const editor = host.querySelector<HTMLElement>('.cm-content');
+  editor?.focus();
+  host.querySelector<HTMLButtonElement>('[aria-label="Dark mode"]')?.click();
+  await vi.waitFor(() => {
+    fixture.detectChanges();
+    expect(host.querySelector('[role=status]')?.textContent).toContain(
+      'Could not load editor settings',
+    );
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('Could not save theme');
+  });
+  expect(document.activeElement).toBe(editor);
+  host.querySelector<HTMLButtonElement>('[aria-label="Dismiss error"]')?.click();
+  fixture.detectChanges();
+  expect(host.querySelector('[role=alert]')).toBeNull();
+  expect(host.querySelector('[role=status]')).toBeTruthy();
+  fixture.destroy();
+});
