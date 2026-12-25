@@ -5,16 +5,16 @@
 - `src/main.ts` bootstraps the Angular application. Components, routes, and configuration live in `src/app/`.
 - Group Angular feature components under `src/app/features/<feature>/`. Layout components live in `features/layout/`; composed save and unsaved dialogs live under `features/layout/dialog/`.
 - Keep component templates and styles beside their TypeScript files. Global styles live in `src/styles.css`.
-- Place static assets in `public/` and project specifications in `docs/spec.md`. Electron's main process starts in `electron/main/index.js`.
+- Place static assets in `public/` and project specifications in `docs/spec/spec.md`. Electron's main process starts in `electron/main/index.js`.
 - Keep unit tests beside their source files using the `*.spec.ts` suffix.
 - Group Electron E2E tests by feature under `e2e/`, such as `layout/sidebar/` and `notes/save/`.
 - Reuse `e2e/fixtures.ts` for isolated Electron setup and teardown, `e2e/pages/` for shared page locators, and `e2e/utils/` for shared test utilities. Use the accessibility helper for Electron axe scans.
-- Check `spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
+- Check `docs/spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
 - NEVER edit the spec file
 
 ## Architecture
 
-See `spec/architecture.md` for the target architecture. The app is macOS-first and uses Angular in Electron. Planned features are not necessarily implemented yet.
+See `docs/spec/architecture.md` for the target architecture. The app is macOS-first and uses Angular in Electron. Planned features are not necessarily implemented yet.
 
 - Use CodeMirror 6 for Markdown editing and the unified remark/rehype pipeline for sanitized previews. Save the original Markdown, not rendered HTML.
 - SQLite is the authoritative store; FTS5 provides derived search. Store attachment metadata in SQLite and attachment files in the app library.

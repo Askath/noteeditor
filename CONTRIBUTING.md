@@ -1,7 +1,7 @@
 # Contributing
 
 Thanks for contributing to Noteeditor. Check the existing issues and the requirements in
-[`spec/`](spec/) before starting. The [architecture document](docs/architecture.md) describes the
+[`docs/spec/`](docs/spec/) before starting. The [architecture document](docs/spec/architecture.md) describes the
 target design; planned features may not be implemented yet.
 
 ## Getting started
@@ -14,7 +14,7 @@ pnpm install
 ```
 
 Create a branch for your change. For work that needs a plan, write it as a Markdown file in
-`docs/` so others can review it.
+`docs/spec/` so others can review it.
 
 ```sh
 git checkout -b your-branch-name
@@ -60,3 +60,14 @@ All tests must pass before code is approved. Report any existing failures in you
    `feat(editor): add note title` or `fix: correct startup path`.
 4. Open a pull request describing the change, linking relevant issues, and listing the checks run.
    Include screenshots for visible UI changes.
+
+## Documentation
+
+Use the docmd CLI (0.10.3) from the repository root. Each serve command builds its own site before starting the server.
+
+| Site           | Source       | Build              | Serve              | Output        |
+| -------------- | ------------ | ------------------ | ------------------ | ------------- |
+| Public guide   | `docs/site/` | `pnpm build-docs`  | `pnpm serve-docs`  | `guide-site/` |
+| Internal specs | `docs/spec/` | `pnpm build-specs` | `pnpm serve-specs` | `spec-site/`  |
+
+Publish only `guide-site/`. The legacy `site/` directory may contain old internal pages.

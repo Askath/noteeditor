@@ -1,51 +1,43 @@
 {
-  "title": "My Documentation",
-  "url": "https://docs.myproject.com",
-  "src": "docs",
-  "out": "site",
+  "title": "Noteeditor",
+  "src": "docs/site",
+  "out": "guide-site",
   "engine": "js",
   "layout": {
-    "spa": true,
-    "header": {
-      "enabled": true
-    },
-    "sidebar": {
-      "collapsible": true,
-      "defaultCollapsed": false
-    },
-    "optionsMenu": {
-      "position": "sidebar-top",
-      "components": {
-        "search": true,
-        "themeSwitch": true
-      }
-    },
-    "footer": {
-      "style": "minimal",
-      "content": "© 2026 My Project.",
-      "branding": true
-    }
+    "spa": false,
+    "optionsMenu": { "position": "header", "components": { "search": true, "themeSwitch": true } }
   },
-  "theme": {
-    "name": "default",
-    "appearance": "system",
-    "codeHighlight": true
-  },
-  "minify": true,
-  "autoTitleFromH1": true,
-  "copyCode": true,
-  "pageNavigation": true,
-  "plugins": {
-    "ai": {
-      "assistant": true,
-      "projectId": ""
+  "theme": { "appearance": "light", "customCss": ["/assets/css/guide.css"] },
+  "plugins": { "ai": false, "search": {} },
+  "navigation": [
+    { "title": "User guide", "path": "/", "icon": "book-open" },
+    {
+      "title": "Get started",
+      "children": [
+        { "title": "Your first note", "path": "/first-note" },
+        { "title": "Import Markdown", "path": "/import" }
+      ]
     },
-    "git": {
-      "commitHistory": true,
-      "maxCommits": 5
+    {
+      "title": "Write",
+      "children": [
+        { "title": "Markdown basics", "path": "/markdown" },
+        { "title": "Preview and diagrams", "path": "/preview" }
+      ]
     },
-    "seo": {
-      "defaultDescription": "Documentation built with docmd."
+    {
+      "title": "Organize",
+      "children": [
+        { "title": "Projects and folders", "path": "/projects" },
+        { "title": "Tags and search", "path": "/search" }
+      ]
+    },
+    {
+      "title": "Reference",
+      "children": [
+        { "title": "Keyboard shortcuts", "path": "/shortcuts" },
+        { "title": "Editor settings", "path": "/settings" }
+      ]
     }
-  }
+  ]
 }

@@ -8,6 +8,8 @@
     "electron": "ng build && electron . --no-sandbox",
     "build-docs": "docmd build",
     "serve-docs": "docmd serve",
+    "build-specs": "docmd build -c docmd.spec.json",
+    "serve-specs": "docmd serve -c docmd.spec.json -p 3001",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "package": "pnpm build && electron-builder --dir --mac --arm64",

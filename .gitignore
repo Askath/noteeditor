@@ -54,4 +54,6 @@ Thumbs.db
 .codex
 .vscode
 .docmd/
-site
+/site/
+/spec-site/
+/guide-site/

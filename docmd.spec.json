@@ -1,0 +1,8 @@
+{
+  "title": "Noteeditor specs",
+  "src": "docs/spec",
+  "out": "spec-site",
+  "engine": "js",
+  "autoTitleFromH1": true,
+  "plugins": { "ai": false, "search": {} }
+}

@@ -1,0 +1,25 @@
+body:has(#noteeditor-for-mac) .main-content h1 {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+#noteeditor-for-mac + p {
+  max-width: 58ch;
+  font-size: 1.15rem;
+  line-height: 1.65;
+}
+
+.main-content a.docmd-button {
+  display: inline-block;
+  margin: 0.5rem 1rem 0.5rem 0;
+  padding: 0.65rem 1rem;
+  border-radius: 0.6rem;
+  background: #4540b0;
+  color: white;
+  text-decoration: none;
+}
+
+.main-content a.docmd-button:hover {
+  background: #322c90;
+}

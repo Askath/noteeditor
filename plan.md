@@ -1,6 +1,6 @@
 # Search optimization and modular storage
 
-**Status** — Implemented. See [search measurements](docs/performance.md) and the [benchmark commands](README.md#search-performance). The completed refactoring plan follows this section.
+**Status** — Implemented. See [search measurements](docs/spec/performance.md). The completed refactoring plan follows this section.
 
 ## Architecture
 
@@ -58,7 +58,7 @@ The original benchmark used 10,000 generated notes plus three samples. Its body 
 
 ## Implementation and verification
 
-Write focused tests before each implementation step. Preserve existing uncommitted changes and leave `docs/spec.md` untouched.
+Write focused tests before each implementation step. Preserve existing uncommitted changes and leave `docs/spec/spec.md` untouched.
 
 1. [x] Create the benchmark script and capture baseline measurements.
 2. [x] Separate the note library API from native Electron operations. Define shared behavioral tests for storage adapters.
@@ -66,11 +66,11 @@ Write focused tests before each implementation step. Preserve existing uncommitt
 4. [x] Integrate asynchronous Angular search. Test ranking, exact tags, rapid typing, stale responses, errors and unsaved drafts.
 5. [x] Add virtual scrolling. Test keyboard navigation beyond the viewport, focus and screen reader behavior. Review screenshots and axe results in both themes.
 6. [x] Run Angular, storage and Electron tests, ESLint, Prettier and the production build. Repeat benchmarks and investigate missed targets. If broad queries block Electron's main thread, move search to a read-only worker.
-7. [x] Document before-and-after results in `docs/performance.md`. After implementation, create the PostgreSQL checklist below using the actual API and module names.
+7. [x] Document before-and-after results in `docs/spec/performance.md`. After implementation, create the PostgreSQL checklist below using the actual API and module names.
 
 ## Future PostgreSQL migration checklist
 
-See [PostgreSQL migration checklist](docs/postgresql-todo.md).
+See [PostgreSQL migration checklist](docs/spec/postgresql-todo.md).
 
 ---
 
