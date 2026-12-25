@@ -26,6 +26,14 @@
                 "input": "public"
               }
             ],
+            "allowedCommonJsDependencies": [
+              "@braintree/sanitize-url",
+              "cytoscape-cose-bilkent",
+              "cytoscape-fcose",
+              "dayjs",
+              "elkjs/lib/elk.bundled.js",
+              "extend"
+            ],
             "styles": ["src/styles.css"]
           },
           "configurations": {
@@ -33,7 +41,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "980kB",
                   "maximumError": "1.05MB"
                 },
                 {

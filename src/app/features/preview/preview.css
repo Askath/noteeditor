@@ -2,24 +2,22 @@
   outline: none;
 }
 
-:host ::ng-deep .preview p,
-:host ::ng-deep .preview pre,
-:host ::ng-deep .preview ul,
-:host ::ng-deep .preview ol,
-:host ::ng-deep .preview table {
+:host ::ng-deep .preview :is(p, pre, ul, ol, table) {
   margin: 0.75em 0;
 }
 :host ::ng-deep .preview ul {
   list-style: disc;
-  padding-left: 1.5em;
 }
 :host ::ng-deep .preview ol {
   list-style: decimal;
+}
+:host ::ng-deep .preview :is(ul, ol) {
   padding-left: 1.5em;
 }
 :host ::ng-deep .preview a {
   color: var(--link);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 :host ::ng-deep .preview pre {
   overflow: auto;
@@ -34,28 +32,22 @@
 }
 :host ::ng-deep .preview pre.code-block code {
   background: transparent;
-  font-family: Menlo, Monaco, monospace;
   font-size: 0.875rem;
 }
 :host ::ng-deep .preview pre.code-block:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-:host ::ng-deep .preview .hljs-comment,
-:host ::ng-deep .preview .hljs-quote {
+:host ::ng-deep .preview :is(.hljs-comment, .hljs-quote) {
   color: var(--muted);
 }
-:host ::ng-deep .preview .hljs-keyword,
-:host ::ng-deep .preview .hljs-selector-tag,
-:host ::ng-deep .preview .hljs-literal {
+:host ::ng-deep .preview :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal) {
   color: var(--syntax-keyword);
 }
-:host ::ng-deep .preview .hljs-string,
-:host ::ng-deep .preview .hljs-attr {
+:host ::ng-deep .preview :is(.hljs-string, .hljs-attr) {
   color: var(--syntax-string);
 }
-:host ::ng-deep .preview .hljs-number,
-:host ::ng-deep .preview .hljs-built_in {
+:host ::ng-deep .preview :is(.hljs-number, .hljs-built_in) {
   color: var(--syntax-number);
 }
 :host ::ng-deep .preview .mermaid-diagram {
@@ -110,10 +102,9 @@
     accent-color: auto;
   }
 }
-:host ::ng-deep .preview th,
-:host ::ng-deep .preview td {
+:host ::ng-deep .preview :is(th, td) {
   border: 1px solid var(--line);
-  padding: 0.25em 0.5em;
+  padding: 0.6em 0.8em;
 }
 
 :host {
@@ -176,9 +167,6 @@
   background: var(--surface);
   text-align: left;
 }
-:host ::ng-deep .preview :is(th, td) {
-  padding: 0.6em 0.8em;
-}
 :host ::ng-deep .preview img {
   max-width: 100%;
   height: auto;
@@ -191,9 +179,6 @@
 }
 :host ::ng-deep .preview li {
   margin-block: 0.3em;
-}
-:host ::ng-deep .preview a {
-  text-underline-offset: 0.2em;
 }
 
 :host ::ng-deep .preview pre.front-matter {
