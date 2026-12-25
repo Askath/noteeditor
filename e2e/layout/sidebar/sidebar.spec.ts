@@ -132,3 +132,33 @@ test('keeps the sidebar toggle clear of the note title while animating', async (
     });
   }
 });
+
+test('shows sidebar hover feedback distinct from keyboard focus in both themes', async ({
+  window,
+  editorPage,
+}) => {
+  const toggle = editorPage.sidebarToggle;
+  await window.emulateMedia({ reducedMotion: 'reduce' });
+  const settings = window.getByRole('button', { name: 'Settings', exact: true });
+  for (const theme of ['dark', 'light']) {
+    await expect(window.locator('html')).toHaveAttribute('data-theme', theme);
+    for (const button of [toggle, settings, toggle]) {
+      await button.hover();
+      const background = await window
+        .locator(
+          button === settings || (await toggle.getAttribute('aria-expanded')) === 'true'
+            ? 'app-sidebar'
+            : 'body',
+        )
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      await expect(button).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(button).not.toHaveCSS('background-color', background);
+      await button.press('Tab');
+      await window.keyboard.press('Shift+Tab');
+      await expect(button).toBeFocused();
+      await expect(button).toHaveCSS('outline-width', '2px');
+      if (button === toggle) await button.press('Enter');
+    }
+    if (theme === 'dark') await window.getByRole('button', { name: 'Dark mode' }).click();
+  }
+});

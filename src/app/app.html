@@ -21,14 +21,10 @@
     aria-controls="sidebar"
     [attr.aria-expanded]="sidebarOpen()"
     (click)="sidebarOpen.set(!sidebarOpen())"
-    class="absolute left-2 top-3 z-10 rounded p-1.5 transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2"
+    class="absolute left-2 top-3 z-10 rounded p-1.5 transition-[color] duration-200 motion-reduce:transition-none hover:bg-ink/15 focus-visible:outline-2 focus-visible:outline-offset-2"
     [class.top-15]="isMac"
     [class.text-muted]="!sidebarOpen()"
-    [class.hover:bg-surface]="!sidebarOpen()"
-    [class.focus-visible:outline-gray-900]="!sidebarOpen()"
     [class.text-ink]="sidebarOpen()"
-    [class.hover:bg-sidebar]="sidebarOpen()"
-    [class.focus-visible:outline-white]="sidebarOpen()"
   >
     <app-icon class="h-5 w-5" [icon]="faBars" />
   </button>
