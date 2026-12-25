@@ -65,12 +65,13 @@ export class App implements AfterViewInit {
   private readonly importDialog = viewChild.required(ImportDialog);
   private readonly settingsDialog = viewChild.required(SettingsDialog);
   private readonly openNoteDialog = viewChild<OpenNoteDialog>('quickOpen');
+  private initialSearch='';
   private readonly openRequested = signal(false);
   private readonly showWhenReady = effect(() => {
     const dialog = this.openNoteDialog();
     if (dialog && this.openRequested()) {
       this.openRequested.set(false);
-      dialog.show();
+      dialog.show(this.initialSearch);
     }
   });
   protected readonly projectDialog = viewChild.required(ProjectDialog);
@@ -180,6 +181,14 @@ export class App implements AfterViewInit {
     const modifier = this.isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
     if (!modifier || event.altKey || event.shiftKey) return;
     const key = event.key.toLowerCase();
+    if(['k','n',','].includes(key) && !event.repeat && !this.busy){
+      event.preventDefault();
+      event.stopPropagation();
+      if(key==='k')this.showOpenNote('> ');
+      else if(key==='n')this.requestNewNote();
+      else void this.showSettings();
+      return;
+    }
     if (key === 'o' && this.library.projectId()) {
       event.preventDefault();
       event.stopPropagation();
@@ -322,8 +331,26 @@ export class App implements AfterViewInit {
     this.requestEditorAction({ kind: 'new' });
   }
 
-  protected showOpenNote(): void {
+  protected runCommand(command:string):void{
+    switch(command){
+      case 'new': this.requestNewNote();return;
+      case 'save': this.requestSave();return;
+      case 'move': this.moveCurrent();return;
+      case 'favorite': this.toggleFavorite();break;
+      case 'split': case 'preview': case 'editor': this.viewMode.set(command);break;
+      case 'sidebar': this.sidebarOpen.update(open=>!open);break;
+      case 'explorer': this.explorerOpen.update(open=>!open);break;
+      case 'folder': this.createFolder();return;
+      case 'open': this.projectDialog().show('open');return;
+      case 'project': this.projectDialog().show('new');return;
+      case 'theme': void this.toggleTheme();break;
+      case 'settings': void this.showSettings();return;
+    }
+    void this.offerFileRequest();
+  }
+  protected showOpenNote(initial=''): void {
     if (!this.library.projectId() || this.native.deferOpen() || this.busy) return;
+    this.initialSearch=initial;
     this.openRequested.set(true);
   }
 

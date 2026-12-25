@@ -20,3 +20,7 @@ Working branch `feat/notebooks-redesign` starts at `4505af6`. The six source PRs
 ## Workspace checkpoint
 
 Added the two Notebooks palettes, local fonts and icons, folder filters, favorites, excerpts, zoom and pane controls, and live status information. Existing SQLite note content stays unchanged. New windows request 1360 × 860, with the original 800 × 600 minimum. Testing remains paused until the PR is open.
+
+## Editing checkpoint
+
+Global search accepts `>` for commands and Ctrl/Cmd+K opens commands directly. Added selection-only formatting with Alt+1 through Alt+6 and a front matter fold. The app still saves the Markdown source.

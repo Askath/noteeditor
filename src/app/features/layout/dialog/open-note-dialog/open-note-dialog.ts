@@ -30,6 +30,18 @@ import { rankNotes } from '../../../notes/note-search';
   templateUrl: './open-note-dialog.html',
 })
 export class OpenNoteDialog {
+  readonly command=output<string>();
+  readonly hasNote=input(false);
+  protected readonly commanding=computed(()=>this.query().trimStart().startsWith('>'));
+  private readonly commands=[
+    ['new','Create note','Ctrl / ⌘ N'],['save','Save note','Ctrl / ⌘ S'],
+    ['move','Move note to folder',''],['favorite','Toggle favorite',''],
+    ['split','Side-by-side view',''],['preview','Preview only',''],['editor','Editor only',''],
+    ['sidebar','Toggle sidebar',''],['explorer','Toggle note list',''],
+    ['folder','New folder',''],['open','Open project',''],['project','New project',''],
+    ['theme','Switch theme',''],['settings','Open settings','Ctrl / ⌘ ,']
+  ].map(([id,title,shortcut])=>({id,title,shortcut,notebookId:''}));
+
   readonly projectId = input<string>();
   readonly explorer = input.required<Explorer>();
   private readonly library = inject(NOTE_LIBRARY);
@@ -86,14 +98,18 @@ export class OpenNoteDialog {
 
   protected readonly paths = computed(() => folderPaths(groupFolders(this.explorer().folders)));
 
-  protected readonly results = computed(() => rankNotes(this.notes(), this.hits(), this.query()));
+  protected readonly results = computed(() => {
+    if(!this.commanding())return rankNotes(this.notes(), this.hits(), this.query());
+    const words=this.query().trimStart().slice(1).trim().toLowerCase().split(/\s+/);
+    return this.commands.filter(c=> (this.hasNote() || !['move','favorite'].includes(c.id)) && words.every(w=>c.title.toLowerCase().includes(w)));
+  });
 
   get open(): boolean {
     return this.dialog().open;
   }
 
-  show(): void {
-    this.updateQuery('');
+  show(initial=''): void {
+    this.updateQuery(initial);
     this.dialog().show();
     this.viewport()?.checkViewportSize();
     this.search().nativeElement.focus();
@@ -107,6 +123,7 @@ export class OpenNoteDialog {
     this.query.set(query);
     this.requestedIndex.set(0);
     const projectId = this.projectId();
+    if(this.commanding())return;
     const text = parseTagQuery(query).text;
     if (!projectId || !text || !this.library) return;
     const generation = this.generation;
@@ -132,7 +149,8 @@ export class OpenNoteDialog {
   protected choose(id: string): void {
     this.stopSearch();
     this.dialog().close();
-    this.selected.emit(id);
+    if(this.commanding())this.command.emit(id);
+    else this.selected.emit(id);
   }
 
   protected cancel(): void {

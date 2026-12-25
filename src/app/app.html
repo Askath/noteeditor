@@ -103,7 +103,7 @@
 />
 @defer (on immediate) {
   <app-open-note-dialog
-    #quickOpen
+    #quickOpen [hasNote]="!!session.id()" (command)="runCommand($event)"
     [projectId]="library.projectId()"
     [explorer]="library.explorer()"
     (selected)="selectQuickOpenNote($event)"

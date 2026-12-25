@@ -1,3 +1,4 @@
+import { selectionTools } from './selection-tools';
 import {
   AfterViewInit,
   Component,
@@ -285,6 +286,7 @@ export class Editor implements AfterViewInit, OnDestroy {
       extensions: [
         basicSetup,
         markdown(),
+        selectionTools,
         slashCommands,
         this.themeCompartment.of(resolveTheme(this.preferences().theme).editor),
         this.editable.of(EditorView.editable.of(true)),
