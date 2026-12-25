@@ -47,9 +47,8 @@ try to take screenshots to verify your work
 
 The Angular unit test builder uses Vitest. Add focused `*.spec.ts` tests for behavior changes and run `pnpm test`. No coverage threshold is configured. Check accessibility against WCAG AA and AXE requirements below.
 
-Also add playwright and axe tests for new requirements.
-all tests have to pass before code can be approved
-
+Also add playwright and axe tests for new behaviour feature requirements. Not needed for smallest changes
+do not execute all Tests, ONLY those directly related and impacted
 run eslint and prettier after work
 
 ## Commit & Pull Request Guidelines
