@@ -107,3 +107,18 @@ app-root dialog:has(#open-note-search){width:min(590px,90vw);padding:20px}
 app-root #open-note-results button[aria-selected=true]{background:var(--wash);color:var(--accent);box-shadow:none}
 #open-note-results button>span:first-child{font-weight:550}
 @media (prefers-reduced-motion:reduce){app-root *,app-root *::after,app-root *::before{transition-duration:0s!important;animation-duration:0s!important}}
+dialog:has(#settings-title){width:min(780px,94vw);padding:0}
+app-settings-dialog form{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto 1fr auto auto;min-height:min(480px,85vh);background:linear-gradient(to right,var(--sidebar) 190px,var(--surface) 190px)}
+#settings-title{grid-column:1;grid-row:1;padding:24px 20px 10px}
+app-settings-dialog [role=group]{grid-column:1;grid-row:2/5;flex-direction:column;border:none;padding:0 12px;gap:4px}
+app-settings-dialog [role=group] button{text-align:left;font-size:14px;padding:9px 11px;color:var(--body-text);font-weight:500}
+app-settings-dialog [role=group] button[aria-pressed=true]{color:var(--accent);background:var(--wash);text-decoration:none}
+app-settings-dialog form>section{grid-column:2;grid-row:1/3;padding:24px;margin:0}
+app-settings-dialog form>section h3{font-size:18px;margin-bottom:16px}
+app-settings-dialog form>div:last-child,app-settings-dialog form>p{grid-column:2;padding:0 24px 20px}
+app-settings-dialog .theme-card{overflow:hidden;font-size:13px}
+app-settings-dialog .theme-card .text-2xl{font-weight:700;color:var(--accent);font-size:36px;padding:20px 0}
+@media(max-width:850px){app-settings-dialog form{grid-template-columns:150px minmax(0,1fr);background:linear-gradient(to right,var(--sidebar) 150px,var(--surface) 150px)}}
+.notes.mac-inset > aside{padding-top:30px}
+app-settings-dialog dialog:has(#settings-title){padding:0;min-width:min(620px,95vw)}
+app-root .notes:not(.w-0){border-right:var(--edge)}

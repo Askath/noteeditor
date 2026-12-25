@@ -6,7 +6,7 @@
  (leave)="explorer.dropTarget.set(undefined)" (dropped)="explorer.dropNote($event.event,$event.id)"
  (projects)="projectDialog().show('open')" (tagSelected)="filterByTag($event)" (sectionSelected)="selectSection($event)"
  (search)="showOpenNote()" (addFolder)="createFolder()" (settingsRequested)="showSettings()" (noteSelected)="requestOpenNote($event)" />
-    <app-project-explorer #explorer class="notes"
+    <app-project-explorer #explorer class="notes" [class.mac-inset]="isMac && !sidebarOpen()"
       [flat]="sidebarOpen()" [scope]="section()" [scopeTitle]="scopeTitle()" [favorites]="favoriteIds()"
       (newNote)="requestNewNote()" (folderCreated)="selectSection($event)"
       id="project-explorer"

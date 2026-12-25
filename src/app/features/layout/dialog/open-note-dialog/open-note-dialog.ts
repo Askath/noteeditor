@@ -98,7 +98,7 @@ export class OpenNoteDialog {
 
   protected readonly paths = computed(() => folderPaths(groupFolders(this.explorer().folders)));
 
-  protected readonly results = computed(() => {
+  protected readonly results = computed<{id:string;title:string;notebookId:string;shortcut?:string}[]>(() => {
     if(!this.commanding())return rankNotes(this.notes(), this.hits(), this.query());
     const words=this.query().trimStart().slice(1).trim().toLowerCase().split(/\s+/);
     return this.commands.filter(c=> (this.hasNote() || !['move','favorite'].includes(c.id)) && words.every(w=>c.title.toLowerCase().includes(w)));

@@ -24,3 +24,7 @@ Added the two Notebooks palettes, local fonts and icons, folder filters, favorit
 ## Editing checkpoint
 
 Global search accepts `>` for commands and Ctrl/Cmd+K opens commands directly. Added selection-only formatting with Alt+1 through Alt+6 and a front matter fold. The app still saves the Markdown source.
+
+## Settings checkpoint
+
+Custom CSS uses a local, device-specific stylesheet. Settings can load and export a CSS file, and View → Disable Custom CSS is available outside the workspace. The editor keeps user font choices and theme IDs. The new settings panel lists shortcuts alongside appearance controls.
