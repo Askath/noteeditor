@@ -6,8 +6,7 @@
         #fontPage
         type="button"
         [attr.aria-pressed]="page() === 'font'"
-        [class.bg-surface]="page() === 'font'"
-        class="rounded px-3 py-1.5 hover:bg-surface focus-visible:outline-2"
+        class="cursor-pointer rounded px-3 py-1.5 aria-pressed:bg-accent aria-pressed:text-on-accent hover:bg-ink/15 aria-pressed:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         (click)="page.set('font')"
       >
         Font
@@ -15,8 +14,7 @@
       <button
         type="button"
         [attr.aria-pressed]="page() === 'theme'"
-        [class.bg-surface]="page() === 'theme'"
-        class="rounded px-3 py-1.5 hover:bg-surface focus-visible:outline-2"
+        class="cursor-pointer rounded px-3 py-1.5 aria-pressed:bg-accent aria-pressed:text-on-accent hover:bg-ink/15 aria-pressed:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         (click)="page.set('theme')"
       >
         Theme
