@@ -1,0 +1,18 @@
+# Notebooks redesign
+
+Working branch `feat/notebooks-redesign` starts at `4505af6`. The six source PRs remain independent and open. Review [the studio](docs/design/README.md) and [the regression plan](docs/design/REGRESSION.md).
+
+- [x] Stopped the pre-redesign rerun. Merged the six open PR heads locally and retained the in-progress portable Electron tests.
+- [ ] Replace the desktop layout and theme styles.
+- [ ] Connect navigation, editing, search, settings and custom CSS.
+- [ ] Build and open the integration PR.
+- [ ] After opening the PR, exercise the UI and document findings for later repair.
+
+| PR | Included commit | Feature |
+| --- | --- | --- |
+| #45 | 57c9b10 | Library folder |
+| #46 | 75d0851 | Preview zoom |
+| #47 | ad04723 | Resizable split |
+| #48 | 0591c19 | Notifications |
+| #49 | decd247 | Explorer transitions |
+| #50 | 3040462 | Notebooks studio |
