@@ -10,6 +10,9 @@
 - Group Electron E2E tests by feature under `e2e/`, such as `layout/sidebar/` and `notes/save/`.
 - Reuse `e2e/fixtures.ts` for isolated Electron setup and teardown, `e2e/pages/` for shared page locators, and `e2e/utils/` for shared test utilities. Use the accessibility helper for Electron axe scans.
 - Check `docs/spec/` for current requirements when working on the project. Implement requirements only when the user explicitly identifies the work to do.
+- Only user-facing guides belong in `docs/site/`. GitHub Pages publishes its docmd output, `guide-site/`.
+- Put internal engineering notes, build documentation, plans and references in `docs/spec/`. Link them from `docs/spec/index.md`. Do not place pages directly under `docs/`.
+- Run `pnpm build-docs` and `pnpm build-specs` after documentation changes. Check that internal pages appear only in `spec-site/`.
 - NEVER edit the spec file
 
 ## Architecture

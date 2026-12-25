@@ -1,8 +1,8 @@
 # Application themes
 
-Each theme owns a CSS file defining the shared variables used by Tailwind, Markdown preview and application controls. Copy an existing theme file, change its data-theme selector to a unique ID, and define every variable in that file. Import the file in src/styles.css.
+Each theme owns a CSS file in `src/app/themes/` defining the shared variables used by Tailwind, Markdown preview and application controls. Copy an existing theme file, change its data-theme selector to a unique ID, and define every variable in that file. Import the file in `src/styles.css`.
 
-Register the same ID in themes.ts with a label, dark flag and CodeMirror extension. Settings renders registered themes automatically. The saved ID persists through SQLite. Unknown IDs use the first registered theme.
+Register the same ID in `src/app/themes/themes.ts` with a label, dark flag and CodeMirror extension. Settings renders registered themes automatically. The saved ID persists through SQLite. Unknown IDs use the first registered theme.
 
 CodeMirror extensions can come from the installed theme bundle or a local extension. Match editor colors to the CSS palette. The dark flag selects Mermaid's light or dark rendering.
 
