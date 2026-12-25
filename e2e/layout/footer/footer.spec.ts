@@ -34,6 +34,11 @@ test('keeps the explorer border distinct from keyboard focus in both themes', as
   window,
 }, testInfo) => {
   const toggle = window.getByRole('button', { name: 'Toggle project explorer' });
+  await expect(toggle).toHaveCSS('width', '28px');
+  await expect(toggle).toHaveCSS('height', '28px');
+  const icon = toggle.locator('svg');
+  await expect(icon).toHaveCSS('fill', 'none');
+  await expect(icon).toHaveCSS('stroke-width', '1.5px');
   const theme = window.getByRole('button', { name: 'Dark mode' });
   for (const mode of ['dark', 'light']) {
     if (mode === 'light') await theme.click();
