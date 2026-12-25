@@ -75,6 +75,6 @@ test('resizes both navigation panes from the keyboard', async ({ window }) => {
     const separator = window.getByRole('separator', { name });
     const initial = Number(await separator.getAttribute('aria-valuenow'));
     await separator.press('ArrowRight');
-    await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 10));
+    await expect(separator).toHaveAttribute('aria-valuenow', String(Math.round(initial + 10)));
   }
 });

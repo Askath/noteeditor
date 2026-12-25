@@ -4,22 +4,44 @@ import type { Explorer } from './notes.types';
 import { App } from './app';
 
 describe('App', () => {
-  it.each([true, false])('shows a custom title bar only on macOS: %s', (isMac) => {
-    TestBed.overrideProvider(ELECTRON_API, { useValue: { isMac, getEditorPreferences: vi.fn() } });
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    const host = fixture.nativeElement as HTMLElement;
+  it.each([true, false])(
+    'reserves window control space on the leftmost pane on macOS: %s',
+    (isMac) => {
+      TestBed.overrideProvider(ELECTRON_API, {
+        useValue: { isMac, getEditorPreferences: vi.fn() },
+      });
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
 
-    expect(!!host.querySelector('.titlebar')).toBe(isMac);
-    fixture.destroy();
-  });
+      expect(host.querySelector('#sidebar')?.classList.contains('mac')).toBe(isMac);
+      const setPanel = (id: string, expanded: boolean) => {
+        const toggle = host.querySelector<HTMLButtonElement>(`[aria-controls="${id}"]`)!;
+        if (toggle.getAttribute('aria-expanded') !== String(expanded)) {
+          toggle.click();
+          fixture.detectChanges();
+        }
+      };
+      setPanel('sidebar', false);
+      setPanel('project-explorer', true);
+      expect(host.querySelector('#project-explorer')?.classList.contains('mac-inset')).toBe(isMac);
+      expect(host.querySelector('main')?.classList.contains('mac-inset')).toBe(false);
+      setPanel('project-explorer', false);
+      expect(host.querySelector('main')?.classList.contains('mac-inset')).toBe(isMac);
+      fixture.destroy();
+    },
+  );
 
   it('shows the sidebar empty state when the library is unavailable', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const toggle = host.querySelector<HTMLButtonElement>('[aria-controls=sidebar]');
-    expect(toggle?.closest('main')).toBeNull();
+    expect(toggle?.closest('[role=toolbar]')).toBeTruthy();
+    if (toggle?.getAttribute('aria-expanded') === 'true') {
+      toggle.click();
+      fixture.detectChanges();
+    }
     expect(host.querySelector('app-sidebar')?.classList.contains('w-0')).toBe(true);
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
     expect(host.querySelector('aside')?.hasAttribute('inert')).toBe(true);
@@ -29,9 +51,13 @@ describe('App', () => {
     const sidebar = host.querySelector('aside');
     expect(sidebar?.hasAttribute('inert')).toBe(false);
 
-    expect(sidebar?.querySelector('h1')?.textContent).toContain('Noteeditor');
+    expect(sidebar?.querySelector('[title="Open project"]')?.textContent).toContain('Project');
+    Array.from(sidebar!.querySelectorAll('button'))
+      .find((button) => button.textContent.trim() === 'Recent')!
+      .click();
+    fixture.detectChanges();
     expect(sidebar?.textContent).toContain('Recent files');
-    expect(sidebar?.textContent).toContain('Most common tags');
+    expect(sidebar?.querySelector('#common-tags-heading')).toBeNull();
     expect(sidebar?.textContent).toContain('No recent files yet');
     expect(sidebar?.querySelector('app-tag-pill')).toBeNull();
     expect(sidebar?.querySelector('button[aria-label="New note"]')).toBeNull();
@@ -56,13 +82,13 @@ describe('App', () => {
     expect(host.querySelector('.cm-editor')).toBeNull();
   });
 
-  it('renders the explorer toggle below the editor', () => {
+  it('renders the explorer toggle in the editor toolbar', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    const footer = (fixture.nativeElement as HTMLElement).querySelector('main footer');
+    const toolbar = (fixture.nativeElement as HTMLElement).querySelector('main [role=toolbar]');
 
-    expect(footer).toBeTruthy();
-    expect(footer?.querySelector('[aria-controls=project-explorer]')).toBeTruthy();
+    expect(toolbar).toBeTruthy();
+    expect(toolbar?.querySelector('[aria-controls=project-explorer]')).toBeTruthy();
     fixture.destroy();
   });
 

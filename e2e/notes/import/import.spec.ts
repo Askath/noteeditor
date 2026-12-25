@@ -13,7 +13,7 @@ test('imports into a selected project and defaults to it on the next import', as
 }) => {
   const source = join(dataDir, 'External.md');
   await writeFile(source, '# External');
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   await app.evaluate(
     ({ app }, filename) => {
       const { DatabaseSync } = process.getBuiltinModule('node:sqlite')!;
@@ -35,9 +35,8 @@ test('imports into a selected project and defaults to it on the next import', as
   await project.selectOption('work');
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(editorPage.editor).toContainText('External');
-  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
-  await expect(explorer.getByRole('heading', { name: 'Work' })).toBeVisible();
+  await expect(editorPage.project).toHaveText('Work');
   await expect(explorer.getByRole('button', { name: /^External/ })).toHaveCount(1);
   await expectNoAccessibilityViolations(window);
   await editorPage.editor.fill('Unsaved text');
@@ -57,7 +56,7 @@ test('imports into a selected project and defaults to it on the next import', as
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await editorPage.unsavedDialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(editorPage.editor).toContainText('External');
-  await expect(explorer.getByRole('heading', { name: 'Default project' })).toBeVisible();
+  await expect(editorPage.project).toHaveText('Default project');
   expect(
     await app.evaluate(({ app }) => {
       const { DatabaseSync } = process.getBuiltinModule('node:sqlite')!;
@@ -102,7 +101,6 @@ test('uses the native picker and handles queued imports one at a time', async ({
   await expect(dialog.getByText('Finder.md')).toBeVisible();
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(editorPage.editor).toContainText('Finder copy');
-  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
   await expect(explorer.getByRole('button', { name: /^Finder/ })).toHaveCount(1);
   await expect(explorer.getByRole('button', { name: /^Picker/ })).toHaveCount(0);
@@ -116,7 +114,7 @@ test('restores the last project and reopens its notes after restart', async ({ d
   let app = await launch();
   try {
     let window = await app.firstWindow();
-    await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+    await expect(new EditorPage(window).project).toHaveText('Default project');
     await app.evaluate(
       ({ app }, { filename, source }) => {
         const { DatabaseSync } = process.getBuiltinModule('node:sqlite')!;
@@ -137,8 +135,7 @@ test('restores the last project and reopens its notes after restart', async ({ d
     window = await app.firstWindow();
     const editor = new EditorPage(window).editor;
     await expect(editor).toContainText('Reopen');
-    await window.getByRole('button', { name: 'Toggle project explorer' }).click();
-    await expect(window.getByRole('heading', { name: 'Work' })).toBeVisible();
+    await expect(new EditorPage(window).project).toHaveText('Work');
     await expect(window.locator('main > header app-tag-pill')).toHaveText(['Reference', 'Reading']);
     await window.getByRole('button', { name: /^Reopen/ }).click();
     await expect(editor).toContainText('Reopen');
@@ -162,7 +159,7 @@ test('canceling the save title releases only the current import', async ({
   const second = join(dataDir, 'Second.md');
   await writeFile(first, '# First');
   await writeFile(second, '# Second');
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   await editorPage.editor.fill('Keep this draft');
   await app.evaluate(
     ({ app }, files) => {

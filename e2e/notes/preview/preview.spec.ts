@@ -10,7 +10,7 @@ test('updates the side-by-side preview and clears it for a new note', async ({
   await expect(preview).toBeVisible();
   await expect(window.locator('app-preview')).toHaveCSS('border-left-width', '0px');
   await expect(window.locator('.cm-gutters')).toHaveCSS('border-right-width', '0px');
-  await expect(window.locator('main > header')).toHaveCSS('border-bottom-width', '0px');
+  await expect(window.locator('main > header')).toHaveCSS('border-bottom-width', '1px');
   const editorBox = await editor.boundingBox();
   const previewBox = await preview.boundingBox();
   expect(editorBox!.x).toBeLessThan(previewBox!.x);
@@ -232,7 +232,7 @@ test('selects editor, side-by-side, and preview views from the centered control'
   const previewButton = group.getByRole('button', { name: 'Preview only' });
   await expect(splitButton).toHaveAttribute('aria-pressed', 'true');
   const groupBox = await group.boundingBox();
-  expect(groupBox!.y).toBe(8);
+  expect(groupBox!.y).toBe(12);
   const createBox = await editorPage.newNote.boundingBox();
   const theme = window.getByRole('button', { name: 'Dark mode' });
   const checkToolbar = async () => {
@@ -241,12 +241,13 @@ test('selects editor, side-by-side, and preview views from the centered control'
     expect(Math.abs(center!.x + center!.width / 2 - main!.x - main!.width / 2)).toBeLessThan(2);
     for (const button of [editorPage.newNote, editorButton, splitButton, previewButton, theme]) {
       const box = await button.boundingBox();
-      expect(box!.width).toBe(46);
-      expect(box!.height).toBe(34);
-      expect(box!.y).toBe(center!.y);
+      const segment = [editorButton, splitButton, previewButton].includes(button);
+      expect(box!.width).toBe(segment ? 38 : 32);
+      expect(box!.height).toBe(segment ? 29 : 32);
+      expect(box!.y + box!.height / 2).toBeCloseTo(center!.y + center!.height / 2, 0);
       const icon = button.locator('svg');
-      await expect(icon).toHaveCSS('width', '20px');
-      await expect(icon).toHaveCSS('height', '20px');
+      await expect(icon).toHaveCSS('width', '17px');
+      await expect(icon).toHaveCSS('height', '17px');
       await expect(icon).toHaveCSS('fill', 'none');
       await expect(icon).toHaveCSS('stroke-width', '1.5px');
     }

@@ -13,7 +13,7 @@ test('restores window size after restarting', async ({ dataDir }) => {
     );
     expect(
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
-    ).toEqual([800, 600]);
+    ).toEqual([1360, 860]);
     expect(
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getMinimumSize()),
     ).toEqual([800, 600]);

@@ -22,7 +22,6 @@ test('saves Markdown on first and subsequent shortcuts', async ({ app, window, e
   await expectNoAccessibilityViolations(window);
   await modal.getByLabel('Note title').fill('Note');
   await modal.getByRole('button', { name: 'Save', exact: true }).click();
-  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const note = window
     .getByRole('complementary', { name: 'Project explorer' })
     .getByRole('button', { name: /^Note/ });

@@ -6,7 +6,7 @@ import { expectNoAccessibilityViolations } from '../../utils/accessibility';
 async function openSettings(window: Page) {
   const sidebar = window.getByRole('button', { name: 'Toggle sidebar' });
   if ((await sidebar.getAttribute('aria-expanded')) === 'false') await sidebar.click();
-  const settings = window.getByRole('button', { name: 'Settings', exact: true });
+  const settings = new EditorPage(window).settings;
   await settings.click();
   const dialog = window.getByRole('dialog', { name: 'Settings', exact: true });
   await expect(dialog.getByRole('button', { name: 'Font', exact: true })).toBeFocused();
@@ -77,8 +77,8 @@ test('switches application themes and retains the draft', async ({
 }, testInfo) => {
   await editorPage.editor.fill('# Reading\n\nSome **Markdown** and `code`.');
   for (const [label, id] of [
-    ['Paper Light', 'light'],
-    ['Monokai Pro', 'dark'],
+    ['Notebooks Light', 'light'],
+    ['Notebooks Dark', 'dark'],
   ]) {
     const { dialog } = await openSettings(window);
     await dialog.getByRole('button', { name: 'Theme', exact: true }).click();
@@ -104,7 +104,7 @@ test('toolbar toggles theme and settings reflects the saved selection', async ({
   await expect(editorPage.editor).toContainText('Unsaved toolbar draft');
   const { dialog } = await openSettings(window);
   await dialog.getByRole('button', { name: 'Theme', exact: true }).click();
-  await expect(dialog.getByRole('radio', { name: /Paper Light/ })).toBeChecked();
+  await expect(dialog.getByRole('radio', { name: /Notebooks Light/ })).toBeChecked();
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');

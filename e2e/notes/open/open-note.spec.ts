@@ -1,3 +1,4 @@
+import { EditorPage } from '../../pages/editor-page';
 import { _electron as electron, type ElectronApplication } from '@playwright/test';
 import { expect, test } from '../../fixtures';
 import { expectNoAccessibilityViolations } from '../../utils/accessibility';
@@ -18,11 +19,12 @@ test('opens notes with Enter or click while the explorer is closed', async ({
   window,
   editorPage,
 }, testInfo) => {
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   await expect(window.getByRole('button', { name: 'Toggle project explorer' })).toHaveAttribute(
     'aria-expanded',
     'false',
   );
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   await editorPage.editor.press(process.platform === 'darwin' ? 'Meta+o' : 'Control+o');
   const dialog = window.getByRole('dialog', { name: 'Open note' });
   const search = dialog.getByRole('combobox', { name: 'Search notes and content' });
@@ -54,7 +56,7 @@ test('filters Open Note by exact tags and body prefixes', async ({
   window,
   editorPage,
 }, testInfo) => {
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   await openNoteMenu(app);
   const dialog = window.getByRole('dialog', { name: 'Open note' });
   const search = dialog.getByRole('combobox', { name: 'Search notes and content' });
@@ -78,7 +80,7 @@ for (const action of ['Cancel', 'Discard', 'Save'] as const) {
     window,
     editorPage,
   }) => {
-    await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+    await expect(editorPage.project).toHaveText('Default project');
     await editorPage.editor.fill('Unsaved quick-open draft');
     await openNoteMenu(app);
     const dialog = window.getByRole('dialog', { name: 'Open note' });
@@ -110,7 +112,7 @@ test('restores the last viewed note on launch', async ({ dataDir }) => {
   let app = await launch();
   try {
     let window = await app.firstWindow();
-    await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+    await expect(new EditorPage(window).project).toHaveText('Default project');
     await openNoteMenu(app);
     const dialog = window.getByRole('dialog', { name: 'Open note' });
     await dialog.getByRole('combobox').fill('How to use Noteeditor');
@@ -138,7 +140,7 @@ test('restores editing and the dirty draft after a failed open', async ({
   window,
   editorPage,
 }) => {
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   await app.evaluate(({ ipcMain }) => {
     ipcMain.removeHandler('open-note');
     ipcMain.handle('open-note', () => {
@@ -162,10 +164,10 @@ test('keeps the active option visible across virtual pages in both themes', asyn
   app,
   editorPage,
 }, testInfo) => {
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   await window.evaluate(async () => {
     for (let i = 0; i < 99; i++)
-      await window.electronAPI?.saveNote({
+      await globalThis.window.electronAPI?.saveNote({
         projectId: 'default',
         title: 'Long label '.repeat(8) + String(i),
         markdown: 'meeting',
@@ -176,7 +178,7 @@ test('keeps the active option visible across virtual pages in both themes', asyn
   await editorPage.saveDialog.getByLabel('Note title').fill('Current');
   await editorPage.saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Current', level: 2 })).toBeVisible();
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') await window.getByRole('button', { name: 'Dark mode' }).click();
     await openNoteMenu(app);
@@ -204,7 +206,7 @@ test('keeps arrow selection while waiting for body matches', async ({
   window,
   editorPage,
 }, testInfo) => {
-  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await expect(editorPage.project).toHaveText('Default project');
   await editorPage.editor.press('ControlOrMeta+o');
   const search = window.getByRole('combobox');
   await expect(search).toBeFocused();

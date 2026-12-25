@@ -4,7 +4,12 @@ import { EditorPage } from '../../pages/editor-page';
 import { expectNoAccessibilityViolations } from '../../utils/accessibility';
 
 async function openExplorer(window: Page) {
-  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+  // The note list switches to a nested tree when Library is collapsed.
+  await window.getByRole('button', { name: 'Toggle sidebar' }).click();
+  await expect(window.getByRole('button', { name: 'Toggle project explorer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
   return window.getByRole('complementary', { name: 'Project explorer' });
 }
 
@@ -39,7 +44,7 @@ test('shows five recently saved notes and keeps order when opening one', async (
     await editorPage.saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
   }
 
-  await editorPage.sidebarToggle.click();
+  await window.getByRole('button', { name: 'Recent', exact: true }).click();
   const recent = window.locator(
     'app-sidebar section[aria-labelledby="recent-files-heading"] button',
   );
@@ -100,7 +105,8 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   }
   await clear.click();
   await expect(explorer.getByRole('button', { name: /^Welcome to Noteeditor/ })).toBeVisible();
-  await expect(source).toBeHidden();
+  // All notes includes notes in collapsed folders.
+  await expect(source).toBeVisible();
 
   await window.locator('app-sidebar').getByRole('button', { name: 'Ideas', exact: true }).click();
   await editorPage.editor.fill('Unsaved source draft');
@@ -123,9 +129,9 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   const project = window.getByRole('dialog', { name: 'New project' });
   await project.getByLabel('Project name').fill('Empty project');
   await project.getByRole('button', { name: 'Create project' }).click();
-  await expect(explorer.getByRole('heading', { name: 'Empty project' })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Empty project', exact: true })).toBeVisible();
   await expect(clear).toBeHidden();
-  await expect(window.locator('app-sidebar app-tag-pill')).toHaveCount(0);
+  await expect(window.locator('app-sidebar .tag-dot')).toHaveCount(0);
 });
 
 test('creates nested folders and moves a dirty note by drag and context menu', async ({
@@ -279,23 +285,25 @@ test('uses consistent colored tag pills across locations and themes', async ({
   await explorer.getByRole('button', { name: /^Welcome to Noteeditor/ }).click();
   await window.getByRole('button', { name: 'Toggle sidebar', exact: true }).click();
   const header = window.locator('main > header app-tag-pill').filter({ hasText: /^\s*Ideas\s*$/ });
-  const sidebar = window.locator('app-sidebar app-tag-pill').filter({ hasText: /^\s*Ideas\s*$/ });
+  const dot = window
+    .locator('app-sidebar')
+    .getByRole('button', { name: 'Ideas', exact: true })
+    .locator('.tag-dot');
   const row = explorer
     .locator('app-tag-pill')
     .filter({ hasText: /^\s*Ideas\s*$/ })
     .first();
   for (const theme of ['dark', 'light']) {
     await expect(window.locator('html')).toHaveAttribute('data-theme', theme);
-    await expect(header).toHaveAttribute(
-      'data-color',
-      (await sidebar.getAttribute('data-color')) ?? '',
-    );
+    await expect(dot).toBeVisible();
+    await expect(dot).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(header).toHaveAttribute('data-color', /.+/);
     await expect(row).toHaveAttribute(
       'data-color',
       (await header.getAttribute('data-color')) ?? '',
     );
     const backgrounds = await Promise.all(
-      [header, sidebar, row].map((pill) =>
+      [header, row].map((pill) =>
         pill.evaluate((element) => getComputedStyle(element).backgroundColor),
       ),
     );

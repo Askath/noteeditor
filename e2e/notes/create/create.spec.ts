@@ -25,7 +25,6 @@ test('creates separate notes and protects unsaved changes', async ({ window, edi
   await expect(editor).toBeEmpty();
   await editor.press('ControlOrMeta+z');
   await expect(editor).toBeEmpty();
-  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
   const first = explorer.getByRole('button', { name: /^First/ });
   await expect(first).toBeVisible();
