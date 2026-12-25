@@ -1,11 +1,11 @@
-<footer class="flex h-8 items-center bg-canvas px-2">
+<footer class="flex items-center bg-canvas px-2">
   <button
     type="button"
     aria-label="Toggle project explorer"
     aria-controls="project-explorer"
     [attr.aria-expanded]="explorerOpen()"
     (click)="explorerToggled.emit()"
-    class="rounded border border-line p-1.25 text-muted hover:bg-surface focus-visible:outline-2"
+    class="rounded border border-line p-1.25 text-muted hover:bg-surface focus-visible:outline-2 my-2"
   >
     <svg
       aria-hidden="true"
