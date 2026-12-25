@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Menu, dialog } = require('electron');
+const { openLibraryFolder } = require('./library-folder');
+const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const { enqueueImport, pickMarkdown } = require('./markdown-import');
 const {
   registerNoteHandlers,
@@ -88,6 +89,11 @@ app.whenReady().then(() => {
             },
           },
           { type: 'separator' },
+          {
+            id: 'open-library-folder',
+            label: 'Open Database Folder',
+            click: () => openLibraryFolder({ app, shell, dialog }),
+          },
           { role: 'close' },
         ],
       },
