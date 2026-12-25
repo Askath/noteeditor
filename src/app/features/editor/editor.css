@@ -1,0 +1,135 @@
+:host ::ng-deep .cm-editor {
+  height: 100%;
+}
+
+:host .editor-host ::ng-deep .cm-editor {
+  font-size: var(--editor-font-size);
+}
+
+:host .editor-host ::ng-deep .cm-scroller {
+  font-family: var(--editor-font-family);
+}
+
+:host ::ng-deep .cm-editor.cm-focused {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+
+:host ::ng-deep .cm-gutters {
+  border-right: 0;
+}
+
+:host ::ng-deep .cm-editor,
+:host ::ng-deep .cm-gutters {
+  background: var(--canvas);
+  color: var(--ink);
+}
+:host ::ng-deep .cm-activeLine,
+:host ::ng-deep .cm-activeLineGutter {
+  background: var(--surface);
+}
+:host ::ng-deep .cm-cursor {
+  border-left-color: var(--accent);
+}
+
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu {
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+  padding: 0;
+  border-radius: 3px;
+  box-shadow:
+    0 5px 16px #0003,
+    0 1px 3px #0001;
+  overflow: hidden;
+}
+
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu > ul {
+  width: min(234px, 94vw);
+  min-width: 0;
+  max-height: 280px;
+  background: transparent;
+  border: 0;
+  overflow-y: auto;
+  font:
+    400 13px/1.4 'Open Sans',
+    sans-serif;
+}
+
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu > ul > li,
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu > ul > completion-section {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  opacity: 1;
+  color: var(--ink);
+  background: transparent;
+}
+
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu > ul > completion-section {
+  height: 36px;
+  letter-spacing: 0.075em;
+}
+
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu > ul > li:hover,
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu > ul > li[aria-selected] {
+  background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+}
+
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu .slash-icon {
+  width: 18px;
+  height: 14px;
+  margin-right: 7px;
+  fill: var(--muted);
+}
+
+:host ::ng-deep .cm-editor .cm-tooltip.slash-menu .cm-completionMatchedText {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+:host ::ng-deep .cm-editor .cm-line:is(.cm-insert-hint, :has(.cm-slash-placeholder)) {
+  background: transparent;
+}
+
+:host ::ng-deep .cm-insert-hint::before,
+:host ::ng-deep .cm-slash-placeholder {
+  color: var(--muted);
+  font-family: 'Open Sans', sans-serif;
+  pointer-events: none;
+  user-select: none;
+}
+
+:host ::ng-deep .cm-insert-hint::before {
+  content: attr(data-hint);
+  position: absolute;
+}
+
+:host ::ng-deep .cm-slash-placeholder {
+  margin-left: 0.5em;
+}
+
+:host ::ng-deep .cm-tooltip-below.slash-menu {
+  margin-top: 9px;
+}
+
+:host ::ng-deep .cm-tooltip-above.slash-menu {
+  margin-top: -9px;
+}
+
+:host ::ng-deep .cm-tooltip.slash-menu > ul::-webkit-scrollbar {
+  width: 10px;
+}
+:host ::ng-deep .cm-tooltip.slash-menu > ul::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background: var(--line) padding-box;
+  border-radius: 999px;
+}
+:host ::ng-deep .cm-tooltip.slash-menu > ul::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted);
+}

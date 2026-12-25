@@ -1,0 +1,16 @@
+<div
+  #editorHost
+  class="editor-host min-h-0 min-w-0 flex-1"
+  [style.--editor-font-family]="editorFontFamily()"
+  [style.--editor-font-size]="preferences().fontSize + 'px'"
+  [style.display]="viewMode() === 'preview' ? 'none' : null"
+></div>
+@defer (on immediate) {
+  <app-preview
+    #previewHost
+    tabindex="0"
+    [markdown]="previewMarkdown()"
+    [theme]="preferences().theme ?? 'dark'"
+    [style.display]="viewMode() === 'editor' ? 'none' : null"
+  />
+}

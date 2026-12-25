@@ -81,22 +81,12 @@
       (actionClosed)="onExplorerActionClosed()"
       (noteSelected)="requestOpenNote($event)"
     />
-    <div
-      #editorHost
-      class="editor-host min-h-0 min-w-0 flex-1"
-      [style.--editor-font-family]="editorFontFamily()"
-      [style.--editor-font-size]="editorPreferences().fontSize + 'px'"
-      [style.display]="viewMode() === 'preview' ? 'none' : null"
-    ></div>
-    @defer (on immediate) {
-      <app-preview
-        #previewHost
-        tabindex="0"
-        [markdown]="previewMarkdown()"
-        [theme]="editorPreferences().theme ?? 'dark'"
-        [style.display]="viewMode() === 'editor' ? 'none' : null"
-      />
-    }
+    <app-editor
+      [preferences]="editorPreferences()"
+      [(viewMode)]="viewMode"
+      (edited)="markEdited()"
+      (saveRequested)="requestSave()"
+    />
   </div>
   <app-footer
     [explorerOpen]="explorerOpen()"

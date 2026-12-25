@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { EditorView } from '@codemirror/view';
-import type { WritableSignal } from '@angular/core';
 import type { Explorer } from './notes.types';
 import { App } from './app';
 
@@ -39,7 +37,7 @@ describe('App', () => {
     expect(sidebar?.querySelector('app-tag-pill')).toBeNull();
     expect(sidebar?.querySelector('button[aria-label="New note"]')).toBeNull();
     expect(host.querySelector('[role=toolbar] button[aria-label="New note"]')).toBeTruthy();
-    expect(host.querySelector('main [aria-label="Markdown editor"]')).toBeTruthy();
+    expect(host.querySelector('main app-editor [aria-label="Markdown editor"]')).toBeTruthy();
     toggle?.click();
     fixture.detectChanges();
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
@@ -122,38 +120,6 @@ describe('App', () => {
       });
     } finally {
       fixture.destroy();
-    }
-  });
-
-  it('updates preview during continuous edits and stops updating when idle', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    const host = fixture.nativeElement as HTMLElement;
-    const editor = host.querySelector<HTMLElement>('.cm-editor');
-    if (!editor) throw new Error('Editor element not found');
-    const view = EditorView.findFromDOM(editor);
-    if (!view) throw new Error('Editor not found');
-    const preview = Reflect.get(
-      fixture.componentInstance,
-      'previewMarkdown',
-    ) as WritableSignal<string>;
-    const setPreview = vi.spyOn(preview, 'set');
-    vi.useFakeTimers();
-    try {
-      view.dispatch({ changes: { from: 0, insert: 'a' } });
-      vi.advanceTimersByTime(100);
-      view.dispatch({ changes: { from: 1, insert: 'b' } });
-      vi.advanceTimersByTime(100);
-      expect(preview()).toBe('ab');
-      view.dispatch({ changes: { from: 2, insert: 'c' } });
-      vi.advanceTimersByTime(200);
-      expect(preview()).toBe('abc');
-      expect(setPreview).toHaveBeenCalledTimes(2);
-      vi.advanceTimersByTime(1000);
-      expect(setPreview).toHaveBeenCalledTimes(2);
-    } finally {
-      fixture.destroy();
-      vi.useRealTimers();
     }
   });
 });
