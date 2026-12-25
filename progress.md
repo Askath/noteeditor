@@ -6,7 +6,7 @@ Working branch `feat/notebooks-redesign` starts at `4505af6`. The six source PRs
 - [x] Replace the desktop layout and theme styles.
 - [x] Connect navigation, editing, search, settings and custom CSS.
 - [x] Build and open the integration PR.
-- [ ] After opening the PR, exercise the UI and document findings for later repair.
+- [x] After opening the PR, exercise the UI and document findings for later repair.
 
 | PR | Included commit | Feature |
 | --- | --- | --- |
@@ -44,3 +44,9 @@ The [issue log](docs/design/UI-ISSUES.md) now records accessibility, CSS precede
 ## Follow-up verification
 
 Confirmed virtual navigation across 103 titles, queued import cancellation, the three draft-switch outcomes, project changes, preview rendering, and editing during a delayed save. Added the preview-only Save shortcut, accessible names, empty-project gaps, unit failures and lint diagnostics to the review. The suite is continuing through the remaining workflows.
+
+## Review complete
+
+**Hold for fixes.** The Linux Electron run finished with 8 passes and 54 failures in 62 scenarios. See the [12 UI findings and independent checks](docs/design/UI-ISSUES.md) and [all 62 results](docs/design/ELECTRON-RESULTS.md). Ten scenarios stopped at accessibility scans and twelve at the former project heading. Separately verified scrolling both ways across 36 sections, sorting after restart, reduced motion, repeat saves and File menu moves.
+
+The production build passed with a size warning. Angular unit tests passed 83 of 86. Lint reported 15 errors and one warning. Storage and library-folder checks passed. Mac-specific verification remains outstanding. The application is unchanged since opening #51. Merging this integration branch into main could mark the six included PRs merged.

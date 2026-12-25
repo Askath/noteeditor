@@ -2,7 +2,22 @@
 
 [PR #51](https://github.com/Askath/noteeditor/pull/51) · [app revision b8d2437](https://github.com/Askath/noteeditor/commit/b8d24370fe4c86ac2a15002e1d22b8ed5cf7ee00)
 
-Reviewed the production build on Linux in Electron with disposable profiles. Window sizes were 1360 × 860 and 800 × 600 including the system menu. The [screenshots](review/) show the actual app. This log records findings for later repair. No UI changes were made during verification.
+Reviewed the production build on Linux in Electron with disposable profiles. Window sizes included 1360 × 860, 960 × 680 and 800 × 600 including the system menu. The [screenshots](review/) show the actual app. This log records findings for later repair. No UI changes were made during verification.
+
+## Interpreting the desktop suite
+
+**8 passed and 54 failed** across 62 Electron scenarios in 13.5 minutes. Twelve stopped at the old Default project heading and ten stopped at an accessibility scan. The [scenario ledger](ELECTRON-RESULTS.md) links each case to its source and first failure. Treat the branch as **not ready to merge**. Keep the tests for data safety, focus, keyboard navigation and accessibility when updating the suite.
+
+Run `pnpm build` then `pnpm exec playwright test --workers=1 --retries=0 --timeout=60000` in a graphical session. This review used an isolated output directory, a list reporter and a 7-second default action timeout in the temporary runner configuration. Electron actions sometimes took 30 seconds to time out.
+
+### What blocked the tests
+
+- The desktop now opens at 1360 × 860 with both panels visible. Several setup steps toggle them closed before looking for New folder or a note. Check the expanded state before toggling. The list heading now identifies the filter (All notes). Use the project control to check the active project.
+- Update the expected location of the explorer toggle, the view control offset (12 px instead of 8 px), the 32 px panel toggles and the 1 px header rule. The Open note dialog now has a Commands control before Cancel in the tab order. Check that focus stays within the dialog.
+- Address accessible names before updating Settings and New note locators (issue 11). Repeated axe failures reflect the same workspace problems (issue 2). In the Favorites scenario the functional steps finished before the scan failed.
+- At desktop size the keyboard resize scenario compared 254.796875 CSS pixels against 255. Allow subpixel rounding. Preserve a strict check for the large differences at minimum size (issue 3).
+
+A stopped test leaves later steps unverified. For example, the body search scenario stopped at the project heading. The separate search check below exercised the actual query and arrow navigation.
 
 ## Reproduced issues
 
@@ -69,7 +84,16 @@ The visible shortcut hint becomes part of the sidebar Settings button name, so s
 
 Create a project using the command list. It opens an untitled editor with “No notes here yet.” The mockup's dedicated Create and Import prompts are absent. New note remains in the toolbar and Import Markdown in the File menu.
 
+## Visual consistency risk
+
+Sidebar tag dots use row position in [notebooks.css](../../src/notebooks.css). [Tag pills](../../src/app/features/tags/tag-pill.ts) use the normalized tag name. Reordering tags can change a dot independently of the tag it represents. The Ideas pills matched across the note list and editor in each theme. Recheck the dots after changing tag frequency.
+
 ## Verified paths
+
+- In a separate run of the 36-section scrolling workflow, the editor and preview stayed within one section in both directions. Checked view switching, resizing to 960 × 680, inserting a heading, reaching the end and starting a fresh note. The original automated case stopped at axe before scrolling.
+
+- Sorting by name survived restarting Electron. With reduced motion enabled, the panel transition duration was zero. Hiding and restoring both panels kept the current note open.
+- Keyboard and pointer input changed the editor split. A second save updated the original note. File → Move worked with the explorer hidden.
 
 - Quick Open returned the expected results for `#Markdown wri`, `#Ideas started` and `#Reference und`. Pressing Down during a body query selected the second result. Across 103 matching titles, 60 Down presses kept the highlighted row in view with a matching active descendant. Enter opened that exact title.
 - Cancel preserved an unsaved draft before opening a note. Save and Discard reached the requested note. A delayed save while requesting New left newer edits visible and dirty. Canceling a project change kept the original project and draft. Discard opened the requested project.
