@@ -95,8 +95,8 @@ export class Editor implements AfterViewInit, OnDestroy {
   private readonly pendingScroll = new WeakMap<HTMLElement, number>();
   private lastScrollSource: 'editor' | 'preview' = 'editor';
   protected readonly previewMarkdown = signal('');
-  readonly words=computed(()=>this.previewMarkdown().match(/\S+/g)?.length??0);
-  readonly position=signal('Ln 1, Col 1');
+  readonly words = computed(() => this.previewMarkdown().match(/\S+/g)?.length ?? 0);
+  readonly position = signal('Ln 1, Col 1');
 
   private readonly previewScrollEffect = effect((onCleanup) => {
     const preview = this.previewHost()?.nativeElement;
@@ -144,6 +144,19 @@ export class Editor implements AfterViewInit, OnDestroy {
     }
   }
 
+  insertTemplate(): void {
+    const view = this.editor;
+    if (!view || !view.state.facet(EditorView.editable)) return;
+    const insert =
+      (view.state.doc.length ? '\n\n' : '') +
+      '## Meeting notes\n\n### Discussion\n\n- \n\n### Next steps\n\n- [ ] ';
+    view.dispatch({
+      ...view.state.replaceSelection(insert),
+      scrollIntoView: true,
+      userEvent: 'input.template',
+    });
+    view.focus();
+  }
   get markdown(): string {
     return this.editor?.state.doc.toString() ?? '';
   }
@@ -302,10 +315,10 @@ export class Editor implements AfterViewInit, OnDestroy {
           },
         ]),
         EditorView.updateListener.of((update) => {
-          if(update.selectionSet || update.docChanged){
-            const pos=update.state.selection.main.head;
-            const line=update.state.doc.lineAt(pos);
-            this.position.set('Ln '+line.number+', Col '+(pos-line.from+1));
+          if (update.selectionSet || update.docChanged) {
+            const pos = update.state.selection.main.head;
+            const line = update.state.doc.lineAt(pos);
+            this.position.set('Ln ' + line.number + ', Col ' + (pos - line.from + 1));
           }
           if (update.docChanged) {
             this.edited.emit();

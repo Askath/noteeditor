@@ -19,8 +19,22 @@
       >
         Theme
       </button>
-      <button type="button" class="rounded px-3 py-1.5" [attr.aria-pressed]="page()==='css'" (click)="page.set('css')">Custom CSS</button>
-      <button type="button" class="rounded px-3 py-1.5" [attr.aria-pressed]="page()==='keys'" (click)="page.set('keys')">Shortcuts</button>
+      <button
+        type="button"
+        class="rounded px-3 py-1.5"
+        [attr.aria-pressed]="page() === 'css'"
+        (click)="page.set('css')"
+      >
+        Custom CSS
+      </button>
+      <button
+        type="button"
+        class="rounded px-3 py-1.5"
+        [attr.aria-pressed]="page() === 'keys'"
+        (click)="page.set('keys')"
+      >
+        Shortcuts
+      </button>
     </div>
 
     <section aria-labelledby="settings-page-title" class="mt-4 min-h-44">
@@ -72,20 +86,52 @@
             </div>
           </div>
         </div>
-      } @else if(page()==='css'){
+      } @else if (page() === 'css') {
         <h3 id="settings-page-title" class="font-semibold">Custom CSS</h3>
-        <p class="my-2 text-sm text-muted">Use trusted local styles. Recover through View → Disable Custom CSS.</p>
-        <label class="flex gap-2 items-center"><input #active type="checkbox" [checked]="enabled()" (change)="enabled.set(active.checked)">Enable workspace styles</label>
-        <textarea #css aria-label="Workspace stylesheet" spellcheck="false" class="my-3 w-full p-3 font-mono text-sm" rows="7" [placeholder]="example" [value]="draft()" (input)="draft.set(css.value);enabled.set(!!css.value.trim())"></textarea>
+        <p class="my-2 text-sm text-muted">
+          Use trusted local styles. Recover through View → Disable Custom CSS.
+        </p>
+        <label class="flex gap-2 items-center"
+          ><input
+            #active
+            type="checkbox"
+            [checked]="enabled()"
+            (change)="enabled.set(active.checked)"
+          />Enable workspace styles</label
+        >
+        <textarea
+          #css
+          aria-label="Workspace stylesheet"
+          spellcheck="false"
+          class="my-3 w-full p-3 font-mono text-sm"
+          rows="7"
+          [placeholder]="example"
+          [value]="draft()"
+          (input)="draft.set(css.value); enabled.set(!!css.value.trim())"
+        ></textarea>
         <div class="flex gap-2 flex-wrap">
-        <input hidden #file type="file" accept=".css" (change)="loadCSS(file)">
-        <button type="button" class="rounded border border-line p-2" (click)="file.click()">Load CSS</button>
-        <button type="button" class="rounded border border-line p-2" [disabled]="!draft()" (click)="exportCSS()">Save a copy</button>
-        <button type="button" class="rounded border border-line p-2" (click)="disable()">Disable</button></div>
-      } @else if(page()==='keys'){
+          <input hidden #file type="file" accept=".css" (change)="loadCSS(file)" />
+          <button type="button" class="rounded border border-line p-2" (click)="file.click()">
+            Load CSS
+          </button>
+          <button
+            type="button"
+            class="rounded border border-line p-2"
+            [disabled]="!draft()"
+            (click)="exportCSS()"
+          >
+            Save a copy
+          </button>
+          <button type="button" class="rounded border border-line p-2" (click)="disable()">
+            Disable
+          </button>
+        </div>
+      } @else if (page() === 'keys') {
         <h3 id="settings-page-title" class="font-semibold">Keyboard shortcuts</h3>
-        @for(item of shortcuts;track item[0]){
-        <p class="flex justify-between py-2 border-b border-line">{{item[1]}} <kbd>{{modifier}} {{item[0]}}</kbd></p>
+        @for (item of shortcuts; track item[0]) {
+          <p class="flex justify-between py-2 border-b border-line">
+            {{ item[1] }} <kbd>{{ modifier }} {{ item[0] }}</kbd>
+          </p>
         }
         <p class="flex justify-between py-2">Format selection <kbd>Alt 1–6</kbd></p>
       } @else {

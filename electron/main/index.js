@@ -19,14 +19,16 @@ registerNoteHandlers();
 
 ipcMain.handle('export-user-css', async (event, css) => {
   const parent = BrowserWindow.fromWebContents(event.sender);
-  if (!parent || typeof css !== 'string' || css.length > 100000) throw new Error('Invalid stylesheet');
-  const {canceled, filePath} = await dialog.showSaveDialog(parent, {
-    title: 'Save custom CSS', defaultPath: 'user.css',
-    filters: [{name:'CSS stylesheet',extensions:['css']}],
+  if (!parent || typeof css !== 'string' || css.length > 100000)
+    throw new Error('Invalid stylesheet');
+  const { canceled, filePath } = await dialog.showSaveDialog(parent, {
+    title: 'Save custom CSS',
+    defaultPath: 'user.css',
+    filters: [{ name: 'CSS stylesheet', extensions: ['css'] }],
   });
   if (canceled || !filePath) return;
   if (!filePath.toLowerCase().endsWith('.css')) throw new Error('Choose a CSS file');
-  await writeFile(filePath,css,'utf8');
+  await writeFile(filePath, css, 'utf8');
 });
 
 app.on('open-file', (event, filename) => {
@@ -111,14 +113,28 @@ app.whenReady().then(() => {
         ],
       },
       { role: 'editMenu' },
-      {label:'View',submenu:[
-        {role:'reload'}, {role:'forceReload'}, {role:'toggleDevTools'},
-        {type:'separator'}, {role:'resetZoom'}, {role:'zoomIn'}, {role:'zoomOut'},
-        {type:'separator'}, {role:'togglefullscreen'},
-        {id:'disable-user-css', label:'Disable Custom CSS',click:()=>{
-          for(const window of BrowserWindow.getAllWindows())window.webContents.send('disable-user-css');
-        }},
-      ]},
+      {
+        label: 'View',
+        submenu: [
+          { role: 'reload' },
+          { role: 'forceReload' },
+          { role: 'toggleDevTools' },
+          { type: 'separator' },
+          { role: 'resetZoom' },
+          { role: 'zoomIn' },
+          { role: 'zoomOut' },
+          { type: 'separator' },
+          { role: 'togglefullscreen' },
+          {
+            id: 'disable-user-css',
+            label: 'Disable Custom CSS',
+            click: () => {
+              for (const window of BrowserWindow.getAllWindows())
+                window.webContents.send('disable-user-css');
+            },
+          },
+        ],
+      },
       { role: 'windowMenu' },
       ...(!app.isPackaged
         ? [

@@ -1,5 +1,5 @@
-import {folderPaths, groupFolders} from '../../projects/explorer-tree';
-import type {Folder} from '../../../notes.types';
+import { folderPaths, groupFolders } from '../../projects/explorer-tree';
+import type { Folder } from '../../../notes.types';
 import { Component, computed, input, output } from '@angular/core';
 import type { NoteSummary } from '../../../notes.types';
 
@@ -15,24 +15,28 @@ import type { NoteSummary } from '../../../notes.types';
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
-  readonly projectName=input('');
-  readonly folders=input<Folder[]>([]);
-  readonly section=input('all');
-  readonly favoriteCount=input(0);
-  readonly targeted=input<string|null>();
-  readonly sectionSelected=output<string>();
-  readonly addFolder=output();
-  readonly search=output();
-  readonly projects=output();
-  readonly over=output<{event:DragEvent,id:string|null}>();
-  readonly dropped=output<{event:DragEvent,id:string|null}>();
-  readonly leave=output();
-  protected readonly paths=computed(()=>{
-    const counts=new Map<string,number>();
-    for(const note of this.notes())counts.set(note.notebookId,(counts.get(note.notebookId)??0)+1);
-    return Array.from(folderPaths(groupFolders(this.folders())),([id,path])=>({
-       id,path,name:this.folders().find(f=>f.id===id)?.name ?? path,
-       count:counts.get(id)??0,depth:path.split('/').length-1
+  readonly projectName = input('');
+  readonly folders = input<Folder[]>([]);
+  readonly section = input('all');
+  readonly favoriteCount = input(0);
+  readonly targeted = input<string | null>();
+  readonly sectionSelected = output<string>();
+  readonly addFolder = output();
+  readonly search = output();
+  readonly projects = output();
+  readonly over = output<{ event: DragEvent; id: string | null }>();
+  readonly dropped = output<{ event: DragEvent; id: string | null }>();
+  readonly leave = output();
+  protected readonly paths = computed(() => {
+    const counts = new Map<string, number>();
+    for (const note of this.notes())
+      counts.set(note.notebookId, (counts.get(note.notebookId) ?? 0) + 1);
+    return Array.from(folderPaths(groupFolders(this.folders())), ([id, path]) => ({
+      id,
+      path,
+      name: this.folders().find((f) => f.id === id)?.name ?? path,
+      count: counts.get(id) ?? 0,
+      depth: path.split('/').length - 1,
     }));
   });
   readonly isMac = input(false);
@@ -40,8 +44,12 @@ export class Sidebar {
   readonly notes = input<readonly NoteSummary[]>([]);
   readonly activeTag = input<string>();
   readonly settingsRequested = output();
-  readonly noteSelected=output<string>();
-  protected readonly recentFiles=computed(()=>[...this.notes()].sort((a,b)=>b.updatedAt-a.updatedAt || a.id.localeCompare(b.id)).slice(0,5));
+  readonly noteSelected = output<string>();
+  protected readonly recentFiles = computed(() =>
+    [...this.notes()]
+      .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
+      .slice(0, 5),
+  );
   readonly tagSelected = output<string>();
   protected readonly commonTags = computed(() => {
     const counts = new Map<string, { key: string; name: string; count: number }>();
@@ -53,8 +61,6 @@ export class Sidebar {
         else counts.set(key, { key, name, count: 1 });
       }
     }
-    return [...counts.values()]
-      .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
-      ;
+    return [...counts.values()].sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
   });
 }

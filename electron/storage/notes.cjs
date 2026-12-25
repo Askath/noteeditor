@@ -190,7 +190,8 @@ function openLibrary(directory, { backgroundSearch = false } = {}) {
           .replace(/!?\[([^\]]*)\]\([^)]+\)/g, '$1')
           .replace(/[*#_`>]+/g, '')
           .replace(/\s+/g, ' ')
-          .trim().slice(0, 144),
+          .trim()
+          .slice(0, 144),
       }));
   }
 

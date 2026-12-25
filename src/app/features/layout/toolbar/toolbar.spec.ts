@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { Toolbar } from './toolbar';
 
 describe('Toolbar', () => {
-  it('emits New note from the first toolbar control', () => {
+  it('emits New note from the toolbar', () => {
     const fixture = TestBed.createComponent(Toolbar);
     const newNote = vi.fn();
     fixture.componentRef.instance.newNote.subscribe(newNote);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const button = host.querySelector('button');
+    const button = host.querySelector<HTMLButtonElement>('[aria-label="New note"]');
     if (!button) throw new Error('Expected the New note button');
     expect(button.getAttribute('aria-label')).toBe('New note');
     expect(button.textContent.trim()).toBe('');

@@ -72,8 +72,8 @@ declare global {
   interface Window {
     electronAPI?: NoteLibrary & {
       readonly isMac: boolean;
-      exportUserCSS?: (css:string)=>Promise<void>;
-      onDisableUserStyles?: (callback:()=>void)=>()=>void;
+      exportUserCSS?: (css: string) => Promise<void>;
+      onDisableUserStyles?: (callback: () => void) => () => void;
       getEditorPreferences: () => Promise<EditorPreferences>;
       saveEditorPreferences: (preferences: EditorPreferences) => Promise<void>;
       takeProjectMenu: () => Promise<ProjectCommand | null>;

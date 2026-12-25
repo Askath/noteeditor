@@ -4,7 +4,7 @@ Working branch `feat/notebooks-redesign` starts at `4505af6`. The six source PRs
 
 - [x] Stopped the pre-redesign rerun. Merged the six open PR heads locally and retained the in-progress portable Electron tests.
 - [x] Replace the desktop layout and theme styles.
-- [ ] Connect navigation, editing, search, settings and custom CSS.
+- [x] Connect navigation, editing, search, settings and custom CSS.
 - [ ] Build and open the integration PR.
 - [ ] After opening the PR, exercise the UI and document findings for later repair.
 
@@ -28,3 +28,7 @@ Global search accepts `>` for commands and Ctrl/Cmd+K opens commands directly. A
 ## Settings checkpoint
 
 Custom CSS uses a local, device-specific stylesheet. Settings can load and export a CSS file, and View → Disable Custom CSS is available outside the workspace. The editor keeps user font choices and theme IDs. The new settings panel lists shortcuts alongside appearance controls.
+
+## Production build
+
+The production build passed with a 24.87 kB initial bundle warning above the 980 kB warning threshold. Added navigation pane resize handles, pinning, first-save placement for a selected folder and five focused Electron scenarios. Verification resumes after opening the PR. This is an integration candidate. Attachments, version history and a full template manager remain design concepts.

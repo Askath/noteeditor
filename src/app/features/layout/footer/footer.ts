@@ -6,8 +6,8 @@ import { Component, input } from '@angular/core';
   templateUrl: './footer.html',
 })
 export class Footer {
-  readonly dirty=input(false);
-  readonly saved=input(false);
-  readonly words=input(0);
-  readonly position=input('');
+  readonly dirty = input(false);
+  readonly saved = input(false);
+  readonly words = input(0);
+  readonly position = input('');
 }

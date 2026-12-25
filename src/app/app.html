@@ -1,51 +1,106 @@
-<app-sidebar class="folders"
- [isMac]="isMac" [expanded]="sidebarOpen()" [notes]="library.explorer().notes"
- [projectName]="library.projectName()" [folders]="library.explorer().folders"
- [activeTag]="activeTag()" [section]="section()" [favoriteCount]="favoriteCount()"
- [targeted]="explorer.dropTarget()" (over)="explorer.dragOver($event.event,$event.id)"
- (leave)="explorer.dropTarget.set(undefined)" (dropped)="explorer.dropNote($event.event,$event.id)"
- (projects)="projectDialog().show('open')" (tagSelected)="filterByTag($event)" (sectionSelected)="selectSection($event)"
- (search)="showOpenNote()" (addFolder)="createFolder()" (settingsRequested)="showSettings()" (noteSelected)="requestOpenNote($event)" />
-    <app-project-explorer #explorer class="notes" [class.mac-inset]="isMac && !sidebarOpen()"
-      [flat]="sidebarOpen()" [scope]="section()" [scopeTitle]="scopeTitle()" [favorites]="favoriteIds()"
-      (newNote)="requestNewNote()" (folderCreated)="selectSection($event)"
-      id="project-explorer"
-      [visible]="explorerOpen()"
-      [projectName]="library.projectName()"
-      [activeNoteId]="session.id()"
-      [projectId]="library.projectId()"
-      [explorer]="library.explorer()"
-      [tagFilter]="tagFilter()"
-      (tagFilterCleared)="tagFilter.set('')"
-      (tagFilterChanged)="tagFilter.set($event)"
-      (actionClosed)="onExplorerActionClosed()"
-      (noteSelected)="requestOpenNote($event)"
-    />
+<app-sidebar
+  class="folders"
+  [isMac]="isMac"
+  [expanded]="sidebarOpen()"
+  [notes]="library.explorer().notes"
+  [projectName]="library.projectName()"
+  [folders]="library.explorer().folders"
+  [activeTag]="activeTag()"
+  [section]="section()"
+  [favoriteCount]="favoriteCount()"
+  [targeted]="explorer.dropTarget()"
+  (over)="explorer.dragOver($event.event, $event.id)"
+  (leave)="explorer.dropTarget.set(undefined)"
+  (dropped)="explorer.dropNote($event.event, $event.id)"
+  (projects)="projectDialog().show('open')"
+  (tagSelected)="filterByTag($event)"
+  (sectionSelected)="selectSection($event)"
+  (search)="showOpenNote()"
+  (addFolder)="createFolder()"
+  (settingsRequested)="showSettings()"
+  (noteSelected)="requestOpenNote($event)"
+/>
+@if (sidebarOpen()) {
+  <app-pane-handle label="Resize folders" pane="folder" />
+}
+<app-project-explorer
+  [pinned]="pinned()"
+  #explorer
+  class="notes"
+  [class.mac-inset]="isMac && !sidebarOpen()"
+  [flat]="sidebarOpen()"
+  [scope]="section()"
+  [scopeTitle]="scopeTitle()"
+  [favorites]="favoriteIds()"
+  (newNote)="requestNewNote()"
+  (folderCreated)="selectSection($event)"
+  id="project-explorer"
+  [visible]="explorerOpen()"
+  [projectName]="library.projectName()"
+  [activeNoteId]="session.id()"
+  [projectId]="library.projectId()"
+  [explorer]="library.explorer()"
+  [tagFilter]="tagFilter()"
+  (tagFilterCleared)="tagFilter.set('')"
+  (tagFilterChanged)="tagFilter.set($event)"
+  (actionClosed)="onExplorerActionClosed()"
+  (noteSelected)="requestOpenNote($event)"
+/>
 
-<main class="flex min-h-0 min-w-0 flex-1 flex-col" [class.mac-inset]="isMac && !sidebarOpen() && !explorerOpen()">
-   <app-toolbar [(sidebar)]="sidebarOpen" [(explorer)]="explorerOpen" (search)="showOpenNote()" (settings)="showSettings()" [path]="scopeTitle()"
-      [(mode)]="viewMode"
-      [dark]="settings.dark()"
-      [savingTheme]="settings.saving()"
-      (themeToggled)="toggleTheme()"
-      (newNote)="requestNewNote()"
-    />
+@if (explorerOpen()) {
+  <app-pane-handle label="Resize note list" pane="note" />
+}
+<main
+  class="flex min-h-0 min-w-0 flex-1 flex-col"
+  [class.mac-inset]="isMac && !sidebarOpen() && !explorerOpen()"
+>
+  <app-toolbar
+    [(sidebar)]="sidebarOpen"
+    [(explorer)]="explorerOpen"
+    (search)="showOpenNote()"
+    (settings)="showSettings()"
+    [path]="scopeTitle()"
+    [(mode)]="viewMode"
+    [dark]="settings.dark()"
+    [savingTheme]="settings.saving()"
+    (themeToggled)="toggleTheme()"
+    (newNote)="requestNewNote()"
+  />
   <header class="note-header">
-    <div class="flex items-center gap-2"><h2 class="truncate">{{ session.title() }}</h2>
-<span class="flex-1"></span>
-      @if(session.id()){
-      <button class="nb-icon" title="Favorite" aria-label="Favorite" [attr.aria-pressed]="favoriteIds().has(session.id()!)" (click)="toggleFavorite()"><svg class="nb"><use href="#nb-star"/></svg></button>
-      <button class="nb-icon" title="Move note" aria-label="Move note" (click)="moveCurrent()"><svg class="nb"><use href="#nb-folder-input"/></svg></button>
+    <div class="flex items-center gap-2">
+      <h2 class="truncate">{{ session.title() }}</h2>
+      <span class="flex-1"></span>
+      @if (session.id()) {
+        <button
+          class="nb-icon"
+          title="Pin to top"
+          aria-label="Pin note"
+          [attr.aria-pressed]="pinned().has(session.id()!)"
+          (click)="toggleFavorite('pins')"
+        >
+          <svg class="nb"><use href="#nb-pin" /></svg>
+        </button>
+        <button
+          class="nb-icon"
+          title="Favorite"
+          aria-label="Favorite"
+          [attr.aria-pressed]="favoriteIds().has(session.id()!)"
+          (click)="toggleFavorite()"
+        >
+          <svg class="nb"><use href="#nb-star" /></svg>
+        </button>
+        <button class="nb-icon" title="Move note" aria-label="Move note" (click)="moveCurrent()">
+          <svg class="nb"><use href="#nb-folder-input" /></svg>
+        </button>
       }
+    </div>
+    @if (session.tags().length) {
+      <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
+        @for (tag of session.tags(); track tag) {
+          <app-tag-pill [name]="tag" />
+        }
       </div>
-      @if (session.tags().length) {
-        <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
-          @for (tag of session.tags(); track tag) {
-            <app-tag-pill [name]="tag" />
-          }
-
-        </div>
-      }
+    }
   </header>
   <div
     class="pointer-events-none fixed bottom-14 right-4 z-50 flex max-h-[60vh] w-80 max-w-[90vw] flex-col gap-2"
@@ -86,7 +141,12 @@
       (saveRequested)="requestSave()"
     />
   </div>
-  <app-footer [dirty]="session.dirty()" [saved]="!!session.id()" [words]="editor()?.words() ?? 0" [position]="editor()?.position() ?? ''"/>
+  <app-footer
+    [dirty]="session.dirty()"
+    [saved]="!!session.id()"
+    [words]="editor()?.words() ?? 0"
+    [position]="editor()?.position() ?? ''"
+  />
 </main>
 <app-save-dialog (submitted)="save($event)" (canceled)="resolveSwitch('cancel')" />
 <app-unsaved-dialog
@@ -103,7 +163,9 @@
 />
 @defer (on immediate) {
   <app-open-note-dialog
-    #quickOpen [hasNote]="!!session.id()" (command)="runCommand($event)"
+    #quickOpen
+    [hasNote]="!!session.id()"
+    (command)="runCommand($event)"
     [projectId]="library.projectId()"
     [explorer]="library.explorer()"
     (selected)="selectQuickOpenNote($event)"

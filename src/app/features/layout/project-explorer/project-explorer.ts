@@ -45,13 +45,16 @@ const noteDragType = 'application/x-noteeditor-note';
   },
 })
 export class ProjectExplorer {
-  readonly flat=input(false);
-  readonly scope=input('all');
-  readonly scopeTitle=input('All notes');
-  readonly favorites=input<ReadonlySet<string>>(new Set());
-  readonly newNote=output();
-  readonly folderCreated=output<string>();
-  createFolder():void { this.showAction({kind:'create',parentId:this.selectedFolder()}); }
+  readonly pinned = input<ReadonlySet<string>>(new Set());
+  readonly flat = input(false);
+  readonly scope = input('all');
+  readonly scopeTitle = input('All notes');
+  readonly favorites = input<ReadonlySet<string>>(new Set());
+  readonly newNote = output();
+  readonly folderCreated = output<string>();
+  createFolder(): void {
+    this.showAction({ kind: 'create', parentId: this.selectedFolder() });
+  }
   readonly visible = input(true);
   readonly projectName = input('');
   readonly projectId = input<string>();
@@ -100,20 +103,26 @@ export class ProjectExplorer {
 
   protected readonly foldersByParent = computed(() => groupFolders(this.explorer().folders));
   protected readonly notesByFolder = computed(() => {
-    const explorer=this.explorer();
-    if(!this.flat() || this.queryTags().length)return groupNotes(explorer,this.projectId(),this.queryTags());
-    const scope=this.scope();
-    let notes=explorer.notes;
-    if(scope==='favorites')notes=notes.filter(note=>this.favorites().has(note.id));
-    else if(scope==='recent')notes=[...notes].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5);
-    else if(scope!=='all')notes=notes.filter(note=>note.notebookId===scope);
-    return groupNotes({...explorer,notes},this.projectId(),[],true);
+    const explorer = this.explorer();
+    if (!this.flat() || this.queryTags().length)
+      return groupNotes(explorer, this.projectId(), this.queryTags());
+    const scope = this.scope();
+    let notes = explorer.notes;
+    if (scope === 'favorites') notes = notes.filter((note) => this.favorites().has(note.id));
+    else if (scope === 'recent')
+      notes = [...notes].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 5);
+    else if (scope !== 'all') notes = notes.filter((note) => note.notebookId === scope);
+    return groupNotes({ ...explorer, notes }, this.projectId(), [], true);
   });
   // Contain layout per group so opening a large folder doesn't require
   // a separate rendering context for every row.
   protected readonly noteGroups = computed(() => {
     const groups = new Map<string | null, NoteSummary[][]>();
-    for (const [folder, notes] of this.notesByFolder()) {
+    const pinned = this.pinned();
+    for (const [folder, items] of this.notesByFolder()) {
+      const notes = pinned.size
+        ? [...items].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)))
+        : items;
       const batches: NoteSummary[][] = [];
       for (let i = 0; i < notes.length; i += 50) batches.push(notes.slice(i, i + 50));
       groups.set(folder, batches);
@@ -239,7 +248,7 @@ export class ProjectExplorer {
       const folder = await this.library.createFolder(projectId, name, action.parentId);
       this.revealFolder(folder.parentId);
       this.selectedFolder.set(folder.id);
-      if(this.flat())this.folderCreated.emit(folder.id);
+      if (this.flat()) this.folderCreated.emit(folder.id);
 
       this.cancelAction();
       this.newFolderButton().nativeElement.focus();

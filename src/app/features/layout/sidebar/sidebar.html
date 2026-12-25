@@ -1,25 +1,99 @@
-<aside id="sidebar" aria-label="Library" [attr.inert]="expanded() ? null : ''" [attr.aria-hidden]="!expanded()" [class.mac]="isMac()" class="sidebar">
- <button class="project-name" title="Open project" (click)="projects.emit()"><span class="nb-logo"><svg class="nb"><use href="#nb-layers"/></svg></span><span class="truncate">{{projectName() || 'Noteeditor'}}</span><svg class="nb"><use href="#nb-chevrons-up-down"/></svg></button>
- <div class="nb-scroll">
- <button (click)="search.emit()"><svg class="nb"><use href="#nb-search"/></svg>Search <kbd>{{isMac()?'⌘':'Ctrl'}} O</kbd></button>
- <button (click)="sectionSelected.emit('all')" [attr.aria-pressed]="!activeTag() && section()==='all'" (dragover)="over.emit({event:$event,id:null})" (dragleave)="leave.emit()" (drop)="dropped.emit({event:$event,id:null})" [class.drop]="targeted()===null"><svg class="nb"><use href="#nb-files"/></svg>All notes <small>{{notes().length}}</small></button>
- <button (click)="sectionSelected.emit('recent')" [attr.aria-pressed]="!activeTag() && section()==='recent'"><svg class="nb"><use href="#nb-clock-3"/></svg>Recent</button>
- <button (click)="sectionSelected.emit('favorites')" [attr.aria-pressed]="!activeTag() && section()==='favorites'"><svg class="nb"><use href="#nb-star"/></svg>Favorites <small>{{favoriteCount()}}</small></button>
- <div class="nb-heading">Folders<button aria-label="Create folder" title="Create folder" (click)="addFolder.emit()"><svg class="nb"><use href="#nb-plus"/></svg></button></div>
- @for (f of paths();track f.id){
- <button [title]="f.path" [attr.aria-pressed]="section()===f.id && !activeTag()" [style.padding-left.px]="10 + f.depth*12"
- (click)="sectionSelected.emit(f.id)" (dragover)="over.emit({event:$event,id:f.id})" (drop)="dropped.emit({event:$event,id:f.id})" (dragleave)="leave.emit()" [class.drop]="targeted()===f.id">
- <svg class="nb"><use href="#nb-folder"/></svg><span class="truncate">{{f.name}}</span><small>{{f.count}}</small></button>
- } @empty { <button (click)="addFolder.emit()"><svg class="nb"><use href="#nb-folder"/></svg>New folder</button> }
- @if(commonTags().length){ <div class="nb-heading">Tags</div> }
- @for(tag of commonTags();track tag.key){
- <button [attr.aria-pressed]="activeTag()?.toLowerCase()===tag.key" (click)="tagSelected.emit(tag.name)">
- <i class="tag-dot"></i><span class="truncate">{{tag.name}}</span><small>{{tag.count}}</small></button>
- }
- @if(section()==='recent'){
- <div class="nb-heading">Recent files</div>
- @for (note of recentFiles();track note.id){<button (click)="noteSelected.emit(note.id)"><svg class="nb"><use href="#nb-file-text"/></svg><span class="truncate">{{note.title}}</span></button>}
- }
- </div>
- <button class="nb-settings"  (click)="settingsRequested.emit()"><svg class="nb"><use href="#nb-settings"/></svg>Settings <kbd>{{isMac()?'⌘':'Ctrl'}} ,</kbd></button>
+<aside
+  id="sidebar"
+  aria-label="Library"
+  [attr.inert]="expanded() ? null : ''"
+  [attr.aria-hidden]="!expanded()"
+  [class.mac]="isMac()"
+  class="sidebar"
+>
+  <button class="project-name" title="Open project" (click)="projects.emit()">
+    <span class="nb-logo"
+      ><svg class="nb"><use href="#nb-layers" /></svg></span
+    ><span class="truncate">{{ projectName() || 'Noteeditor' }}</span
+    ><svg class="nb"><use href="#nb-chevrons-up-down" /></svg>
+  </button>
+  <div class="nb-scroll sidebar-content" [hidden]="!expanded()">
+    <button (click)="search.emit()">
+      <svg class="nb"><use href="#nb-search" /></svg>Search
+      <kbd>{{ isMac() ? '⌘' : 'Ctrl' }} O</kbd>
+    </button>
+    <button
+      (click)="sectionSelected.emit('all')"
+      [attr.aria-pressed]="!activeTag() && section() === 'all'"
+      (dragover)="over.emit({ event: $event, id: null })"
+      (dragleave)="leave.emit()"
+      (drop)="dropped.emit({ event: $event, id: null })"
+      [class.drop]="targeted() === null"
+    >
+      <svg class="nb"><use href="#nb-files" /></svg>All notes <small>{{ notes().length }}</small>
+    </button>
+    <button
+      (click)="sectionSelected.emit('recent')"
+      [attr.aria-pressed]="!activeTag() && section() === 'recent'"
+    >
+      <svg class="nb"><use href="#nb-clock-3" /></svg>Recent
+    </button>
+    <button
+      (click)="sectionSelected.emit('favorites')"
+      [attr.aria-pressed]="!activeTag() && section() === 'favorites'"
+    >
+      <svg class="nb"><use href="#nb-star" /></svg>Favorites <small>{{ favoriteCount() }}</small>
+    </button>
+    <div class="nb-heading">
+      Folders<button aria-label="Create folder" title="Create folder" (click)="addFolder.emit()">
+        <svg class="nb"><use href="#nb-plus" /></svg>
+      </button>
+    </div>
+    @for (f of paths(); track f.id) {
+      <button
+        [title]="f.path"
+        [attr.aria-pressed]="section() === f.id && !activeTag()"
+        [style.padding-left.px]="10 + f.depth * 12"
+        (click)="sectionSelected.emit(f.id)"
+        (dragover)="over.emit({ event: $event, id: f.id })"
+        (drop)="dropped.emit({ event: $event, id: f.id })"
+        (dragleave)="leave.emit()"
+        [class.drop]="targeted() === f.id"
+      >
+        <svg class="nb"><use href="#nb-folder" /></svg><span class="truncate">{{ f.name }}</span
+        ><small>{{ f.count }}</small>
+      </button>
+    } @empty {
+      <button (click)="addFolder.emit()">
+        <svg class="nb"><use href="#nb-folder" /></svg>New folder
+      </button>
+    }
+    <section aria-labelledby="common-tags-heading">
+      @if (commonTags().length) {
+        <div id="common-tags-heading" class="nb-heading">Tags</div>
+      }
+      @for (tag of commonTags(); track tag.key) {
+        <button
+          [attr.aria-label]="tag.name"
+          [attr.aria-pressed]="activeTag()?.toLowerCase() === tag.key"
+          (click)="tagSelected.emit(tag.name)"
+        >
+          <i class="tag-dot"></i><span class="truncate">{{ tag.name }}</span
+          ><small>{{ tag.count }}</small>
+        </button>
+      }
+    </section>
+    @if (section() === 'recent') {
+      <section aria-labelledby="recent-files-heading">
+        <div id="recent-files-heading" class="nb-heading">Recent files</div>
+        @for (note of recentFiles(); track note.id) {
+          <button (click)="noteSelected.emit(note.id)">
+            <svg class="nb"><use href="#nb-file-text" /></svg
+            ><span class="truncate">{{ note.title }}</span>
+          </button>
+        } @empty {
+          <p>No recent files yet.</p>
+        }
+      </section>
+    }
+  </div>
+  <button class="nb-settings" (click)="settingsRequested.emit()">
+    <svg class="nb"><use href="#nb-settings" /></svg>Settings
+    <kbd>{{ isMac() ? '⌘' : 'Ctrl' }} ,</kbd>
+  </button>
 </aside>

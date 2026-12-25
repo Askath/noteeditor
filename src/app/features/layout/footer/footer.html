@@ -1,4 +1,11 @@
 <footer class="flex items-center gap-4">
- <span aria-live="polite" class="flex items-center gap-2">@if(!dirty() && saved()){<svg class="nb"><use href="#nb-check-check"/></svg>}{{dirty()?'Unsaved changes':saved()?'Saved locally':'New note'}}</span>
- <span class="flex-1"></span><span>{{position()}}</span><span>{{words()}} {{words()===1?'word':'words'}}</span><span>Markdown</span>
+  <span aria-live="polite" class="flex items-center gap-2">
+    @if (!dirty() && saved()) {
+      <svg class="nb"><use href="#nb-check-check" /></svg>
+    }
+    {{ dirty() ? 'Unsaved changes' : saved() ? 'Saved locally' : 'New note' }}</span
+  >
+  <span class="flex-1"></span><span>{{ position() }}</span
+  ><span>{{ words() }} {{ words() === 1 ? 'word' : 'words' }}</span
+  ><span>Markdown</span>
 </footer>

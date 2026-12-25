@@ -1,20 +1,39 @@
 <div role="toolbar" aria-label="Editor toolbar" class="grid grid-cols-[1fr_auto_1fr] items-start">
-<div class="tool-start flex items-center">
-<button title="Toggle sidebar" aria-label="Toggle sidebar" aria-controls="sidebar" [attr.aria-expanded]="sidebar()" (click)="sidebar.set(!sidebar())"><svg class="nb"><use href="#nb-panel-left"/></svg></button>
-<button title="Toggle project explorer" aria-label="Toggle project explorer" aria-controls="project-explorer" [attr.aria-expanded]="explorer()" (click)="explorer.set(!explorer())"><svg class="nb"><use href="#nb-list"/></svg></button>
-<button aria-label="Search notes" title="Search notes and commands" (click)="search.emit()"><svg class="nb"><use href="#nb-search"/></svg></button>
-  <button
-    type="button"
-    aria-label="New note"
-    title="New note"
-    (click)="newNote.emit()"
-    class="pointer-events-auto ml-[var(--toolbar-start,0.5rem)] justify-self-start rounded-lg bg-canvas transition-[margin-left] duration-200 [app-region:no-drag] focus-visible:outline-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
-  >
-    <svg aria-hidden="true" viewBox="0 0 20 20">
-      <path d="M10 3v14M3 10h14" />
-    </svg>
-  </button>
-  <span class="crumb truncate">{{path()}}</span></div>
+  <div class="tool-start flex items-center">
+    <button
+      title="Toggle sidebar"
+      aria-label="Toggle sidebar"
+      aria-controls="sidebar"
+      [attr.aria-expanded]="sidebar()"
+      (click)="sidebar.set(!sidebar())"
+    >
+      <svg class="nb"><use href="#nb-panel-left" /></svg>
+    </button>
+    <button
+      title="Toggle project explorer"
+      aria-label="Toggle project explorer"
+      aria-controls="project-explorer"
+      [attr.aria-expanded]="explorer()"
+      (click)="explorer.set(!explorer())"
+    >
+      <svg class="nb"><use href="#nb-list" /></svg>
+    </button>
+    <button aria-label="Search notes" title="Search notes and commands" (click)="search.emit()">
+      <svg class="nb"><use href="#nb-search" /></svg>
+    </button>
+    <button
+      type="button"
+      aria-label="New note"
+      title="New note"
+      (click)="newNote.emit()"
+      class="pointer-events-auto ml-[var(--toolbar-start,0.5rem)] justify-self-start rounded-lg bg-canvas transition-[margin-left] duration-200 [app-region:no-drag] focus-visible:outline-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20">
+        <path d="M10 3v14M3 10h14" />
+      </svg>
+    </button>
+    <span class="crumb truncate">{{ path() }}</span>
+  </div>
   <app-view-switcher class="pointer-events-auto flex [app-region:no-drag]" [(mode)]="mode" />
   <div
     class="pointer-events-auto mr-2 flex items-center justify-self-end gap-3 [app-region:no-drag]"
@@ -70,6 +89,13 @@
         }
       </svg>
     </button>
-  <button class="quick-settings" aria-label="Workspace settings" title="Settings" (click)="settings.emit()"><svg class="nb"><use href="#nb-settings"/></svg></button>
+    <button
+      class="quick-settings"
+      aria-label="Workspace settings"
+      title="Settings"
+      (click)="settings.emit()"
+    >
+      <svg class="nb"><use href="#nb-settings" /></svg>
+    </button>
   </div>
 </div>

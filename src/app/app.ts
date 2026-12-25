@@ -1,3 +1,4 @@
+import { PaneHandle } from './features/layout/pane-handle';
 import { Editor } from './features/editor/editor';
 import { TagPill } from './features/tags/tag-pill';
 import {
@@ -40,8 +41,8 @@ import {
   selector: 'app-root',
   providers: [NativeRequests],
   imports: [
-
     Sidebar,
+    PaneHandle,
     TagPill,
     Footer,
     Toolbar,
@@ -58,14 +59,13 @@ import {
   templateUrl: './app.html',
 })
 export class App implements AfterViewInit {
-
   protected readonly editor = viewChild(Editor);
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly importDialog = viewChild.required(ImportDialog);
   private readonly settingsDialog = viewChild.required(SettingsDialog);
   private readonly openNoteDialog = viewChild<OpenNoteDialog>('quickOpen');
-  private initialSearch='';
+  private initialSearch = '';
   private readonly openRequested = signal(false);
   private readonly showWhenReady = effect(() => {
     const dialog = this.openNoteDialog();
@@ -90,45 +90,63 @@ export class App implements AfterViewInit {
   private pendingAction?: EditorAction;
   protected readonly library = inject(ProjectLibrary);
   protected readonly explorerOpen = signal(window.innerWidth >= 1000);
-  protected readonly section = linkedSignal({source:this.library.projectId, computation:()=> 'all'});
-  protected readonly favoriteIds = signal(this.loadFavorites());
-  protected readonly current = computed(()=>this.library.explorer().notes.find(n=>n.id===this.session.id()));
-  protected readonly favoriteCount = computed(()=>this.library.explorer().notes.filter(n=>this.favoriteIds().has(n.id)).length);
-  protected readonly scopeTitle = computed(()=>{
-    if(this.activeTag())return '#'+this.activeTag();
-    const key=this.section();
-    if(key==='recent')return 'Recent';
-    if(key==='favorites')return 'Favorites';
-    return this.library.explorer().folders.find(f=>f.id===key)?.name ?? 'All notes';
+  protected readonly section = linkedSignal({
+    source: this.library.projectId,
+    computation: () => 'all',
   });
-  private loadFavorites():Set<string>{
+  protected readonly favoriteIds = signal(this.loadIds('favorites'));
+  protected readonly pinned = signal(this.loadIds('pins'));
+  protected readonly current = computed(() =>
+    this.library.explorer().notes.find((n) => n.id === this.session.id()),
+  );
+  protected readonly favoriteCount = computed(
+    () => this.library.explorer().notes.filter((n) => this.favoriteIds().has(n.id)).length,
+  );
+  protected readonly scopeTitle = computed(() => {
+    if (this.activeTag()) return '#' + this.activeTag();
+    const key = this.section();
+    if (key === 'recent') return 'Recent';
+    if (key === 'favorites') return 'Favorites';
+    return this.library.explorer().folders.find((f) => f.id === key)?.name ?? 'All notes';
+  });
+  private loadIds(key: string): Set<string> {
     try {
-      const ids:unknown=JSON.parse(localStorage.getItem('notebooks.favorites')??'[]');
-      return new Set(Array.isArray(ids)?ids.filter((id):id is string=>typeof id==='string'):[]);
-    }catch{return new Set();}
+      const ids: unknown = JSON.parse(localStorage.getItem('notebooks.' + key) ?? '[]');
+      return new Set(
+        Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [],
+      );
+    } catch {
+      return new Set();
+    }
   }
-  protected toggleFavorite():void{
-    const id=this.session.id();
-    if(!id)return;
-    const ids=new Set(this.favoriteIds());
-    if(!ids.delete(id))ids.add(id);
-    this.favoriteIds.set(ids);
-    try{localStorage.setItem('notebooks.favorites',JSON.stringify([...ids]));}
-    catch{this.warning.set('Could not save your favorites.');}
+  protected toggleFavorite(key: 'favorites' | 'pins' = 'favorites'): void {
+    const collection = key === 'favorites' ? this.favoriteIds : this.pinned;
+    const id = this.session.id();
+    if (!id) return;
+    const ids = new Set(collection());
+    if (!ids.delete(id)) ids.add(id);
+    collection.set(ids);
+    try {
+      localStorage.setItem('notebooks.' + key, JSON.stringify([...ids]));
+    } catch {
+      this.warning.set('Could not save this preference.');
+    }
   }
-  protected selectSection(key:string):void{
+  protected selectSection(key: string): void {
     this.tagFilter.set('');
     this.section.set(key);
     this.explorerOpen.set(true);
-    this.projectExplorer().selectedFolder.set(this.library.explorer().folders.some(f=>f.id===key)?key:null);
+    this.projectExplorer().selectedFolder.set(
+      this.library.explorer().folders.some((f) => f.id === key) ? key : null,
+    );
   }
-  protected createFolder():void{
+  protected createFolder(): void {
     this.explorerOpen.set(true);
     this.projectExplorer().createFolder();
   }
-  protected moveCurrent():void{
-    const note=this.current();
-    if(note)this.projectExplorer().showMove(note);
+  protected moveCurrent(): void {
+    const note = this.current();
+    if (note) this.projectExplorer().showMove(note);
   }
 
   protected readonly tagFilter = linkedSignal({
@@ -181,11 +199,11 @@ export class App implements AfterViewInit {
     const modifier = this.isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
     if (!modifier || event.altKey || event.shiftKey) return;
     const key = event.key.toLowerCase();
-    if(['k','n',','].includes(key) && !event.repeat && !this.busy){
+    if (['k', 'n', ','].includes(key) && !event.repeat && !this.busy) {
       event.preventDefault();
       event.stopPropagation();
-      if(key==='k')this.showOpenNote('> ');
-      else if(key==='n')this.requestNewNote();
+      if (key === 'k') this.showOpenNote('> ');
+      else if (key === 'n') this.requestNewNote();
       else void this.showSettings();
       return;
     }
@@ -216,8 +234,7 @@ export class App implements AfterViewInit {
 
   protected async showSettings(): Promise<void> {
     await this.settings.ready;
-    if (!this.busy && !this.settings.saving())
-      this.settingsDialog().show(this.settings.current());
+    if (!this.busy && !this.settings.saving()) this.settingsDialog().show(this.settings.current());
   }
 
   protected async toggleTheme(): Promise<void> {
@@ -331,26 +348,59 @@ export class App implements AfterViewInit {
     this.requestEditorAction({ kind: 'new' });
   }
 
-  protected runCommand(command:string):void{
-    switch(command){
-      case 'new': this.requestNewNote();return;
-      case 'save': this.requestSave();return;
-      case 'move': this.moveCurrent();return;
-      case 'favorite': this.toggleFavorite();break;
-      case 'split': case 'preview': case 'editor': this.viewMode.set(command);break;
-      case 'sidebar': this.sidebarOpen.update(open=>!open);break;
-      case 'explorer': this.explorerOpen.update(open=>!open);break;
-      case 'folder': this.createFolder();return;
-      case 'open': this.projectDialog().show('open');return;
-      case 'project': this.projectDialog().show('new');return;
-      case 'theme': void this.toggleTheme();break;
-      case 'settings': void this.showSettings();return;
+  protected runCommand(command: string): void {
+    switch (command) {
+      case 'new':
+        this.requestNewNote();
+        return;
+      case 'save':
+        this.requestSave();
+        return;
+      case 'move':
+        this.moveCurrent();
+        return;
+      case 'pin':
+        this.toggleFavorite('pins');
+        break;
+      case 'template':
+        this.viewMode.set('split');
+        this.editor()?.insertTemplate();
+        break;
+      case 'favorite':
+        this.toggleFavorite();
+        break;
+      case 'split':
+      case 'preview':
+      case 'editor':
+        this.viewMode.set(command);
+        break;
+      case 'sidebar':
+        this.sidebarOpen.update((open) => !open);
+        break;
+      case 'explorer':
+        this.explorerOpen.update((open) => !open);
+        break;
+      case 'folder':
+        this.createFolder();
+        return;
+      case 'open':
+        this.projectDialog().show('open');
+        return;
+      case 'project':
+        this.projectDialog().show('new');
+        return;
+      case 'theme':
+        void this.toggleTheme();
+        break;
+      case 'settings':
+        void this.showSettings();
+        return;
     }
     void this.offerFileRequest();
   }
-  protected showOpenNote(initial=''): void {
+  protected showOpenNote(initial = ''): void {
     if (!this.library.projectId() || this.native.deferOpen() || this.busy) return;
-    this.initialSearch=initial;
+    this.initialSearch = initial;
     this.openRequested.set(true);
   }
 
@@ -409,6 +459,7 @@ export class App implements AfterViewInit {
         note = await this.notes.openNote(projectId, action.noteId);
       }
       if (this.lifetime.destroyed) return;
+      if (action.kind === 'new' && this.viewMode() === 'preview') this.viewMode.set('split');
       editor.load(note?.markdown);
       this.session.load(note ?? undefined);
       this.error.set('');
@@ -437,7 +488,22 @@ export class App implements AfterViewInit {
     this.operation = 'saving';
     let saved = false;
     try {
-      await this.session.save(this.library.projectId(), editor.markdown, title);
+      const projectId = this.library.projectId();
+      const folder =
+        this.sidebarOpen() && !this.session.id()
+          ? this.library.explorer().folders.find((f) => f.id === this.section())
+          : undefined;
+      await this.session.save(projectId, editor.markdown, title);
+      const noteId = this.session.id();
+      if (folder && projectId && noteId) {
+        try {
+          await this.library.moveNote(projectId, noteId, folder.id);
+        } catch {
+          this.warning.set(
+            'Note saved in the project root. Could not move it to the selected folder.',
+          );
+        }
+      }
       saved = true;
       await this.library.notesChanged();
     } catch (error) {

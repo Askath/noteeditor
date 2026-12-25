@@ -26,6 +26,7 @@ describe('Sidebar', () => {
       note('Two', 2),
       note('Four', 4),
     ]);
+    fixture.componentRef.setInput('section', 'recent');
     const selected = vi.fn();
     fixture.componentInstance.noteSelected.subscribe(selected);
     fixture.detectChanges();
@@ -48,11 +49,12 @@ describe('Sidebar', () => {
   it('shows an empty state when project has no saved notes', () => {
     const fixture = TestBed.createComponent(Sidebar);
     fixture.componentRef.setInput('expanded', true);
+    fixture.componentRef.setInput('section', 'recent');
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('No recent files yet');
   });
 
-  it('ranks the six most-used tags and exposes them as buttons', () => {
+  it('ranks all tags by frequency and exposes them as buttons', () => {
     const fixture = TestBed.createComponent(Sidebar);
     fixture.componentRef.setInput('expanded', true);
     fixture.componentRef.setInput('notes', [
@@ -62,13 +64,14 @@ describe('Sidebar', () => {
     fixture.detectChanges();
     const sidebar = fixture.nativeElement as HTMLElement;
     const tags = sidebar.querySelectorAll('section[aria-labelledby="common-tags-heading"] button');
-    expect(Array.from(tags, (tag) => tag.textContent.trim())).toEqual([
+    expect(Array.from(tags, (tag) => tag.getAttribute('aria-label'))).toEqual([
       'Zeta',
       'Alpha',
       'Bravo',
       'Charlie',
       'Delta',
       'Echo',
+      'Foxtrot',
     ]);
   });
 

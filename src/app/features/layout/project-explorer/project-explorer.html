@@ -7,8 +7,12 @@
   class="h-full w-56 lg:w-64 transition-[visibility] duration-0 motion-reduce:transition-none overflow-y-auto bg-canvas p-3"
 >
   <header class="flex items-center gap-1 px-2 pb-2">
-    <h2 class="min-w-0 flex-1 truncate font-semibold">{{flat()?scopeTitle():projectName()}}</h2>
-    <button class="nb-icon" aria-label="Create note" title="Create note" (click)="newNote.emit()"><svg class="nb"><use href="#nb-square-pen"/></svg></button>
+    <h2 class="min-w-0 flex-1 truncate font-semibold">
+      {{ flat() ? scopeTitle() : projectName() }}
+    </h2>
+    <button class="nb-icon" aria-label="Create note" title="Create note" (click)="newNote.emit()">
+      <svg class="nb"><use href="#nb-square-pen" /></svg>
+    </button>
     <button
       #newFolderButton
       type="button"
@@ -111,7 +115,9 @@
     @if (notesByFolder().get(null)?.length) {
       <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
     } @else {
-      <p class="px-2 text-sm text-muted">{{ queryTags().length ? 'No notes with this tag.' : 'No notes here yet.' }}</p>
+      <p class="px-2 text-sm text-muted">
+        {{ queryTags().length ? 'No notes with this tag.' : 'No notes here yet.' }}
+      </p>
     }
   } @else if (explorer().notes.length || explorer().folders.length) {
     <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
@@ -180,8 +186,15 @@
               <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.note }" />
             </span>
             <span class="min-w-0">
-              <span class="block truncate font-semibold">{{ note.title }}</span>
-              @if(note.excerpt){<span class="excerpt">{{note.excerpt}}</span>}
+              <span class="flex items-center gap-1"
+                ><span class="truncate flex-1 font-semibold">{{ note.title }}</span>
+                @if (pinned().has(note.id)) {
+                  <svg class="nb" aria-label="Pinned"><use href="#nb-pin" /></svg>
+                }
+              </span>
+              @if (note.excerpt) {
+                <span class="excerpt">{{ note.excerpt }}</span>
+              }
               @if (note.tags.length) {
                 <span class="mt-1 flex flex-wrap gap-1">
                   @for (tag of note.tags; track tag) {
@@ -189,7 +202,9 @@
                   }
                 </span>
               }
-              <span class="block text-xs text-muted">{{ note.updatedAt | date: 'MMM d, h:mm a' }}</span>
+              <span class="block text-xs text-muted">{{
+                note.updatedAt | date: 'MMM d, h:mm a'
+              }}</span>
             </span>
           </button>
         </li>
