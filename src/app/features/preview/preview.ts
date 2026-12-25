@@ -1,3 +1,4 @@
+import { PreviewZoom } from './preview-zoom';
 import { renderMarkdown } from './render-markdown';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -8,12 +9,21 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
     class: 'block min-h-0 min-w-0 flex-1 overflow-auto',
     role: 'region',
     'aria-label': 'Markdown preview',
+    '(wheel)': 'onWheel($event)',
   },
   templateUrl: './preview.html',
   styleUrl: './preview.css',
 })
 export class Preview {
   private readonly sanitizer = inject(DomSanitizer);
+  readonly zoom = inject(PreviewZoom);
+
+  protected onWheel(event: WheelEvent): void {
+    if (!event.metaKey || !event.deltaY) return;
+    event.preventDefault();
+    this.zoom.step(event.deltaY < 0 ? 1 : -1);
+  }
+
   readonly markdown = input('');
   readonly theme = input('dark');
   readonly html = signal<SafeHtml | null>(null);

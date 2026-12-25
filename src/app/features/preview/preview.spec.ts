@@ -191,3 +191,20 @@ it('ignores a diagram that finishes after newer Markdown', async () => {
   expect(host.querySelector('h1')?.textContent).toBe('New');
   expect(host.querySelector('svg')).toBeNull();
 });
+
+it('only consumes Command-wheel and clamps zoom to a readable range', () => {
+  const fixture = TestBed.createComponent(Preview);
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  function wheel(metaKey: boolean, deltaY: number) {
+    return host.dispatchEvent(new WheelEvent('wheel', { metaKey, deltaY, cancelable: true }));
+  }
+  expect(wheel(false, 10)).toBe(true);
+  expect(wheel(true, -10)).toBe(false);
+  expect(fixture.componentInstance.zoom.value()).toBe(110);
+  for (let i = 0; i < 20; i++) wheel(true, -10);
+  expect(fixture.componentInstance.zoom.value()).toBe(200);
+  for (let i = 0; i < 20; i++) wheel(true, 10);
+  expect(fixture.componentInstance.zoom.value()).toBe(50);
+  fixture.destroy();
+});

@@ -47,3 +47,18 @@ it('emits theme toggle and exposes current dark mode', () => {
   expect(button?.getAttribute('aria-pressed')).toBe('false');
   fixture.destroy();
 });
+
+it('offers zoom beside the theme control only when preview is visible', () => {
+  const fixture = TestBed.createComponent(Toolbar);
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  const zoom = host.querySelector('[aria-label="Preview zoom"]');
+  expect(zoom?.nextElementSibling?.getAttribute('aria-label')).toBe('Dark mode');
+  zoom?.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')?.click();
+  fixture.detectChanges();
+  expect(zoom?.textContent).toContain('110%');
+  fixture.componentInstance.mode.set('editor');
+  fixture.detectChanges();
+  expect(host.querySelector('[aria-label="Preview zoom"]')).toBeNull();
+  fixture.destroy();
+});
