@@ -29,6 +29,13 @@ textarea {
   background-color: var(--surface);
   color: var(--ink);
 }
+button:enabled {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
 :focus-visible {
   outline-color: var(--accent);
 }
