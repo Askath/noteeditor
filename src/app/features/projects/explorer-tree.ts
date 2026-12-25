@@ -18,6 +18,7 @@ export function groupNotes(
   { notes, sort }: Explorer,
   projectId: string | undefined,
   queryTags: readonly string[],
+  flat=false,
 ) {
   const visibleNotes = queryTags.length
     ? notes.filter(({ tags }) => noteHasTags(tags, queryTags))
@@ -28,7 +29,7 @@ export function groupNotes(
   for (const note of [...visibleNotes].sort(
     (a, b) => (sort === 'recent' ? b.updatedAt - a.updatedAt : 0) || byName(a, b),
   )) {
-    const folder = queryTags.length || note.notebookId === projectId ? null : note.notebookId;
+    const folder = flat || queryTags.length || note.notebookId === projectId ? null : note.notebookId;
     const siblings = groups.get(folder);
     if (siblings) siblings.push(note);
     else groups.set(folder, [note]);

@@ -4,6 +4,7 @@
 
 @import './app/themes/monokai-pro.css';
 @import './app/themes/paper-light.css';
+@import "./notebooks.css";
 
 @theme inline {
   --color-canvas: var(--canvas);

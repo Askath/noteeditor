@@ -9,6 +9,11 @@ import { ViewSwitcher, type ViewMode } from '../view-switcher/view-switcher';
 })
 export class Toolbar {
   protected readonly zoom = inject(PreviewZoom);
+  readonly sidebar=model(false);
+  readonly explorer=model(false);
+  readonly path=input('');
+  readonly search=output();
+  readonly settings=output();
   readonly mode = model<ViewMode>('split');
   readonly dark = input(true);
   readonly savingTheme = input(false);

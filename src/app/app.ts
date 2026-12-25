@@ -1,5 +1,3 @@
-import { Icon } from './features/layout/icon/icon';
-import { faBars } from '@fortawesome/free-solid-svg-icons';
 import { Editor } from './features/editor/editor';
 import { TagPill } from './features/tags/tag-pill';
 import {
@@ -42,7 +40,7 @@ import {
   selector: 'app-root',
   providers: [NativeRequests],
   imports: [
-    Icon,
+
     Sidebar,
     TagPill,
     Footer,
@@ -60,8 +58,8 @@ import {
   templateUrl: './app.html',
 })
 export class App implements AfterViewInit {
-  protected readonly faBars = faBars;
-  private readonly editor = viewChild(Editor);
+
+  protected readonly editor = viewChild(Editor);
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly importDialog = viewChild.required(ImportDialog);
@@ -75,8 +73,8 @@ export class App implements AfterViewInit {
       dialog.show();
     }
   });
-  private readonly projectDialog = viewChild.required(ProjectDialog);
-  private readonly projectExplorer = viewChild.required(ProjectExplorer);
+  protected readonly projectDialog = viewChild.required(ProjectDialog);
+  protected readonly projectExplorer = viewChild.required(ProjectExplorer);
   private readonly api = inject(ELECTRON_API);
   protected readonly settings = inject(EditorSettings);
   private readonly appearanceEffect = effect(() => {
@@ -90,7 +88,48 @@ export class App implements AfterViewInit {
   private readonly notes = inject(NOTE_LIBRARY);
   private pendingAction?: EditorAction;
   protected readonly library = inject(ProjectLibrary);
-  protected readonly explorerOpen = signal(false);
+  protected readonly explorerOpen = signal(window.innerWidth >= 1000);
+  protected readonly section = linkedSignal({source:this.library.projectId, computation:()=> 'all'});
+  protected readonly favoriteIds = signal(this.loadFavorites());
+  protected readonly current = computed(()=>this.library.explorer().notes.find(n=>n.id===this.session.id()));
+  protected readonly favoriteCount = computed(()=>this.library.explorer().notes.filter(n=>this.favoriteIds().has(n.id)).length);
+  protected readonly scopeTitle = computed(()=>{
+    if(this.activeTag())return '#'+this.activeTag();
+    const key=this.section();
+    if(key==='recent')return 'Recent';
+    if(key==='favorites')return 'Favorites';
+    return this.library.explorer().folders.find(f=>f.id===key)?.name ?? 'All notes';
+  });
+  private loadFavorites():Set<string>{
+    try {
+      const ids:unknown=JSON.parse(localStorage.getItem('notebooks.favorites')??'[]');
+      return new Set(Array.isArray(ids)?ids.filter((id):id is string=>typeof id==='string'):[]);
+    }catch{return new Set();}
+  }
+  protected toggleFavorite():void{
+    const id=this.session.id();
+    if(!id)return;
+    const ids=new Set(this.favoriteIds());
+    if(!ids.delete(id))ids.add(id);
+    this.favoriteIds.set(ids);
+    try{localStorage.setItem('notebooks.favorites',JSON.stringify([...ids]));}
+    catch{this.warning.set('Could not save your favorites.');}
+  }
+  protected selectSection(key:string):void{
+    this.tagFilter.set('');
+    this.section.set(key);
+    this.explorerOpen.set(true);
+    this.projectExplorer().selectedFolder.set(this.library.explorer().folders.some(f=>f.id===key)?key:null);
+  }
+  protected createFolder():void{
+    this.explorerOpen.set(true);
+    this.projectExplorer().createFolder();
+  }
+  protected moveCurrent():void{
+    const note=this.current();
+    if(note)this.projectExplorer().showMove(note);
+  }
+
   protected readonly tagFilter = linkedSignal({
     source: this.library.projectId,
     computation: (): string | undefined => undefined,
@@ -99,7 +138,7 @@ export class App implements AfterViewInit {
     const { tags, text } = parseTagQuery(this.tagFilter() ?? '');
     return tags.length === 1 && !text ? tags[0] : undefined;
   });
-  protected readonly sidebarOpen = signal(false);
+  protected readonly sidebarOpen = signal(window.innerWidth >= 1100);
 
   protected readonly error = signal('');
   protected readonly warning = signal('');
@@ -168,7 +207,7 @@ export class App implements AfterViewInit {
 
   protected async showSettings(): Promise<void> {
     await this.settings.ready;
-    if (this.sidebarOpen() && !this.busy && !this.settings.saving())
+    if (!this.busy && !this.settings.saving())
       this.settingsDialog().show(this.settings.current());
   }
 
@@ -231,6 +270,7 @@ export class App implements AfterViewInit {
   }
 
   protected filterByTag(tag: string): void {
+    this.section.set('all');
     this.tagFilter.set(formatTagQuery(tag));
     this.explorerOpen.set(true);
   }
@@ -282,7 +322,7 @@ export class App implements AfterViewInit {
     this.requestEditorAction({ kind: 'new' });
   }
 
-  private showOpenNote(): void {
+  protected showOpenNote(): void {
     if (!this.library.projectId() || this.native.deferOpen() || this.busy) return;
     this.openRequested.set(true);
   }

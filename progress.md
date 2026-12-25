@@ -3,7 +3,7 @@
 Working branch `feat/notebooks-redesign` starts at `4505af6`. The six source PRs remain independent and open. Review [the studio](docs/design/README.md) and [the regression plan](docs/design/REGRESSION.md).
 
 - [x] Stopped the pre-redesign rerun. Merged the six open PR heads locally and retained the in-progress portable Electron tests.
-- [ ] Replace the desktop layout and theme styles.
+- [x] Replace the desktop layout and theme styles.
 - [ ] Connect navigation, editing, search, settings and custom CSS.
 - [ ] Build and open the integration PR.
 - [ ] After opening the PR, exercise the UI and document findings for later repair.
@@ -16,3 +16,7 @@ Working branch `feat/notebooks-redesign` starts at `4505af6`. The six source PRs
 | #48 | 0591c19 | Notifications |
 | #49 | decd247 | Explorer transitions |
 | #50 | 3040462 | Notebooks studio |
+
+## Workspace checkpoint
+
+Added the two Notebooks palettes, local fonts and icons, folder filters, favorites, excerpts, zoom and pane controls, and live status information. Existing SQLite note content stays unchanged. New windows request 1360 × 860, with the original 800 × 600 minimum. Testing remains paused until the PR is open.

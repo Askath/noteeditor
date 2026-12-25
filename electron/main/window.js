@@ -4,8 +4,8 @@ const path = require('node:path');
 function createWindow() {
   const win = new BrowserWindow({
     name: 'noteedit',
-    width: 800,
-    height: 600,
+    width: 1360,
+    height: 860,
     minWidth: 800,
     minHeight: 600,
     windowStatePersistence: true,

@@ -84,7 +84,7 @@ export class Editor implements AfterViewInit, OnDestroy {
   private readonly editable = new Compartment();
   protected readonly editorFontFamily = computed(() => {
     const family = fontName(this.preferences().fontFamily);
-    return family ? JSON.stringify(family) + ', monospace' : 'monospace';
+    return family ? JSON.stringify(family) + ', monospace' : 'JetBrains Mono, monospace';
   });
   private editor?: EditorView;
   private previewTimer?: ReturnType<typeof setTimeout>;
@@ -94,6 +94,8 @@ export class Editor implements AfterViewInit, OnDestroy {
   private readonly pendingScroll = new WeakMap<HTMLElement, number>();
   private lastScrollSource: 'editor' | 'preview' = 'editor';
   protected readonly previewMarkdown = signal('');
+  readonly words=computed(()=>this.previewMarkdown().match(/\S+/g)?.length??0);
+  readonly position=signal('Ln 1, Col 1');
 
   private readonly previewScrollEffect = effect((onCleanup) => {
     const preview = this.previewHost()?.nativeElement;
@@ -158,6 +160,7 @@ export class Editor implements AfterViewInit, OnDestroy {
     this.editor.setState(this.createEditorState(markdownText));
     clearTimeout(this.previewTimer);
     this.previewTimer = undefined;
+    this.position.set('Ln 1, Col 1');
     this.previewMarkdown.set(markdownText);
     this.editor.scrollDOM.scrollTop = 0;
     const preview = this.previewHost()?.nativeElement;
@@ -297,6 +300,11 @@ export class Editor implements AfterViewInit, OnDestroy {
           },
         ]),
         EditorView.updateListener.of((update) => {
+          if(update.selectionSet || update.docChanged){
+            const pos=update.state.selection.main.head;
+            const line=update.state.doc.lineAt(pos);
+            this.position.set('Ln '+line.number+', Col '+(pos-line.from+1));
+          }
           if (update.docChanged) {
             this.edited.emit();
             this.previewTimer ??= setTimeout(() => {

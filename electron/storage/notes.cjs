@@ -176,13 +176,22 @@ function openLibrary(directory, { backgroundSearch = false } = {}) {
     return db
       .prepare(
         `
-      SELECT ${noteColumns}, ${tagColumn} FROM notes
+      SELECT ${noteColumns}, ${tagColumn}, substr(markdown, 1, 512) AS excerpt FROM notes
       WHERE project_id = ?
       ORDER BY updated_at DESC, title COLLATE NOCASE, id
     `,
       )
       .all(projectId)
-      .map(decodeTags);
+      .map((row) => ({
+        ...decodeTags(row),
+        excerpt: row.excerpt
+          .replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '')
+          .replace(/^# .+?(?:\r?\n|$)/, '')
+          .replace(/!?\[([^\]]*)\]\([^)]+\)/g, '$1')
+          .replace(/[*#_`>]+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim().slice(0, 144),
+      }));
   }
 
   function getSetting(key) {

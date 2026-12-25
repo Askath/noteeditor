@@ -2,7 +2,7 @@
   #editorHost
   id="markdown-editor-pane"
   [style.flex-grow]="editorWidth()"
-  class="editor-host min-h-0 min-w-0 flex-1"
+  class="source editor-host min-h-0 min-w-0 flex-1"
   [style.--editor-font-family]="editorFontFamily()"
   [style.--editor-font-size]="preferences().fontSize + 'px'"
   [style.display]="viewMode() === 'preview' ? 'none' : null"
@@ -28,7 +28,7 @@
   </div>
 }
 @defer (on immediate) {
-  <app-preview
+  <app-preview class="reading"
     #previewHost
     [style.flex-grow]="100 - editorWidth()"
     tabindex="0"

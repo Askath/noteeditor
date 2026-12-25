@@ -18,8 +18,8 @@ const monokaiYellow = defineTheme(monokaiYellowDefinition).extension;
 
 // Add a CSS token file and register its matching data-theme selector here.
 export const themes = [
-  { id: 'dark', label: 'Monokai Pro', dark: true, editor: monokaiYellow },
-  { id: 'light', label: 'Paper Light', dark: false, editor: materialLight },
+  { id: 'dark', label: 'Notebooks Dark', dark: true, editor: monokaiYellow },
+  { id: 'light', label: 'Notebooks Light', dark: false, editor: materialLight },
 ];
 
 export function resolveTheme(id?: string) {

@@ -1,15 +1,17 @@
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #2d2a2e;
-  --sidebar: #252326;
-  --surface: #403e41;
-  --ink: #fcfcfa;
-  --muted: #c1bbc2;
-  --accent: #ffd866;
-  --on-accent: #2d2a2e;
-  --link: #78dce8;
-  --line: #727074;
+  --canvas: #1b1c23;
+  --sidebar: #14151b;
+  --surface: #24252f;
+  --ink: #f2f2f7;
+  --muted: #a3a6b8;
+  --accent: #aba2ff;
+  --on-accent: #242339;
+  --link: #b9b2ff;
+  --line: #30313c;
+  --panel: #181920;
+  --body-text: #d6d7e1;
   --danger: #ff8da9;
   --syntax-keyword: #b9aaf8;
   --syntax-string: #ffd866;

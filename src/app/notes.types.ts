@@ -34,6 +34,7 @@ export interface NoteSummary {
   notebookId: string;
   title: string;
   revision: number;
+  excerpt?: string;
   updatedAt: number;
   tags: readonly string[];
 }
