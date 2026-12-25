@@ -25,7 +25,7 @@ test('updates the side-by-side preview and clears it for a new note', async ({
   await expect(editor).toBeEmpty();
   await expect(preview).toBeEmpty();
   await editor.fill('New note');
-  await expect(preview).toHaveText('New note');
+  await expect(preview.locator('.preview')).toHaveText('New note');
 });
 
 test('renders Mermaid diagrams and styled Markdown blocks', async ({
@@ -281,4 +281,25 @@ test('previews YAML front matter in both themes', async ({ window, editorPage },
     await preview.screenshot({ path: testInfo.outputPath('front-matter-' + theme + '.png') });
     if (theme === 'dark') await window.getByRole('button', { name: 'Dark mode' }).click();
   }
+});
+
+test('zooms only the preview with buttons and Command-wheel', async ({
+  window,
+  editorPage,
+}, testInfo) => {
+  await editorPage.editor.fill('# Zoom test');
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  const font = () => editorPage.editor.evaluate((el) => getComputedStyle(el).fontSize);
+  const initial = await font();
+  await preview.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '1.1');
+  await preview.dispatchEvent('wheel', { metaKey: true, deltaY: 10 });
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '1');
+  await preview.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '0.9');
+  expect(await font()).toBe(initial);
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('zoom.png') });
+  await preview.getByRole('button', { name: /Reset zoom/ }).click();
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '1');
 });
