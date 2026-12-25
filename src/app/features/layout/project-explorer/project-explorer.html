@@ -156,7 +156,7 @@
       </li>
     }
     @for (note of notesByFolder().get(parentId) ?? []; track note.id) {
-      <li>
+      <li class="[content-visibility:auto] [contain-intrinsic-block-size:auto_52px]">
         <button
           type="button"
           [draggable]="!queryTags().length"
