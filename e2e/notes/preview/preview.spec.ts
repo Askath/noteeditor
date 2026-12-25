@@ -120,6 +120,18 @@ test('synchronizes scrolling by matching Markdown blocks in both directions', as
   ).join('\n\n');
   await editor.fill(content);
   await expect(preview.getByRole('heading', { name: 'Section 36' })).toBeVisible();
+  const divider = window.getByRole('separator', { name: 'Resize preview' });
+  const box = (await divider.boundingBox())!;
+  const width = (await preview.boundingBox())!.width;
+  await window.mouse.move(box.x + box.width / 2, box.y + 20);
+  await window.mouse.down();
+  await window.mouse.move(box.x + 70, box.y + 20);
+  await window.mouse.up();
+  await expect.poll(async () => (await preview.boundingBox())!.width).toBeLessThan(width);
+  await divider.press('ArrowLeft');
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('split.png') });
+  await editor.focus();
   await expect
     .poll(() => editorScroller.evaluate((element) => element.scrollHeight))
     .toBeGreaterThan(600);

@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   model,
   OnDestroy,
@@ -34,6 +35,42 @@ export class Editor implements AfterViewInit, OnDestroy {
   readonly viewMode = model<ViewMode>('split');
   readonly edited = output();
   readonly saveRequested = output();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly preferredWidth = signal(50);
+  protected readonly minimum = signal(25);
+  protected readonly editorWidth = computed(() => this.clampWidth(this.preferredWidth()));
+
+  private clampWidth(width: number): number {
+    return Math.max(this.minimum(), Math.min(100 - this.minimum(), width));
+  }
+
+  protected startResize(event: PointerEvent, divider: HTMLElement): void {
+    if (event.button !== 0 || !event.isPrimary) return;
+    divider.setPointerCapture(event.pointerId);
+  }
+
+  protected resize(event: PointerEvent, divider: HTMLElement): void {
+    if (!divider.hasPointerCapture(event.pointerId)) return;
+    const { left, width } = this.host.nativeElement.getBoundingClientRect();
+    const available = width - divider.offsetWidth;
+    if (available <= 0) return;
+    const percent = (100 * (event.clientX - left - divider.offsetWidth / 2)) / available;
+    this.preferredWidth.set(this.clampWidth(Math.round(percent)));
+  }
+
+  protected resizeByKey(event: KeyboardEvent): void {
+    const current = this.editorWidth();
+    const widths: Record<string, number> = {
+      ArrowLeft: current - 5,
+      ArrowRight: current + 5,
+      Home: 0,
+      End: 100,
+    };
+    if (!Object.hasOwn(widths, event.key)) return;
+    event.preventDefault();
+    this.preferredWidth.set(this.clampWidth(widths[event.key]));
+  }
 
   private readonly editorHost = viewChild.required<ElementRef<HTMLElement>>('editorHost');
   private readonly previewHost = viewChild<Preview, ElementRef<HTMLElement>>('previewHost', {
@@ -92,8 +129,12 @@ export class Editor implements AfterViewInit, OnDestroy {
     this.editor.scrollDOM.addEventListener('scroll', this.onEditorScroll, { passive: true });
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => {
+        // Reserve 160px per pane when possible, sharing narrower space equally.
+        const available = Math.max(1, this.host.nativeElement.clientWidth - 8);
+        this.minimum.set(Math.min(50, Math.max(25, Math.ceil(16000 / available))));
         this.scheduleScrollSync(this.lastScrollSource);
       });
+      this.resizeObserver.observe(this.host.nativeElement);
       this.resizeObserver.observe(this.editor.scrollDOM);
       const preview = this.previewHost()?.nativeElement;
       if (preview) this.resizeObserver.observe(preview);

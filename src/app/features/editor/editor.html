@@ -1,13 +1,36 @@
 <div
   #editorHost
+  id="markdown-editor-pane"
+  [style.flex-grow]="editorWidth()"
   class="editor-host min-h-0 min-w-0 flex-1"
   [style.--editor-font-family]="editorFontFamily()"
   [style.--editor-font-size]="preferences().fontSize + 'px'"
   [style.display]="viewMode() === 'preview' ? 'none' : null"
 ></div>
+@if (viewMode() === 'split') {
+  <div
+    #divider
+    role="separator"
+    aria-label="Resize preview"
+    aria-orientation="vertical"
+    aria-controls="markdown-editor-pane"
+    tabindex="0"
+    [attr.aria-valuemin]="minimum()"
+    [attr.aria-valuemax]="100 - minimum()"
+    [attr.aria-valuenow]="editorWidth()"
+    [attr.aria-valuetext]="editorWidth() + '% editor, ' + (100 - editorWidth()) + '% preview'"
+    class="flex w-[8px] shrink-0 cursor-col-resize touch-none select-none justify-center hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2"
+    (pointerdown)="startResize($event, divider)"
+    (pointermove)="resize($event, divider)"
+    (keydown)="resizeByKey($event)"
+  >
+    <span class="w-px bg-line"></span>
+  </div>
+}
 @defer (on immediate) {
   <app-preview
     #previewHost
+    [style.flex-grow]="100 - editorWidth()"
     tabindex="0"
     [markdown]="previewMarkdown()"
     [theme]="preferences().theme ?? 'dark'"

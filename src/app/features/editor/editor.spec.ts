@@ -53,3 +53,24 @@ describe('Editor', () => {
     }
   });
 });
+
+it('limits the splitter and only exposes it in split view', () => {
+  const fixture = TestBed.createComponent(Editor);
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  const divider = host.querySelector<HTMLElement>('[role=separator]');
+  if (!divider) throw new Error('Missing divider');
+  for (const [key, value] of [
+    ['ArrowLeft', '45'],
+    ['End', '75'],
+    ['Home', '25'],
+  ]) {
+    divider.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    fixture.detectChanges();
+    expect(divider.getAttribute('aria-valuenow')).toBe(value);
+  }
+  fixture.componentInstance.viewMode.set('preview');
+  fixture.detectChanges();
+  expect(host.querySelector('[role=separator]')).toBeNull();
+  fixture.destroy();
+});
