@@ -1,5 +1,5 @@
 <app-dialog labelledBy="settings-title" [cancelable]="!saving()" (canceled)="dismissed.emit()">
-  <form class="w-96 max-w-[75vw]" (submit)="save($event)">
+  <form (submit)="save($event)">
     <h2 id="settings-title" class="text-lg font-semibold">Settings</h2>
     <div role="group" aria-label="Settings pages" class="mt-3 flex gap-2 border-b border-line pb-2">
       <button
