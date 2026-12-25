@@ -155,38 +155,45 @@
         }
       </li>
     }
-    @for (note of notesByFolder().get(parentId) ?? []; track note.id) {
-      <li class="[content-visibility:auto] [contain-intrinsic-block-size:auto_52px]">
-        <button
-          type="button"
-          [draggable]="!queryTags().length"
-          [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
-          (click)="noteSelected.emit(note.id)"
-          (contextmenu)="showNoteContextMenu($event, note.id)"
-          (keydown.shift.f10)="showNoteContextMenu($event, note.id)"
-          (keydown.contextmenu)="showNoteContextMenu($event, note.id)"
-          (dragstart)="startDrag($event, note)"
-          (dragend)="endDrag()"
-          class="flex min-w-0 w-full items-start gap-2 rounded px-2 py-1 text-left hover:bg-surface focus-visible:outline-2 aria-[current=true]:bg-surface"
-        >
-          <span class="mt-1 shrink-0">
-            <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.note }" />
-          </span>
-          <span class="min-w-0">
-            <span class="block truncate">{{ note.title }}</span>
-            @if (note.tags.length) {
-              <span class="mt-1 flex flex-wrap gap-1">
-                @for (tag of note.tags; track tag) {
-                  <app-tag-pill [name]="tag" />
-                }
-              </span>
-            }
-            <span class="block text-xs text-muted">{{ note.updatedAt | date: 'medium' }}</span>
-          </span>
-        </button>
-      </li>
-    }
   </ul>
+  @for (group of noteGroups().get(parentId) ?? []; track $index) {
+    <ul
+      class="mt-1 space-y-1 [content-visibility:auto]"
+      [style.contain-intrinsic-block-size]="'auto ' + group.length * 52 + 'px'"
+    >
+      @for (note of group; track note.id) {
+        <li>
+          <button
+            type="button"
+            [draggable]="!queryTags().length"
+            [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
+            (click)="noteSelected.emit(note.id)"
+            (contextmenu)="showNoteContextMenu($event, note.id)"
+            (keydown.shift.f10)="showNoteContextMenu($event, note.id)"
+            (keydown.contextmenu)="showNoteContextMenu($event, note.id)"
+            (dragstart)="startDrag($event, note)"
+            (dragend)="endDrag()"
+            class="flex min-w-0 w-full items-start gap-2 rounded px-2 py-1 text-left hover:bg-surface focus-visible:outline-2 aria-[current=true]:bg-surface"
+          >
+            <span class="mt-1 shrink-0">
+              <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.note }" />
+            </span>
+            <span class="min-w-0">
+              <span class="block truncate">{{ note.title }}</span>
+              @if (note.tags.length) {
+                <span class="mt-1 flex flex-wrap gap-1">
+                  @for (tag of note.tags; track tag) {
+                    <app-tag-pill [name]="tag" />
+                  }
+                </span>
+              }
+              <span class="block text-xs text-muted">{{ note.updatedAt | date: 'medium' }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
 </ng-template>
 
 <ng-template #glyph let-icon>

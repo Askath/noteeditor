@@ -95,6 +95,17 @@ export class ProjectExplorer {
   protected readonly notesByFolder = computed(() =>
     groupNotes(this.explorer(), this.projectId(), this.queryTags()),
   );
+  // Contain layout per group so opening a large folder doesn't require
+  // a separate rendering context for every row.
+  protected readonly noteGroups = computed(() => {
+    const groups = new Map<string | null, NoteSummary[][]>();
+    for (const [folder, notes] of this.notesByFolder()) {
+      const batches: NoteSummary[][] = [];
+      for (let i = 0; i < notes.length; i += 50) batches.push(notes.slice(i, i + 50));
+      groups.set(folder, batches);
+    }
+    return groups;
+  });
   protected readonly folderChoices = computed(() =>
     Array.from(folderPaths(this.foldersByParent()), ([id, path]) => ({ id, path })),
   );
