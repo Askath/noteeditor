@@ -1,3 +1,6 @@
+import { ELECTRON_API } from '../../../electron-api';
+import { ProjectLibrary } from '../../projects/project-library';
+import { groupFolders, groupNotes, folderPaths } from '../../projects/explorer-tree';
 import { Icon } from '../icon/icon';
 import { TagPill } from '../../tags/tag-pill';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
@@ -22,14 +25,13 @@ import {
   faFolderOpen,
   faFolderPlus,
 } from '@fortawesome/free-solid-svg-icons';
-import type { Explorer, ExplorerSort, Folder, NoteSummary } from '../../../notes.types';
+import type { Explorer, ExplorerSort, NoteSummary } from '../../../notes.types';
 import { Dialog } from '../dialog/dialog';
-import { noteHasTags, parseTagQuery } from '../../tags/tag-query';
+import { parseTagQuery } from '../../tags/tag-query';
 
 type ExplorerAction =
   { kind: 'create'; parentId: string | null } | { kind: 'move'; note: NoteSummary };
 
-const alphabetic = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const noteDragType = 'application/x-noteeditor-note';
 
 @Component({
@@ -51,10 +53,11 @@ export class ProjectExplorer {
   readonly tagFilterCleared = output();
   readonly tagFilterChanged = output<string>();
   readonly noteSelected = output<string>();
-  readonly explorerChanged = output();
+
   readonly actionClosed = output();
 
-  private readonly api = window.electronAPI;
+  private readonly api = inject(ELECTRON_API);
+  private readonly library = inject(ProjectLibrary);
   private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required(Dialog);
   private readonly dialogInput = viewChild<ElementRef<HTMLElement>>('dialogInput');
@@ -87,51 +90,13 @@ export class ProjectExplorer {
   protected readonly pending = signal(false);
   protected readonly queryTags = computed(() => parseTagQuery(this.tagFilter() ?? '').tags);
 
-  protected readonly foldersByParent = computed(() => {
-    const groups = new Map<string | null, Folder[]>();
-    const folders = [...this.explorer().folders].sort((a, b) => alphabetic.compare(a.name, b.name));
-    for (const folder of folders) {
-      const siblings = groups.get(folder.parentId);
-      if (siblings) siblings.push(folder);
-      else groups.set(folder.parentId, [folder]);
-    }
-    return groups;
-  });
-
-  protected readonly notesByFolder = computed(() => {
-    const { notes, sort } = this.explorer();
-    const queryTags = this.queryTags();
-    const visibleNotes = queryTags.length
-      ? notes.filter(({ tags }) => noteHasTags(tags, queryTags))
-      : notes;
-    const groups = new Map<string | null, NoteSummary[]>();
-    const byName = (a: NoteSummary, b: NoteSummary) =>
-      alphabetic.compare(a.title, b.title) || a.id.localeCompare(b.id);
-    for (const note of [...visibleNotes].sort(
-      (a, b) => (sort === 'recent' ? b.updatedAt - a.updatedAt : 0) || byName(a, b),
-    )) {
-      const folder =
-        queryTags.length || note.notebookId === this.projectId() ? null : note.notebookId;
-      const siblings = groups.get(folder);
-      if (siblings) siblings.push(note);
-      else groups.set(folder, [note]);
-    }
-    return groups;
-  });
-
-  protected readonly folderChoices = computed(() => {
-    const choices: { id: string; path: string }[] = [];
-    const children = this.foldersByParent();
-    function visit(parent: string | null, prefix: string) {
-      for (const child of children.get(parent) ?? []) {
-        const path = prefix ? `${prefix} / ${child.name}` : child.name;
-        choices.push({ id: child.id, path });
-        visit(child.id, path);
-      }
-    }
-    visit(null, '');
-    return choices;
-  });
+  protected readonly foldersByParent = computed(() => groupFolders(this.explorer().folders));
+  protected readonly notesByFolder = computed(() =>
+    groupNotes(this.explorer(), this.projectId(), this.queryTags()),
+  );
+  protected readonly folderChoices = computed(() =>
+    Array.from(folderPaths(this.foldersByParent()), ([id, path]) => ({ id, path })),
+  );
 
   protected readonly destination = computed(() => {
     const action = this.action();
@@ -174,8 +139,7 @@ export class ProjectExplorer {
     this.pending.set(true);
     this.error.set('');
     try {
-      await this.api.setExplorerSort(projectId, sort);
-      this.explorerChanged.emit();
+      await this.library.sort(projectId, sort);
     } catch {
       this.error.set('Could not change the sort order.');
     } finally {
@@ -246,10 +210,10 @@ export class ProjectExplorer {
     this.pending.set(true);
     this.error.set('');
     try {
-      const folder = await this.api.createFolder(projectId, name, action.parentId);
+      const folder = await this.library.createFolder(projectId, name, action.parentId);
       this.revealFolder(folder.parentId);
       this.selectedFolder.set(folder.id);
-      this.explorerChanged.emit();
+
       this.cancelAction();
       this.newFolderButton().nativeElement.focus();
     } catch (error) {
@@ -313,9 +277,9 @@ export class ProjectExplorer {
     this.pending.set(true);
     this.error.set('');
     try {
-      await this.api.moveNote(projectId, note.id, folderId);
+      await this.library.moveNote(projectId, note.id, folderId);
       this.revealFolder(folderId);
-      this.explorerChanged.emit();
+
       return true;
     } catch {
       this.error.set('Could not move the note.');

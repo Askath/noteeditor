@@ -1,12 +1,11 @@
+import { ELECTRON_API } from './electron-api';
 import { TestBed } from '@angular/core/testing';
 import type { Explorer } from './notes.types';
 import { App } from './app';
 
 describe('App', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
   it.each([true, false])('shows a custom title bar only on macOS: %s', (isMac) => {
-    vi.stubGlobal('electronAPI', { isMac });
+    TestBed.overrideProvider(ELECTRON_API, { useValue: { isMac, getEditorPreferences: vi.fn() } });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -68,6 +67,7 @@ describe('App', () => {
   });
 
   it('handles Open Note requests during library startup', async () => {
+    const unsubscribe = vi.fn();
     let resolveExplorer!: (explorer: Explorer) => void;
     let resolveImport!: (filename: string | null) => void;
     let requestOpenNote: (() => void) | undefined;
@@ -77,25 +77,28 @@ describe('App', () => {
     const peekImport = vi.fn(
       () => new Promise<string | null>((resolve) => (resolveImport = resolve)),
     );
-    vi.stubGlobal('electronAPI', {
-      isMac: false,
-      setMoveNoteEnabled: vi.fn().mockResolvedValue(undefined),
-      getProjects: vi.fn().mockResolvedValue({
-        projects: [{ id: 'default', name: 'Default project' }],
-        lastProjectId: 'default',
-        lastNoteId: null,
-      }),
-      getExplorer,
-      getSearchableNotes: vi.fn().mockResolvedValue([]),
-      takeProjectMenu: vi.fn().mockResolvedValue(null),
-      peekImport,
-      onProjectMenuAvailable: () => vi.fn(),
-      onImportAvailable: () => vi.fn(),
-      onOpenNoteRequested: (callback: () => void) => {
-        requestOpenNote = callback;
-        return vi.fn();
+    TestBed.overrideProvider(ELECTRON_API, {
+      useValue: {
+        isMac: false,
+        getEditorPreferences: vi.fn(),
+        setMoveNoteEnabled: vi.fn().mockResolvedValue(undefined),
+        getProjects: vi.fn().mockResolvedValue({
+          projects: [{ id: 'default', name: 'Default project' }],
+          lastProjectId: 'default',
+          lastNoteId: null,
+        }),
+        getExplorer,
+        getSearchableNotes: vi.fn().mockResolvedValue([]),
+        takeProjectMenu: vi.fn().mockResolvedValue(null),
+        peekImport,
+        onProjectMenuAvailable: () => unsubscribe,
+        onImportAvailable: () => unsubscribe,
+        onOpenNoteRequested: (callback: () => void) => {
+          requestOpenNote = callback;
+          return unsubscribe;
+        },
+        onMoveNoteRequested: () => unsubscribe,
       },
-      onMoveNoteRequested: () => vi.fn(),
     });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
@@ -114,12 +117,14 @@ describe('App', () => {
         expect(peekImport).toHaveBeenCalledOnce();
       });
       requestOpenNote?.();
+      requestOpenNote?.();
       resolveImport(null);
       await vi.waitFor(() => {
         expect(showModal).toHaveBeenCalledOnce();
       });
     } finally {
       fixture.destroy();
+      expect(unsubscribe).toHaveBeenCalledTimes(4);
     }
   });
 });

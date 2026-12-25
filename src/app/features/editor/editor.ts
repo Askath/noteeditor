@@ -20,10 +20,7 @@ import type { ViewMode } from '../layout/view-switcher/view-switcher';
 import { Preview } from '../preview/preview';
 import { resolveTheme } from '../../themes/themes';
 import { mapScrollPosition, type ScrollAnchor } from '../preview/scroll-sync';
-import {
-  defaultEditorPreferences,
-  editorFonts,
-} from '../layout/dialog/settings-dialog/editor-preferences';
+import { defaultEditorPreferences, editorFonts } from './editor-preferences';
 
 @Component({
   selector: 'app-editor',

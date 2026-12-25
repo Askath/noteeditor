@@ -4,7 +4,7 @@
 <app-sidebar
   [isMac]="isMac"
   [expanded]="sidebarOpen()"
-  [notes]="explorer().notes"
+  [notes]="library.explorer().notes"
   [activeTag]="activeTag()"
   (settingsRequested)="showSettings()"
   (tagSelected)="filterByTag($event)"
@@ -42,49 +42,48 @@
       class="block"
       [style.--toolbar-start]="isMac && !sidebarOpen() ? '2.5rem' : '0.5rem'"
       [(mode)]="viewMode"
-      [dark]="darkTheme()"
-      [savingTheme]="savingTheme()"
+      [dark]="settings.dark()"
+      [savingTheme]="settings.saving()"
       (themeToggled)="toggleTheme()"
       (newNote)="requestNewNote()"
     />
   </div>
   <header class="px-4 py-3">
     <div>
-      <h2 class="text-lg font-semibold">{{ title() }}</h2>
-      @if (activeNoteTags().length || dirty()) {
+      <h2 class="text-lg font-semibold">{{ session.title() }}</h2>
+      @if (session.tags().length || session.dirty()) {
         <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
-          @for (tag of activeNoteTags(); track tag) {
+          @for (tag of session.tags(); track tag) {
             <app-tag-pill [name]="tag" />
           }
-          @if (dirty()) {
+          @if (session.dirty()) {
             <span aria-live="polite">Unsaved changes</span>
           }
         </div>
       }
     </div>
   </header>
-  @if (error()) {
-    <p role="alert">{{ error() }}</p>
+  @if (error() || library.error(); as message) {
+    <p role="alert">{{ message }}</p>
   }
   <div class="flex min-h-0 min-w-0 flex-1">
     <app-project-explorer
       id="project-explorer"
       [visible]="explorerOpen()"
-      [projectName]="projectName()"
-      [activeNoteId]="activeNoteId()"
-      [projectId]="projectId()"
-      [explorer]="explorer()"
+      [projectName]="library.projectName()"
+      [activeNoteId]="session.id()"
+      [projectId]="library.projectId()"
+      [explorer]="library.explorer()"
       [tagFilter]="tagFilter()"
       (tagFilterCleared)="tagFilter.set('')"
-      (tagFilterChanged)="updateTagFilter($event)"
-      (explorerChanged)="refreshExplorer()"
+      (tagFilterChanged)="tagFilter.set($event)"
       (actionClosed)="onExplorerActionClosed()"
       (noteSelected)="requestOpenNote($event)"
     />
     <app-editor
-      [preferences]="editorPreferences()"
+      [preferences]="settings.current()"
       [(viewMode)]="viewMode"
-      (edited)="markEdited()"
+      (edited)="session.edit()"
       (saveRequested)="requestSave()"
     />
   </div>
@@ -93,24 +92,24 @@
     (explorerToggled)="explorerOpen.set(!explorerOpen())"
   />
 </main>
-<app-save-dialog (submitted)="submitSave($event)" (canceled)="cancelSave()" />
+<app-save-dialog (submitted)="save($event)" (canceled)="resolveSwitch('cancel')" />
 <app-unsaved-dialog
-  (saved)="saveBeforeSwitch()"
-  (discarded)="discardAndSwitch()"
-  (canceled)="cancelEditorAction()"
+  (saved)="requestSave()"
+  (discarded)="resolveSwitch('discard')"
+  (canceled)="resolveSwitch('cancel')"
 />
 <app-import-dialog (confirmed)="confirmImport($event)" (canceled)="cancelImport()" />
 <app-project-dialog
-  [projects]="projects()"
-  [currentProjectId]="projectId()"
+  [projects]="library.projects()"
+  [currentProjectId]="library.projectId()"
   (submitted)="requestProjectAction($event)"
   (canceled)="cancelProjectDialog()"
 />
 <app-open-note-dialog
-  [projectId]="projectId()"
-  [explorer]="explorer()"
-  [searchableNotes]="searchableNotes() ?? []"
+  [projectId]="library.projectId()"
+  [explorer]="library.explorer()"
+  [searchableNotes]="library.searchableNotes() ?? []"
   (selected)="selectQuickOpenNote($event)"
-  (canceled)="closeQuickOpen()"
+  (canceled)="offerFileRequest()"
 />
-<app-settings-dialog (saved)="applyEditorPreferences($event)" (dismissed)="closeSettings()" />
+<app-settings-dialog (saved)="offerFileRequest()" (dismissed)="offerFileRequest()" />

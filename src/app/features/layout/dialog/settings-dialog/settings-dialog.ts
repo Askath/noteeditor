@@ -1,8 +1,12 @@
 import { themes } from '../../../../themes/themes';
-import { Component, computed, ElementRef, output, signal, viewChild } from '@angular/core';
+import { Component, inject, computed, ElementRef, output, signal, viewChild } from '@angular/core';
 import type { EditorPreferences } from '../../../../notes.types';
 import { Dialog } from '../dialog';
-import { defaultEditorPreferences, editorFonts } from './editor-preferences';
+import {
+  defaultEditorPreferences,
+  editorFonts,
+  EditorSettings,
+} from '../../../editor/editor-preferences';
 
 @Component({
   selector: 'app-settings-dialog',
@@ -21,7 +25,8 @@ export class SettingsDialog {
   protected readonly fontFamily = signal<EditorPreferences['fontFamily']>('default');
   protected readonly fontSize = signal(String(defaultEditorPreferences.fontSize));
   protected readonly theme = signal('dark');
-  protected readonly saving = signal(false);
+  private readonly settings = inject(EditorSettings);
+  protected readonly saving = this.settings.saving;
   protected readonly error = signal('');
   protected readonly validSize = computed(() => {
     const size = Number(this.fontSize());
@@ -60,16 +65,13 @@ export class SettingsDialog {
       fontSize: Number(this.fontSize()),
       theme: this.theme(),
     };
-    this.saving.set(true);
     this.error.set('');
     try {
-      await window.electronAPI?.saveEditorPreferences(preferences);
+      await this.settings.save(preferences);
       this.dialog().close();
       this.saved.emit(preferences);
     } catch {
       this.error.set('Could not save settings. Try again.');
-    } finally {
-      this.saving.set(false);
     }
   }
 }

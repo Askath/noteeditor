@@ -151,3 +151,35 @@ test('restores the last project and reopens its notes after restart', async ({ d
     await app.close();
   }
 });
+
+test('canceling the save title releases only the current import', async ({
+  app,
+  dataDir,
+  editorPage,
+  window,
+}) => {
+  const first = join(dataDir, 'First.md');
+  const second = join(dataDir, 'Second.md');
+  await writeFile(first, '# First');
+  await writeFile(second, '# Second');
+  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await editorPage.editor.fill('Keep this draft');
+  await app.evaluate(
+    ({ app }, files) => {
+      for (const file of files) app.emit('open-file', { preventDefault() {} }, file);
+    },
+    [first, second],
+  );
+  const dialog = window.getByRole('dialog', { name: 'Import Markdown' });
+  await expect(dialog.getByText('First.md')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await editorPage.unsavedDialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(window.getByRole('dialog')).toHaveCount(1);
+  await editorPage.saveDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog.getByText('Second.md')).toBeVisible();
+  await expect(window.getByRole('dialog')).toHaveCount(1);
+  await expectNoAccessibilityViolations(window);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(editorPage.editor).toContainText('Keep this draft');
+  await expect(editorPage.editor).toBeFocused();
+});

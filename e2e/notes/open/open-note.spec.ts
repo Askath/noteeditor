@@ -128,3 +128,27 @@ test('restores the last viewed note on launch', async ({ dataDir }) => {
     await app.close();
   }
 });
+
+test('restores editing and the dirty draft after a failed open', async ({
+  app,
+  window,
+  editorPage,
+}) => {
+  await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('open-note');
+    ipcMain.handle('open-note', () => {
+      throw new Error('Open failed');
+    });
+  });
+  await editorPage.editor.fill('Keep this draft');
+  await openNoteMenu(app);
+  await window.getByRole('option').first().click();
+  await editorPage.unsavedDialog.getByRole('button', { name: 'Discard' }).click();
+  await expect(window.getByRole('alert')).toContainText('Could not open the note.');
+  await expect(editorPage.editor).toBeFocused();
+  await expect(editorPage.editor).toContainText('Keep this draft');
+  await expect(editorPage.editor).toBeEditable();
+  await expect(window.getByRole('main').getByText('Unsaved changes')).toBeVisible();
+  await expectNoAccessibilityViolations(window);
+});

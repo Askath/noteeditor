@@ -144,3 +144,50 @@ it('keeps opening YAML literal and preserves Markdown source lines', async () =>
   expect(host.querySelector('img, h2')).toBeNull();
   expect(host.querySelectorAll('hr')).toHaveLength(1);
 });
+
+it.each(['\n', '\r\n'])('preserves source lines with a byte order mark and %j', async (newline) => {
+  const fixture = TestBed.createComponent(Preview);
+  fixture.componentRef.setInput(
+    'markdown',
+    ['\uFEFF---', 'title: Hello', '---', '# Body'].join(newline),
+  );
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  await vi.waitFor(() => {
+    fixture.detectChanges();
+    expect(host.querySelector('h1')).toBeTruthy();
+  });
+  expect(host.querySelector('.front-matter code')?.textContent).toBe('title: Hello');
+  expect(host.querySelector('h1')?.dataset['sourceLine']).toBe('4');
+});
+
+it('ignores a diagram that finishes after newer Markdown', async () => {
+  const mermaid = (await import('mermaid')).default;
+  let finish!: () => void;
+  vi.mocked(mermaid.render).mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = () => {
+          resolve({ svg: '<svg></svg>', diagramType: 'flowchart' });
+        };
+      }),
+  );
+  const fixture = TestBed.createComponent(Preview);
+  fixture.componentRef.setInput('markdown', '```mermaid\nflowchart TD\n A --> B\n```');
+  fixture.detectChanges();
+  await vi.waitFor(() => {
+    expect(finish).toBeTypeOf('function');
+  });
+  fixture.componentRef.setInput('markdown', '# New');
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  await vi.waitFor(() => {
+    fixture.detectChanges();
+    expect(host.querySelector('h1')?.textContent).toBe('New');
+  });
+  finish();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.detectChanges();
+  expect(host.querySelector('h1')?.textContent).toBe('New');
+  expect(host.querySelector('svg')).toBeNull();
+});

@@ -148,6 +148,9 @@ Miscellanious stuff needed for the MCP to work properly with it
 - [ ] open database folder (into applicatoin data)
 - [x] make tags and recent files in sidebar work
 - [x] better icon for add notes and move button to toolbar
+- [ ] review window should be rezisable on the left border
+- [ ] cmd+Scrollwheel should allow me to zoom in, also add a small controll on top of the previewer for zooming
+- [ ] add image support for notes. Either per drag and drop into the app or a menu option place image..
 
 ### 1.1 Vim exteinsion
 
@@ -169,6 +172,16 @@ Miscellanious stuff needed for the MCP to work properly with it
   - aleready done for editor
 
 - [x] Darkmode toggle at the top right of the window
+- [ ] every note and project should have its unique id.
+- [ ] every note should have a frontmatter inserted by default with project_id and note_id
+- [ ] existing notes shuld have some added afterwards. Since there are no users now feel free to just recreate notes and delete existing ones
+
+### 2.1 templates
+
+- [ ] add a way to add teplates
+- [ ] templates should be available globbaly in the app
+- [ ] add add template into the / autocomplte in notes and add a keybind
+- [ ] templates shuld have template: yes as frontmatter
 
 ### Issues
 

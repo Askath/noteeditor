@@ -1,32 +1,8 @@
+import { folderPaths, groupFolders } from '../../../projects/explorer-tree';
 import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import type { Explorer, SearchableNote } from '../../../../notes.types';
 import { Dialog } from '../dialog';
-import { noteHasTags, parseTagQuery } from '../../../tags/tag-query';
-
-function matchRank(title: string, query: string): number {
-  if (!query || title === query) return 0;
-  if (title.startsWith(query)) return 1;
-  if (title.includes(query)) return 2;
-
-  let position = 0;
-  for (const character of query) {
-    position = title.indexOf(character, position);
-    if (position === -1) return -1;
-    position += character.length;
-  }
-  return 3;
-}
-
-function matchBodyRank(body: string, query: string): number {
-  const words = body.match(/[\p{L}\p{N}]+/gu) ?? [];
-  let rank = 0;
-  for (const term of query.split(' ')) {
-    const matches = words.map((word) => matchRank(word, term)).filter((wordRank) => wordRank >= 0);
-    if (!matches.length) return -1;
-    rank += Math.min(...matches);
-  }
-  return rank;
-}
+import { rankNotes } from '../../../notes/note-search';
 
 @Component({
   selector: 'app-open-note-dialog',
@@ -51,31 +27,14 @@ export class OpenNoteDialog {
     this.explorer().notes.filter((note) => note.projectId === this.projectId()),
   );
 
-  private readonly folders = computed(
-    () => new Map(this.explorer().folders.map((folder) => [folder.id, folder])),
-  );
+  private readonly paths = computed(() => folderPaths(groupFolders(this.explorer().folders)));
 
   protected readonly results = computed(() => {
-    const parsed = parseTagQuery(this.query());
-    const query = parsed.text.normalize('NFC').toLowerCase();
-    const searchableNotes = this.searchableBodies();
-    return this.notes()
-      .filter((note) => noteHasTags(note.tags, parsed.tags))
-      .map((note) => {
-        if (!query) return { note, rank: 0 };
-        const titleRank = matchRank(note.title.normalize('NFC').toLowerCase(), query);
-        if (titleRank >= 0) return { note, rank: titleRank };
-        const body = (searchableNotes.get(note.id) ?? '').normalize('NFC').toLowerCase();
-        const bodyRank = matchBodyRank(body, query);
-        return { note, rank: bodyRank < 0 ? -1 : bodyRank + 4 };
-      })
-      .filter(({ rank }) => rank >= 0)
-      .sort((a, b) => a.rank - b.rank)
-      .map(({ note }) => ({
-        id: note.id,
-        title: note.title,
-        path: this.folderPath(note.notebookId),
-      }));
+    return rankNotes(this.notes(), this.searchableBodies(), this.query()).map((note) => ({
+      id: note.id,
+      title: note.title,
+      path: this.paths().get(note.notebookId) ?? 'Project root',
+    }));
   });
 
   get open(): boolean {
@@ -122,16 +81,5 @@ export class OpenNoteDialog {
         .nativeElement.ownerDocument.getElementById(`open-note-option-${next.toString()}`)
         ?.scrollIntoView({ block: 'nearest' });
     }
-  }
-
-  private folderPath(notebookId: string): string {
-    const folders = this.folders();
-    const names: string[] = [];
-    let folder = folders.get(notebookId);
-    while (folder) {
-      names.push(folder.name);
-      folder = folder.parentId === null ? undefined : folders.get(folder.parentId);
-    }
-    return names.length ? names.reverse().join(' / ') : 'Project root';
   }
 }

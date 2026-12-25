@@ -1,13 +1,14 @@
+import { ELECTRON_API } from '../../../../electron-api';
 import { TestBed } from '@angular/core/testing';
 import { SettingsDialog } from './settings-dialog';
 
 describe('SettingsDialog', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
   function setup() {
     const save = vi.fn<(preferences: { fontFamily: string; fontSize: number }) => Promise<void>>();
     save.mockResolvedValue(undefined);
-    vi.stubGlobal('electronAPI', { saveEditorPreferences: save });
+    TestBed.overrideProvider(ELECTRON_API, {
+      useValue: { getEditorPreferences: vi.fn(), saveEditorPreferences: save },
+    });
     const fixture = TestBed.createComponent(SettingsDialog);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -65,13 +66,15 @@ describe('SettingsDialog', () => {
   });
 
   it('only submits valid editor preferences', async () => {
-    const { click, dialog, setSize, fixture, save, saved } = setup();
+    const { click, dialog, setSize, save, saved } = setup();
     setSize('33');
     click('Save');
     expect(save).not.toHaveBeenCalled();
     setSize('24');
     click('Save');
-    await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(saved).toHaveBeenCalledOnce();
+    });
     expect(save).toHaveBeenCalledWith({ fontFamily: 'default', fontSize: 24, theme: 'dark' });
     expect(saved).toHaveBeenCalledWith({ fontFamily: 'default', fontSize: 24, theme: 'dark' });
     expect(dialog.open).toBe(false);
@@ -82,7 +85,10 @@ describe('SettingsDialog', () => {
     save.mockRejectedValueOnce(new Error('Write failed'));
     setSize('21');
     click('Save');
-    await fixture.whenStable();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(host.querySelector('[role=alert]')).toBeTruthy();
+    });
     fixture.detectChanges();
     expect(dialog.open).toBe(true);
     expect(fontSize().value).toBe('21');
