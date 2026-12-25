@@ -5,7 +5,7 @@ Working branch `feat/notebooks-redesign` starts at `4505af6`. The six source PRs
 - [x] Stopped the pre-redesign rerun. Merged the six open PR heads locally and retained the in-progress portable Electron tests.
 - [x] Replace the desktop layout and theme styles.
 - [x] Connect navigation, editing, search, settings and custom CSS.
-- [ ] Build and open the integration PR.
+- [x] Build and open the integration PR.
 - [ ] After opening the PR, exercise the UI and document findings for later repair.
 
 | PR | Included commit | Feature |
@@ -32,3 +32,7 @@ Custom CSS uses a local, device-specific stylesheet. Settings can load and expor
 ## Production build
 
 The production build passed with a 24.87 kB initial bundle warning above the 980 kB warning threshold. Added navigation pane resize handles, pinning, first-save placement for a selected folder and five focused Electron scenarios. Verification resumes after opening the PR. This is an integration candidate. Attachments, version history and a full template manager remain design concepts.
+
+## PR #51 review
+
+[PR #51](https://github.com/Askath/noteeditor/pull/51) is open. Captured the actual Electron app with a disposable profile in [review](docs/design/review/). The 62-scenario desktop run is in progress. Early findings include cramped split panes at minimum width and tests that assume the previous default panel state. Leave app changes frozen during the review.
