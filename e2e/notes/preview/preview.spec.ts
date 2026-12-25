@@ -220,27 +220,41 @@ test('selects editor, side-by-side, and preview views from the centered control'
   const previewButton = group.getByRole('button', { name: 'Preview only' });
   await expect(splitButton).toHaveAttribute('aria-pressed', 'true');
   const groupBox = await group.boundingBox();
-  const mainBox = await window.locator('main').boundingBox();
   expect(groupBox!.y).toBe(8);
   const createBox = await editorPage.newNote.boundingBox();
-  expect(createBox!.width).toBe(38);
+  const theme = window.getByRole('button', { name: 'Dark mode' });
+  const checkToolbar = async () => {
+    const center = await group.boundingBox();
+    const main = await window.locator('main').boundingBox();
+    expect(Math.abs(center!.x + center!.width / 2 - main!.x - main!.width / 2)).toBeLessThan(2);
+    for (const button of [editorPage.newNote, theme]) {
+      const box = await button.boundingBox();
+      expect(box!.width).toBe((await splitButton.boundingBox())!.width);
+      expect(box!.height).toBe(center!.height);
+      expect(box!.y).toBe(center!.y);
+      await expect(button.locator('svg')).toHaveCSS('width', '20px');
+      await expect(button.locator('svg')).toHaveCSS('height', '20px');
+    }
+  };
+  await checkToolbar();
   expect(createBox!.height).toBe(34);
-  expect(createBox!.y + createBox!.height / 2).toBe(groupBox!.y + groupBox!.height / 2);
   expect(createBox!.x + createBox!.width).toBeLessThan(groupBox!.x);
   if (process.platform === 'darwin') {
     await expect(window.locator('app-view-switcher')).toHaveCSS('app-region', 'no-drag');
     await expect(editorPage.newNote).toHaveCSS('app-region', 'no-drag');
   }
-  expect(
-    Math.abs(groupBox!.x + groupBox!.width / 2 - mainBox!.x - mainBox!.width / 2),
-  ).toBeLessThan(2);
+  await window.emulateMedia({ reducedMotion: 'reduce' });
+  await editorPage.sidebarToggle.click();
+  await checkToolbar();
   await editorButton.click();
+  await checkToolbar();
   await expect(editor).toBeVisible();
   await expect(preview).toBeHidden();
   await expect(editorButton).toHaveAttribute('aria-pressed', 'true');
   await expectNoAccessibilityViolations(window);
   await previewButton.focus();
   await previewButton.press('Enter');
+  await checkToolbar();
   await expect(editor).toBeHidden();
   await expect(preview.getByRole('heading', { name: 'Kept note' })).toBeVisible();
   await expect(previewButton).toBeFocused();

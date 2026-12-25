@@ -4,7 +4,7 @@
     aria-label="New note"
     title="New note"
     (click)="newNote.emit()"
-    class="pointer-events-auto ml-[var(--toolbar-start,0.5rem)] justify-self-start rounded-lg border border-line bg-canvas px-2 py-1.5 text-muted transition-[margin-left] duration-200 [app-region:no-drag] hover:bg-surface focus-visible:outline-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
+    class="pointer-events-auto ml-[var(--toolbar-start,0.5rem)] justify-self-start rounded-lg border border-line bg-canvas px-3 py-1.5 text-muted transition-[margin-left] duration-200 [app-region:no-drag] hover:bg-surface focus-visible:outline-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
   >
     <app-icon class="h-5 w-5" [icon]="faPlus" />
   </button>
@@ -16,7 +16,7 @@
     [title]="dark() ? 'Switch to light mode' : 'Switch to dark mode'"
     [disabled]="savingTheme()"
     (click)="themeToggled.emit()"
-    class="pointer-events-auto mr-2 justify-self-end rounded-lg border border-line bg-canvas px-2 py-1.5 text-muted [app-region:no-drag] hover:bg-surface focus-visible:outline-2 disabled:opacity-50"
+    class="pointer-events-auto mr-2 justify-self-end rounded-lg border border-line bg-canvas px-3 py-1.5 text-muted [app-region:no-drag] hover:bg-surface focus-visible:outline-2 disabled:opacity-50"
   >
     <app-icon class="h-5 w-5" [icon]="dark() ? faSun : faMoon" />
   </button>
