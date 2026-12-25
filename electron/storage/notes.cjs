@@ -310,6 +310,24 @@ function openLibrary(directory, { backgroundSearch = false } = {}) {
 
   return {
     close,
+    resetLibrary() {
+      transaction(() => {
+        db.exec(`
+          DELETE FROM notes_fts;
+          DELETE FROM notes;
+          DELETE FROM settings WHERE key GLOB 'last-note:*'
+            OR key GLOB 'explorer-sort:*' OR key = 'sample-notes-seeded';
+        `);
+        db.prepare('DELETE FROM notebooks WHERE project_id != ? OR id != ?').run(
+          defaultProjectId,
+          defaultProjectId,
+        );
+        db.prepare('DELETE FROM projects WHERE id != ?').run(defaultProjectId);
+        seedSampleNotes();
+        setSetting('last-project', defaultProjectId);
+        setSetting(`last-note:${defaultProjectId}`, 'sample-welcome');
+      });
+    },
     getEditorPreferences() {
       const value = getSetting('editor-preferences');
       if (!value) return defaultEditorPreferences;

@@ -1,8 +1,9 @@
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, dialog } = require('electron');
 const { enqueueImport, pickMarkdown } = require('./markdown-import');
 const {
   registerNoteHandlers,
   closeLibrary,
+  resetLibrary,
   setMoveNoteEnabled,
   queueProjectMenu,
 } = require('./notes-ipc');
@@ -22,6 +23,27 @@ app.on('open-file', (event, filename) => {
 function showProjectDialog(command, focusedWindow) {
   const window = focusedWindow ?? BrowserWindow.getAllWindows()[0] ?? createWindow();
   queueProjectMenu(window, command);
+}
+
+function confirmLibraryReset() {
+  const answer = dialog.showMessageBoxSync({
+    type: 'warning',
+    message: 'Reset the entire note library?',
+    detail:
+      'This permanently deletes all projects, folders, notes and unsaved edits. The Default project will be recreated with the three starter notes. Editor preferences will be kept.',
+    buttons: ['Cancel', 'Reset Library'],
+    defaultId: 0,
+    cancelId: 0,
+  });
+  if (answer !== 1) return;
+  try {
+    resetLibrary();
+  } catch (error) {
+    console.error('Library reset failed', error);
+    dialog.showErrorBox('Library reset failed', 'Could not reset the note library.');
+    return;
+  }
+  for (const window of BrowserWindow.getAllWindows()) window.reload();
 }
 
 app.whenReady().then(() => {
@@ -72,6 +94,20 @@ app.whenReady().then(() => {
       { role: 'editMenu' },
       { role: 'viewMenu' },
       { role: 'windowMenu' },
+      ...(!app.isPackaged
+        ? [
+            {
+              label: 'Development',
+              submenu: [
+                {
+                  id: 'reset-library',
+                  label: 'Reset Library…',
+                  click: confirmLibraryReset,
+                },
+              ],
+            },
+          ]
+        : []),
     ]),
   );
   if (BrowserWindow.getAllWindows().length === 0) createWindow();

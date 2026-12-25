@@ -23,6 +23,10 @@ function closeLibrary() {
   library?.close();
 }
 
+function resetLibrary() {
+  getLibrary().resetLibrary();
+}
+
 function senderWindow(event) {
   const window = BrowserWindow.fromWebContents(event.sender);
   if (!window || event.senderFrame !== event.sender.mainFrame) {
@@ -99,4 +103,10 @@ function registerNoteHandlers() {
   });
 }
 
-module.exports = { registerNoteHandlers, closeLibrary, setMoveNoteEnabled, queueProjectMenu };
+module.exports = {
+  registerNoteHandlers,
+  closeLibrary,
+  resetLibrary,
+  setMoveNoteEnabled,
+  queueProjectMenu,
+};

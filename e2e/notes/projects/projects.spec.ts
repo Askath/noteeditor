@@ -95,3 +95,33 @@ test('preserves the current project on cancel and restores the last opened proje
     await app.close();
   }
 });
+
+test('requires confirmation before resetting the development library', async ({
+  app,
+  window,
+  editorPage,
+}) => {
+  await editorPage.editor.fill('Unsaved draft');
+  const reset = (answer: number) =>
+    app.evaluate(({ Menu, BrowserWindow, dialog }, answer) => {
+      const item = Menu.getApplicationMenu()?.getMenuItemById('reset-library');
+      if (!item) throw new Error('Missing development menu');
+      const original = dialog.showMessageBoxSync;
+      try {
+        dialog.showMessageBoxSync = () => answer;
+        const win = BrowserWindow.getAllWindows()[0];
+        item.click(undefined, win, win.webContents);
+      } finally {
+        dialog.showMessageBoxSync = original;
+      }
+    }, answer);
+  await reset(0);
+  await expect(editorPage.editor).toContainText('Unsaved draft');
+  await Promise.all([window.waitForEvent('domcontentloaded'), reset(1)]);
+  await expect(editorPage.editor).toContainText('Welcome to Noteeditor');
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+  const explorer = window.getByRole('complementary', { name: 'Project explorer' });
+  await expect(explorer.getByRole('button', { name: /^Keyboard shortcuts/ })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^How to use Noteeditor/ })).toBeVisible();
+  await expectNoAccessibilityViolations(window);
+});

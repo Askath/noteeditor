@@ -410,3 +410,47 @@ test('routes concurrent worker searches to the right caller and rejects invalid 
   assert.deepEqual(second, [{ noteId: 'sample-guide' }]);
   await assert.rejects(search(42));
 });
+
+test('resets the library to the three original guides across restarts', (t) => {
+  const root = directory(t);
+  let library = openLibrary(root);
+  library.saveEditorPreferences({ fontFamily: 'menlo', fontSize: 18 });
+  const project = library.createProject('Temporary').id;
+  library.createFolder('default', 'Temporary', null);
+  library.importNote(project, 'One', '---\ntags: [Temporary]\n---\nBody');
+  library.saveNote({
+    projectId: 'default',
+    noteId: 'sample-welcome',
+    expectedRevision: 1,
+    markdown: 'Modified',
+  });
+  library.resetLibrary();
+  library.close();
+
+  library = openLibrary(root);
+  t.after(() => library.close());
+  const { projects, lastProjectId, lastNoteId } = library.getProjects();
+  assert.deepEqual(
+    projects.map(({ id }) => id),
+    ['default'],
+  );
+  assert.equal(lastProjectId, 'default');
+  assert.equal(lastNoteId, 'sample-welcome');
+  assert.deepEqual(library.getExplorer('default').folders, []);
+  const guides = require('./sample-notes.cjs');
+  assert.deepEqual(
+    library.listNotes('default').map(({ id }) => id),
+    guides.map(({ id }) => id),
+  );
+  for (const guide of guides) {
+    assert.equal(library.readNote('default', guide.id).markdown, guide.markdown);
+  }
+  assert.equal(library.getEditorPreferences().fontSize, 18);
+  const db = new DatabaseSync(join(root, 'notes.sqlite'));
+  t.after(() => db.close());
+  assert.equal(db.prepare('SELECT count(*) AS n FROM notes_fts').get().n, 3);
+  assert.equal(
+    db.prepare("SELECT count(*) AS n FROM note_tags WHERE name = 'Temporary'").get().n,
+    0,
+  );
+});
