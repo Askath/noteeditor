@@ -102,3 +102,36 @@ test('toolbar toggles theme and settings reflects the saved selection', async ({
   await expectNoAccessibilityViolations(window);
   await window.screenshot({ path: testInfo.outputPath('toolbar-theme.png') });
 });
+
+test('distinguishes hovered, selected and focused Settings pages in both themes', async ({
+  window,
+}) => {
+  for (const theme of ['dark', 'light']) {
+    await expect(window.locator('html')).toHaveAttribute('data-theme', theme);
+    const { dialog } = await openSettings(window);
+    const font = dialog.getByRole('button', { name: 'Font', exact: true });
+    const appearance = dialog.getByRole('button', { name: 'Theme', exact: true });
+    for (const [selected, other] of [
+      [font, appearance],
+      [appearance, font],
+    ]) {
+      await expect(selected).toHaveAttribute('aria-pressed', 'true');
+      await selected.hover();
+      await expect(selected).toHaveCSS('text-decoration-line', 'underline');
+      const selectedColor = await selected.evaluate((el) => getComputedStyle(el).backgroundColor);
+      const idle = await other.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(selectedColor).not.toBe(idle);
+      await other.hover();
+      await expect(other).toHaveCSS('cursor', 'pointer');
+      await expect(other).not.toHaveCSS('background-color', idle);
+      await expect(other).not.toHaveCSS('background-color', selectedColor);
+      await selected.press(selected === font ? 'Tab' : 'Shift+Tab');
+      await expect(other).toBeFocused();
+      await expect(other).toHaveCSS('outline-width', '2px');
+      await other.press('Enter');
+    }
+    await expectNoAccessibilityViolations(window);
+    await window.keyboard.press('Escape');
+    if (theme === 'dark') await window.getByRole('button', { name: 'Dark mode' }).click();
+  }
+});
