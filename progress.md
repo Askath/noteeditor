@@ -45,8 +45,12 @@ The [issue log](docs/design/UI-ISSUES.md) now records accessibility, CSS precede
 
 Confirmed virtual navigation across 103 titles, queued import cancellation, the three draft-switch outcomes, project changes, preview rendering, and editing during a delayed save. Added the preview-only Save shortcut, accessible names, empty-project gaps, unit failures and lint diagnostics to the review. The suite is continuing through the remaining workflows.
 
-## Review complete
+## Initial review before test updates
 
-**Hold for fixes.** The Linux Electron run finished with 8 passes and 54 failures in 62 scenarios. See the [12 UI findings and independent checks](docs/design/UI-ISSUES.md) and [all 62 results](docs/design/ELECTRON-RESULTS.md). Ten scenarios stopped at accessibility scans and twelve at the former project heading. Separately verified scrolling both ways across 36 sections, sorting after restart, reduced motion, repeat saves and File menu moves.
+**Hold for fixes.** The Linux Electron run finished with 8 passes and 54 failures in 62 scenarios. See the [12 UI findings and independent checks](docs/design/UI-ISSUES.md) and [original results](https://github.com/Askath/noteeditor/blob/aa33fee471a2e8cec3dab4fa04acfead76a8173b/docs/design/ELECTRON-RESULTS.md). Ten scenarios stopped at accessibility scans and twelve at the former project heading. Separately verified scrolling both ways across 36 sections, sorting after restart, reduced motion, repeat saves and File menu moves.
 
 The production build passed with a size warning. Angular unit tests passed 83 of 86. Lint reported 15 errors and one warning. Storage and library-folder checks passed. Mac-specific verification remains outstanding. The application is unchanged since opening #51. Merging this integration branch into main could mark the six included PRs merged.
+
+## Notebooks test update
+
+Updated the layout, navigation and settings expectations. The [full rerun](docs/design/ELECTRON-RESULTS.md) finished with **38 passes and 24 failures** across the original 62 scenarios. 23 cases failed only on accessibility scans. One window restoration failure was intermittent. See the [three recurring violations and open exploratory findings](docs/design/UI-ISSUES.md). All 86 Angular unit tests and the storage and library-folder checks passed. The application code is unchanged.

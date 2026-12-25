@@ -4,20 +4,32 @@
 
 Reviewed the production build on Linux in Electron with disposable profiles. Window sizes included 1360 × 860, 960 × 680 and 800 × 600 including the system menu. The [screenshots](review/) show the actual app. This log records findings for later repair. No UI changes were made during verification.
 
-## Interpreting the desktop suite
+## Results after updating the tests
 
-**8 passed and 54 failed** across 62 Electron scenarios in 13.5 minutes. Twelve stopped at the old Default project heading and ten stopped at an accessibility scan. The [scenario ledger](ELECTRON-RESULTS.md) links each case to its source and first failure. Treat the branch as **not ready to merge**. Keep the tests for data safety, focus, keyboard navigation and accessibility when updating the suite.
+**38 passed and 24 failed** in a 7.5-minute run of all 62 Electron scenarios with one worker, no retries and fresh profiles. 23 cases failed only on accessibility scans. One failed to restore the previous window size. See [all 62 results](ELECTRON-RESULTS.md) and [the original run](https://github.com/Askath/noteeditor/blob/aa33fee471a2e8cec3dab4fa04acfead76a8173b/docs/design/ELECTRON-RESULTS.md) (8 passed, 54 failed).
 
-Run `pnpm build` then `pnpm exec playwright test --workers=1 --retries=0 --timeout=60000` in a graphical session. This review used an isolated output directory, a list reporter and a 7-second default action timeout in the temporary runner configuration. Electron actions sometimes took 30 seconds to time out.
+| Axe rule | Affected scenarios | What to fix |
+| --- | ---: | --- |
+| `label-content-name-mismatch` | 17 | Give the tag buttons accessible names that include the visible count, or present the count separately. |
+| `region` | 23 | Place the navigation resize handles in appropriate landmarks. |
+| `page-has-heading-one` | 12 | Supply a workspace H1 even when the current note has none. |
 
-### What blocked the tests
+Counts overlap. These are three recurring problems grouped under finding 2 below. The other exploratory findings remain open. For example, CSS recovery can pass while ordinary heading styles still fail to override the theme. A desktop resize check does not exercise the minimum-window case.
 
-- The desktop now opens at 1360 × 860 with both panels visible. Several setup steps toggle them closed before looking for New folder or a note. Check the expanded state before toggling. The list heading now identifies the filter (All notes). Use the project control to check the active project.
-- Update the expected location of the explorer toggle, the view control offset (12 px instead of 8 px), the 32 px panel toggles and the 1 px header rule. The Open note dialog now has a Commands control before Cancel in the tab order. Check that focus stays within the dialog.
-- Address accessible names before updating Settings and New note locators (issue 11). Repeated axe failures reflect the same workspace problems (issue 2). In the Favorites scenario the functional steps finished before the scan failed.
-- At desktop size the keyboard resize scenario compared 254.796875 CSS pixels against 255. Allow subpixel rounding. Preserve a strict check for the large differences at minimum size (issue 3).
+### Intermittent window restoration
 
-A stopped test leaves later steps unverified. For example, the body search scenario stopped at the project heading. The separate search check below exercised the actual query and arrow navigation.
+The [restart test](../../e2e/layout/window/window.spec.ts) opened at 1360 × 860, confirmed the 800 × 600 minimum and resized to 900 × 650. Both Electron and the renderer acknowledged the resize. Reopening the same profile returned 1360 × 860 through the five-second polling window. The same test passed in a targeted run. Six separate diagnostic launches restored 900 × 650, three with no intentional pause and three with a two-second pause before quitting. The immediate group also read the bounds once more before quitting.
+
+Keep the assertion. This could be an Electron persistence race or an effect of the virtual desktop. The cause is unconfirmed. Recheck on macOS and compare the persisted state before and after a quick quit. The app enables Electron's experimental window persistence in [window.js](../../electron/main/window.js).
+
+### What changed in the suite
+
+- Tests read the project from Library and the current filter from the note list. They start with both panels visible on a wide desktop and collapse Library to use the nested tree.
+- The toolbar owns the panel controls and New note. Settings uses the two Notebooks theme names and all four pages. The Open note keyboard sequence includes Commands.
+- Window persistence waits for the renderer to receive the new size before quitting. The keyboard resize test accounts for rounding to whole CSS pixels.
+- The [axe helper](../../e2e/utils/accessibility.ts) keeps every rule enabled. Soft assertions let the scenario continue and still fail the test. The three longer scenarios for Settings, virtual navigation and synchronized scrolling use Playwright's slow-test allowance. Action and assertion timeouts are unchanged.
+
+Run `pnpm build`, `pnpm test:unit` and `pnpm exec playwright test --workers=1 --retries=0` in a graphical session. The rerun used Xvfb at 1920 × 1080 on Linux. A temporary reporter captured errors per scenario for the ledger.
 
 ## Reproduced issues
 
@@ -78,7 +90,7 @@ Type a new draft, switch to Preview only, focus the Markdown preview and press C
 
 ### 11. Accessible names collide with shortcuts and note text · medium
 
-The visible shortcut hint becomes part of the sidebar Settings button name, so searching for an exact “Settings” button fails. Two starter note excerpts also contain “New note”, causing a partial-match locator to find three buttons. Separate shortcut hints and long note descriptions from the primary control names. Scope the New note page object to the editor toolbar and use an exact match.
+The visible shortcut hint becomes part of the sidebar Settings button name, so searching for an exact “Settings” button fails. Two starter note excerpts also contain “New note”, causing a partial-match locator to find three buttons. Separate shortcut hints and long note descriptions from the primary control names. The updated page object scopes New note to the editor toolbar and uses an exact match. The app names have not changed.
 
 ### 12. Empty library lacks the proposed starting actions · low
 
@@ -111,10 +123,10 @@ The review used Linux. The macOS window controls, native menu behavior after clo
 
 ## Build and static checks
 
-- Production build passed. The initial bundle exceeded the 980 kB warning budget by 24.87 kB. The error threshold was unchanged.
+- Production build passed. The initial bundle exceeded the 980 kB warning budget by 25.38 kB.
 - Storage and library-folder Node checks passed.
-- Angular unit tests passed 83 of 86. All three failures are in [app.spec.ts](../../src/app/app.spec.ts). They expect the old macOS titlebar element, the sidebar toggle outside main and the explorer toggle in the footer. Verify draggable space on a Mac before replacing that assertion.
-- Angular lint reported 15 errors and one warning. See the table for the affected files under `src/app/`.
+- Angular unit tests passed 86 of 86. The app tests now check the macOS inset on the leftmost pane, the empty Library and the toolbar controls. Native macOS behavior remains unverified.
+- The original review recorded 15 lint errors and one warning. See the table for the affected files under `src/app/`.
 
 | File | Line numbers | Finding |
 | --- | --- | --- |
