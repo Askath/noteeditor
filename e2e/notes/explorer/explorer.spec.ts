@@ -86,6 +86,15 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   for (const theme of ['dark', 'light']) {
     if (theme === 'light')
       await window.getByRole('button', { name: 'Dark mode', exact: true }).click();
+    await expect(window.locator('html')).toHaveAttribute('data-theme', theme);
+    const border = await tagSearch.evaluate((input) => getComputedStyle(input).border);
+    await expect(clear).toHaveCSS('border', border);
+    await clear.hover();
+    await expect(clear).toHaveCSS('border', border);
+    await tagSearch.press('Tab');
+    await expect(clear).toBeFocused();
+    await expect(clear).toHaveCSS('outline-width', '2px');
+    await expect(clear).toHaveCSS('border', border);
     await expectNoAccessibilityViolations(window);
     await window.screenshot({ path: testInfo.outputPath(`tag-filter-${theme}.png`) });
   }
