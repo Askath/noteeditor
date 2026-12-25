@@ -29,3 +29,24 @@ test('opens the project explorer to the left of the editor from the footer', asy
   expect(bounds!.y + bounds!.height).toBe(viewportHeight);
   await expectNoAccessibilityViolations(window);
 });
+
+test('keeps the explorer border distinct from keyboard focus in both themes', async ({
+  window,
+}, testInfo) => {
+  const toggle = window.getByRole('button', { name: 'Toggle project explorer' });
+  const theme = window.getByRole('button', { name: 'Dark mode' });
+  for (const mode of ['dark', 'light']) {
+    if (mode === 'light') await theme.click();
+    await expect(window.locator('html')).toHaveAttribute('data-theme', mode);
+    const border = await theme.evaluate((button) => getComputedStyle(button).border);
+    for (const expanded of ['true', 'false']) {
+      await toggle.press('Enter');
+      await expect(toggle).toHaveAttribute('aria-expanded', expanded);
+      await expect(toggle).toHaveCSS('border', border);
+      await expect(toggle).toHaveCSS('outline-width', '2px');
+      await window.locator('main footer').screenshot({
+        path: testInfo.outputPath(`footer-${mode}-${expanded}.png`),
+      });
+    }
+  }
+});
