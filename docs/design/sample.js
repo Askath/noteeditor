@@ -1,0 +1,38 @@
+const notes = [
+  [
+    'Lake at sunrise',
+    'The trail starts in the pines and opens onto the eastern shore.',
+    '9:42 AM',
+    'green',
+  ],
+  ['Packing list', 'Layers, camera gear and a few things for the train.', 'Yesterday', 'gold'],
+  ['Cabins & refuges', 'Booking windows for the huts along Alta Via 1.', 'Mon', 'pink'],
+  ['Train to Bolzano', 'Change in Verona. Grab a seat on the left.', 'Jun 12', 'blue'],
+  ['Film stocks', 'Portra 400 for the afternoon, Ektar for the lake.', 'Jun 10', 'green'],
+  ['Route alternatives', 'A shorter loop if the weather turns on us.', 'Jun 8', 'gold'],
+];
+const md = [
+  '<i>›</i>  Front matter  <span style="color:var(--dim)">·  3 fields</span>',
+  '',
+  '<b># Lago di Braies</b>',
+  '',
+  '<strong>![</strong><i>First light</i><strong>](</strong><u>braies.svg</u><strong>)</strong>',
+  '',
+  'The trail starts in the pines and opens',
+  'onto the <b>**eastern shore**</b>. Get there',
+  'before the first boats go out.',
+  '',
+  '<b>## Before we leave</b>',
+  '',
+  '<i>- [x]</i> Charge the camera',
+  '<i>- [x]</i> Download the trail map',
+  '<i>- [ ]</i> Pack coffee and a thermos<span class="caret"></span>',
+  '',
+  '<strong>&gt;</strong> <i>The first ferry leaves at nine.</i>',
+  '',
+  '<b>## Route notes</b>',
+  '',
+  'Start at the boathouse and walk',
+  'clockwise around the lake.',
+];
+const body = `<h1>Lago di Braies</h1><img class="art" alt="Mountain lake at dawn" src="assets/braies.svg"><p>The trail starts in the pines and opens onto the <b>eastern shore</b>. Get there before the first boats go out.</p><h2>Before we leave</h2>${['Charge the camera', 'Download the trail map', 'Pack coffee and a thermos'].map((s, i) => `<div class="tick"><span class="checkbox ${i < 2 ? 'yes' : ''}">${i < 2 ? I('check') : ''}</span><span class="${i < 2 ? 'done' : ''}">${s}</span></div>`).join('')}<blockquote>The first ferry leaves at nine.</blockquote><h2>Route notes</h2><p>Start at the boathouse and walk clockwise around the lake.</p>`;
