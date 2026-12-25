@@ -881,3 +881,27 @@ aside {
   overflow-y: auto;
   scrollbar-width: none;
 }
+#user-css {
+  width: 100%;
+  resize: none;
+  padding: 14px;
+  margin: 8px 0 12px;
+  border: var(--rule);
+  border-radius: var(--round);
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.6 monospace;
+}
+#user-file {
+  width: 290px;
+  color: var(--dim);
+}
+#user-file::file-selector-button {
+  background: var(--panel);
+  border: var(--rule);
+  border-radius: var(--round);
+  color: var(--fg);
+  cursor: pointer;
+  padding: 9px 14px;
+  margin-right: 10px;
+}

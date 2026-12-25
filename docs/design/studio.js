@@ -77,12 +77,45 @@ function apply() {
   root.dataset.theme = themeName();
   changes.textContent = css();
 }
-async function saveCSS() {
-  const content = css();
+let userStyle = `.preview h1 {
+  color: var(--accent);
+}
+
+.preview article {
+  line-height: 1.8;
+}`;
+const userSheet = new CSSStyleSheet();
+userSheet.disabled = true;
+
+function applyStyle(text) {
+  // Parse each ordinary rule before inserting it into the workspace scope.
+  const parsed = new CSSStyleSheet();
+  parsed.replaceSync(text);
+  if (
+    !parsed.cssRules.length ||
+    [...parsed.cssRules].some((rule) => !(rule instanceof CSSStyleRule))
+  ) {
+    window.alert('Use CSS selectors and declarations without at-rules.');
+    return;
+  }
+  const scope = new CSSStyleSheet();
+  scope.replaceSync('@scope (#app) to (.veil) {}');
+  if (!scope.cssRules.length) {
+    window.alert('This browser needs CSS @scope support to preview styles.');
+    return;
+  }
+  const group = scope.cssRules[0];
+  for (const rule of parsed.cssRules) group.insertRule(rule.cssText, group.cssRules.length);
+  userSheet.replaceSync(group.cssText);
+  userStyle = text;
+  userSheet.disabled = false;
+  go('split');
+}
+async function saveCSS(content = css(), filename = 'tokens.css') {
   if (window.showSaveFilePicker) {
     try {
       const file = await window.showSaveFilePicker({
-        suggestedName: 'tokens.css',
+        suggestedName: filename,
         types: [{ description: 'CSS stylesheet', accept: { 'text/css': ['.css'] } }],
       });
       const stream = await file.createWritable();
@@ -100,7 +133,7 @@ async function saveCSS() {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/css' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'tokens.css';
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
@@ -163,8 +196,11 @@ function go(id) {
   render();
 }
 function render() {
+  const draft = $('#user-css')?.value;
   apply();
   app.dataset.view = scene;
+  if (scene === 'custom' || isSystem()) document.adoptedStyleSheets = [];
+  else document.adoptedStyleSheets = [userSheet];
   $('#views').value = scene;
   $('#theme').textContent = dark ? 'Light mode' : 'Dark mode';
   $('#system').textContent = isSystem() ? 'Workspace' : 'Design system';
@@ -176,6 +212,7 @@ function render() {
       `<main>${toolbar(empty)}${empty ? emptyProject() : paper()}</main>${overlay()}`;
   inspector();
   fit();
+  if ($('#user-css')) $('#user-css').value = draft ?? userStyle;
   if ($('#query')) $('#query').focus();
 }
 function fit() {
@@ -217,6 +254,12 @@ function act(id, el) {
     picker.oncancel = () => picker.remove();
     picker.click();
     return;
+  }
+  if (id === 'applyStyle') return applyStyle($('#user-css').value);
+  if (id === 'saveStyle') return saveCSS($('#user-css').value, 'user.css');
+  if (id === 'disableStyle') {
+    userSheet.disabled = true;
+    return go('split');
   }
   if (id === 'export') return saveCSS();
   if (id === 'defaults') {
@@ -301,6 +344,14 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'query') $('.matches').innerHTML = results(e.target.value);
 });
 document.addEventListener('change', async (e) => {
+  if (e.target.id === 'user-file' && e.target.files.length) {
+    const editor = $('#user-css');
+    try {
+      editor.value = await e.target.files[0].text();
+    } catch {
+      window.alert('Could not read the stylesheet.');
+    }
+  }
   if (e.target.id === 'loadcss' && e.target.files.length) {
     try {
       importTokens(await e.target.files[0].text());
@@ -333,7 +384,7 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (e.target.matches('input,select,[contenteditable]')) return;
+  if (e.target.matches('input,select,textarea,[contenteditable]')) return;
   if (e.key === '/' && !isSystem()) {
     e.preventDefault();
     go('search');

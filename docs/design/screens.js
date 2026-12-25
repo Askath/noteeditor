@@ -34,6 +34,7 @@ const sections = {
   },
   Preferences: {
     settings: 'Appearance settings',
+    custom: 'Custom CSS',
     writing: 'Editor settings',
     shortcuts: 'Keyboard shortcuts',
   },
@@ -90,8 +91,20 @@ function settings() {
   const options = [
     ['palette', 'Appearance', 'settings'],
     ['pen-line', 'Editor', 'writing'],
+    ['code', 'Custom CSS', 'custom'],
     ['keyboard', 'Shortcuts', 'shortcuts'],
   ];
+  if (scene === 'custom')
+    return layer(
+      `<div class="preferences"><div class="prefsnav"><h2>Settings</h2>${options.map(([i, t, s]) => item(i, t, '', scene === s, 0, s)).join('')}</div>
+    <div class="prefs">${title('code', 'Custom CSS')}
+    <p>Style the workspace in both themes. Save a copy before closing the studio.</p>
+    <label for="user-css">Workspace stylesheet · ${userSheet.disabled ? 'Off' : 'On'}</label>
+    <textarea id="user-css" rows="8" spellcheck="false"></textarea>
+    <div class="r"><input type="file" id="user-file" accept=".css" aria-label="Load custom CSS">${fill + action('Save CSS', 'saveStyle')}</div>
+    <div class="actions">${action('Disable', 'disableStyle') + fill + action('Cancel', 'split') + action('Apply', 'applyStyle', true)}</div></div></div>`,
+      'settings',
+    );
   let detail =
     scene === 'settings'
       ? `<p>Choose how Noteeditor looks on this device.</p><div class="themes">${['Light', 'Dark'].map((t, i) => `<button data-theme="${t.toLowerCase()}" data-action="set-${i}" class="sample ${+dark === i ? 'picked' : ''}"><span class="mini"><i></i><b>Aa</b></span>${t} ${+dark === i ? I('circle-check') : ''}</button>`).join('')}</div>
@@ -122,6 +135,7 @@ function overlay() {
       return finder('> ');
     case 'noresults':
       return finder('Winter cabin');
+    case 'custom':
     case 'settings':
     case 'writing':
     case 'shortcuts':

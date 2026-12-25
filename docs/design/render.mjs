@@ -46,6 +46,31 @@ try {
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.setContent(html);
+  await page.selectOption('#views', 'custom');
+  const custom = '.preview { letter-spacing: 3px; }';
+  await page.setInputFiles('#user-file', {
+    name: 'user.css',
+    mimeType: 'text/css',
+    buffer: Buffer.from(custom),
+  });
+  await page.waitForFunction(
+    () => document.querySelector('#user-css').value.includes('3px'),
+    null,
+    { timeout: 3000 },
+  );
+  await page.click('[data-action=applyStyle]');
+  const spacing = () =>
+    page.locator('.preview').evaluate((el) => getComputedStyle(el).letterSpacing);
+  assert.equal(await spacing(), '3px');
+  await page.click('#theme');
+  assert.equal(await spacing(), '3px');
+  await page.click('#theme');
+  await page.selectOption('#views', 'custom');
+  assert.equal(await page.inputValue('#user-css'), custom);
+  await page.click('[data-action=disableStyle]');
+  assert.notEqual(await spacing(), '3px');
+  await page.reload();
+  await page.setContent(html);
   for (const [view, name] of [
     ['empty', 'Import Markdown'],
     ['attachments', 'Add attachment'],

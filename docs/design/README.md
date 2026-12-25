@@ -8,16 +8,18 @@ This is a proposed interface. The fixtures are local, and no screen reads or wri
 | ------------------------------------ | -------------------------------------- |
 | ![Dark workspace](previews/dark.png) | ![Light workspace](previews/light.png) |
 
+See [Switching Noteeditor to Notebooks](IMPLEMENTATION.md) for the implementation sequence, compatibility checks and rollback plan.
+
 ## Explore the screens
 
-Use the screen selector or the left and right arrows to browse **36 views in two themes**. The frame represents a 1500 × 944 desktop. Switch themes on any view to compare the same state.
+Use the screen selector or the left and right arrows to browse **37 views in two themes**. The frame represents a 1500 × 944 desktop. Switch themes on any view to compare the same state.
 
 | Area          | Screens                                                                                                                 |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Workspace     | Split, both panels hidden, either panel alone, editor only, preview only, resized split, expanded YAML, selection popup |
 | Navigation    | Projects, all notes, recent, favorites, tag filter, sorting, global search, commands, no matches                        |
 | Note actions  | Create and move, new folder, note and folder menus, tags, attachments, version history, insert template                 |
-| Settings      | Appearance, editor, keyboard shortcuts                                                                                  |
+| Settings      | Appearance, editor, custom CSS, keyboard shortcuts                                                                      |
 | Feedback      | Empty project, save error with warning, conflicting changes                                                             |
 | Design system | Color roles, type and layout, component examples                                                                        |
 
@@ -34,6 +36,12 @@ Try these interactions in the mockup.
 Try **Empty project → Import Markdown** or **Attachments → Add attachment**. The system picker opens. Cancel keeps the current screen. Choosing a file returns to the example workspace without reading or uploading the file.
 
 In Electron, use a window-owned `dialog.showOpenDialog` for files and directories and `dialog.showSaveDialog` for Save As or exporting a copy to disk. Suggest a filename and extension, preserve the draft on cancellation or failure, and restore focus to the initiating control. Keep filesystem access in the main process. Regular Save updates the existing note in SQLite. Create and Move use the project's virtual folders, which have no filesystem path.
+
+## Try your own CSS
+
+Choose **Custom CSS** from the screen selector or Settings. Edit the example or load a trusted local `.css` file. **Apply** previews it across both themes. **Disable** keeps the last applied text. **Cancel** discards edits. **Save CSS** exports the current draft as `user.css`. Reload the file next session to restore your work.
+
+Use ordinary rules such as `.preview h1 { color: var(--accent); }`. The studio uses CSS `@scope` in modern browsers. It excludes the Custom CSS screen and system boards, so you can always return through the screen selector. At-rules are unsupported. Browsers may ignore invalid declarations. **Export CSS** in the token panel saves design tokens separately.
 
 ## Change the design without Figma
 
