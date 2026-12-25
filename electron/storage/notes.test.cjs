@@ -249,7 +249,10 @@ test('adds tagged sample notes once alongside existing notes', (t) => {
   const notes = library.listNotes('default');
   const originals = notes.filter(({ title }) => title === 'My note');
   const samples = notes.filter(({ tags }) => tags?.length);
-  assert.equal(samples.length, 3);
+  assert.deepEqual(
+    samples.map(({ title }) => title),
+    ['Welcome to Noteeditor', 'Keyboard shortcuts', 'How to use Noteeditor'],
+  );
   assert.equal(originals.length, 1);
   assert.deepEqual(originals[0].tags, []);
   assert.equal(notes[0].id, originals[0].id);
@@ -402,8 +405,8 @@ test('routes concurrent worker searches to the right caller and rejects invalid 
   const library = openLibrary(directory(t), { backgroundSearch: true });
   t.after(() => library.close());
   const search = (query) => library.searchNoteBodies({ projectId: 'default', query });
-  const [first, second] = await Promise.all([search('gather'), search('essay')]);
-  assert.deepEqual(first, [{ noteId: 'sample-checklist' }]);
-  assert.deepEqual(second, [{ noteId: 'sample-reading' }]);
+  const [first, second] = await Promise.all([search('undo'), search('recipe')]);
+  assert.deepEqual(first, [{ noteId: 'sample-shortcuts' }]);
+  assert.deepEqual(second, [{ noteId: 'sample-guide' }]);
   await assert.rejects(search(42));
 });

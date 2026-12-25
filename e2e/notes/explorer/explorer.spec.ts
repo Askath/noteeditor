@@ -78,7 +78,7 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   const tagSearch = explorer.getByRole('searchbox', { name: 'Search tags' });
   await tagSearch.fill('#research #ideas');
   await expect(source).toBeVisible();
-  await expect(explorer.getByRole('button', { name: /^Project checklist/ })).toBeHidden();
+  await expect(explorer.getByRole('button', { name: /^Keyboard shortcuts/ })).toBeHidden();
   await tagSearch.fill('#research #missing');
   await expect(explorer.getByText('No notes with this tag.')).toBeVisible();
   await tagSearch.fill('#Research');
@@ -257,8 +257,8 @@ test('shows sample tags below the explorer note name and editor title', async ({
   const welcome = explorer.getByRole('button', { name: /^Welcome to Noteeditor/ });
   await expect(welcome.getByText('Getting started', { exact: true })).toBeVisible();
   await expect(welcome.getByText('Ideas', { exact: true })).toBeVisible();
-  await expect(explorer.getByRole('button', { name: /^Project checklist/ })).toBeVisible();
-  await expect(explorer.getByRole('button', { name: /^Reading list/ })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^Keyboard shortcuts/ })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^How to use Noteeditor/ })).toBeVisible();
   await welcome.click();
 
   const header = window.locator('main > header');
