@@ -210,7 +210,7 @@ test('adds tagged sample notes once alongside existing notes', (t) => {
     expectedRevision: sample.revision,
     markdown: 'Updated sample',
   });
-  assert.deepEqual(revised.tags, sample.tags);
+  assert.deepEqual(revised.tags, []);
   library.close();
 
   library = openLibrary(root);
@@ -218,6 +218,52 @@ test('adds tagged sample notes once alongside existing notes', (t) => {
   assert.equal(library.listNotes('default').length, notes.length);
   assert.equal(library.readNote('default', sample.id).markdown, 'Updated sample');
   assert.deepEqual(library.openProject(library.createProject('Clean project').id).notes, []);
+});
+
+test('derives tags on save and import without changing Markdown', (t) => {
+  const library = openLibrary(directory(t));
+  t.after(() => library.close());
+  const projectId = library.createProject('Research').id;
+  const markdown = '\uFEFF---\r\ntags: Café, Cafe\u0301, , IDEAS, ideas\r\n---\r\n# Source';
+  const note = library.importNote(projectId, 'Source', markdown);
+  assert.deepEqual(note.tags, ['Café', 'IDEAS']);
+  assert.equal(library.readNote(projectId, note.id).markdown, markdown);
+  assert.deepEqual(library.getExplorer(projectId).notes[0].tags, note.tags);
+
+  const save = (next, expectedRevision = note.revision) =>
+    library.saveNote({ projectId, noteId: note.id, expectedRevision, markdown: next });
+  const updated = save('---\ntags:\n  - Research\n  - "Draft, first"\n---\n# Source');
+  assert.deepEqual(updated.tags, ['Research', 'Draft, first']);
+  assert.throws(() => save('---\ntags: stale\n---'), /revision conflict/);
+  assert.deepEqual(library.readNote(projectId, note.id).tags, updated.tags);
+  assert.deepEqual(save('---\ntags: [broken\n---\n# Source', updated.revision).tags, []);
+  assert.deepEqual(
+    library.saveNote({ projectId, title: 'Body only', markdown: '# Source\n\ntags: body' }).tags,
+    [],
+  );
+});
+
+test('backfills saved front matter without updating Markdown or revision', (t) => {
+  const root = directory(t);
+  let library = openLibrary(root);
+  const note = library.saveNote({ projectId: 'default', title: 'Old note', markdown: '# Old' });
+  library.close();
+
+  const markdown = '---\ntags: [Work, Ideas]\n---\n# Old';
+  const db = new DatabaseSync(join(root, 'notes.sqlite'));
+  db.exec(
+    "DROP TABLE IF EXISTS note_tags; DELETE FROM settings WHERE key = 'note-tags-backfilled'",
+  );
+  db.prepare('UPDATE notes SET markdown = ? WHERE id = ?').run(markdown, note.id);
+  db.close();
+
+  library = openLibrary(root);
+  t.after(() => library.close());
+  assert.deepEqual(library.readNote('default', note.id), {
+    ...note,
+    markdown,
+    tags: ['Work', 'Ideas'],
+  });
 });
 
 test('remembers the last opened note per project without changing note metadata', (t) => {

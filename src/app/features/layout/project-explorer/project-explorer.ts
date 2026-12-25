@@ -46,6 +46,8 @@ export class ProjectExplorer {
   readonly projectId = input<string>();
   readonly explorer = input<Explorer>({ notes: [], folders: [], sort: 'recent' });
   readonly activeNoteId = input<string>();
+  readonly tagFilter = input<string>();
+  readonly tagFilterCleared = output();
   readonly noteSelected = output<string>();
   readonly explorerChanged = output();
   readonly actionClosed = output();
@@ -95,13 +97,17 @@ export class ProjectExplorer {
 
   protected readonly notesByFolder = computed(() => {
     const { notes, sort } = this.explorer();
+    const key = this.tagFilter()?.toLowerCase();
+    const visibleNotes = key
+      ? notes.filter(({ tags }) => tags.some((tag) => tag.toLowerCase() === key))
+      : notes;
     const groups = new Map<string | null, NoteSummary[]>();
     const byName = (a: NoteSummary, b: NoteSummary) =>
       alphabetic.compare(a.title, b.title) || a.id.localeCompare(b.id);
-    for (const note of [...notes].sort(
+    for (const note of [...visibleNotes].sort(
       (a, b) => (sort === 'recent' ? b.updatedAt - a.updatedAt : 0) || byName(a, b),
     )) {
-      const folder = note.notebookId === this.projectId() ? null : note.notebookId;
+      const folder = key || note.notebookId === this.projectId() ? null : note.notebookId;
       const siblings = groups.get(folder);
       if (siblings) siblings.push(note);
       else groups.set(folder, [note]);
@@ -146,6 +152,11 @@ export class ProjectExplorer {
 
   protected closeSort(): void {
     this.sortOpen.set(false);
+    this.sortButton().nativeElement.focus();
+  }
+
+  protected clearTagFilter(): void {
+    this.tagFilterCleared.emit();
     this.sortButton().nativeElement.focus();
   }
 
@@ -211,7 +222,10 @@ export class ProjectExplorer {
     if (action.kind === 'move') {
       if (await this.moveNote(action.note, value || null)) {
         this.cancelAction();
-        if (this.visible()) this.rootButton().nativeElement.focus();
+        if (this.visible()) {
+          const target = this.tagFilter() ? this.sortButton() : this.rootButton();
+          target.nativeElement.focus();
+        }
       }
       return;
     }

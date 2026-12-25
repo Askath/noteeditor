@@ -111,7 +111,7 @@ test('uses the native picker and handles queued imports one at a time', async ({
 
 test('restores the last project and reopens its notes after restart', async ({ dataDir }) => {
   const source = join(dataDir, 'Reopen.md');
-  await writeFile(source, '# Reopen');
+  await writeFile(source, '---\ntags: [Reference, Reading]\n---\n# Reopen');
   const launch = () => electron.launch({ args: ['.', `--user-data-dir=${dataDir}`] });
   let app = await launch();
   try {
@@ -139,6 +139,7 @@ test('restores the last project and reopens its notes after restart', async ({ d
     await expect(editor).toContainText('Reopen');
     await window.getByRole('button', { name: 'Toggle project explorer' }).click();
     await expect(window.getByRole('heading', { name: 'Work' })).toBeVisible();
+    await expect(window.locator('main > header app-tag-pill')).toHaveText(['Reference', 'Reading']);
     await window.getByRole('button', { name: /^Reopen/ }).click();
     await expect(editor).toContainText('Reopen');
     await app.evaluate(({ app }, source) => {

@@ -131,6 +131,10 @@ export class App implements AfterViewInit, OnDestroy {
     computation: (): Explorer => ({ notes: [], folders: [], sort: 'recent' }),
   });
   protected readonly explorerOpen = signal(false);
+  protected readonly tagFilter = linkedSignal({
+    source: this.projectId,
+    computation: (): string | undefined => undefined,
+  });
   protected readonly sidebarOpen = signal(false);
   protected readonly dirty = signal(false);
   protected readonly error = signal('');
@@ -475,6 +479,11 @@ export class App implements AfterViewInit, OnDestroy {
         this.error.set('Could not load notes for this project.');
       }
     }
+  }
+
+  protected filterByTag(tag: string): void {
+    this.tagFilter.set(tag);
+    this.explorerOpen.set(true);
   }
 
   private async offerFileRequest(): Promise<void> {

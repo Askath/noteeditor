@@ -2,12 +2,28 @@ const { randomUUID } = require('node:crypto');
 const { readdirSync, readFileSync } = require('node:fs');
 const { extname, join, parse } = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { isScalar, isSeq, parseDocument } = require('yaml');
 const sampleNotes = require('./sample-notes.cjs');
 
-const sampleTags = new Map(sampleNotes.map(({ id, tags }) => [id, tags]));
-
-function withSampleTags(note) {
-  return { ...note, tags: sampleTags.get(note.id) ?? [] };
+function parseTags(markdown) {
+  const frontMatter = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)(?<=\n)---[ \t]*(?=\r?\n|$)/.exec(markdown);
+  if (!frontMatter) return [];
+  const document = parseDocument(frontMatter[1]);
+  if (document.errors.length) return [];
+  const field = document.get('tags', true);
+  const values = isSeq(field)
+    ? field.items.filter(isScalar).map(({ value }) => value)
+    : isScalar(field) && typeof field.value === 'string'
+      ? field.value.split(',')
+      : [];
+  const tags = new Map();
+  for (const value of values) {
+    if (typeof value !== 'string') continue;
+    const name = value.trim().normalize('NFC');
+    const key = name.toLowerCase();
+    if (name && !tags.has(key)) tags.set(key, name);
+  }
+  return [...tags.values()];
 }
 
 const defaultProjectId = 'default';
@@ -31,6 +47,12 @@ function validEditorPreferences(preferences) {
 }
 const noteColumns =
   'id, project_id AS projectId, notebook_id AS notebookId, title, revision, updated_at AS updatedAt';
+const tagColumn = `(SELECT json_group_array(name ORDER BY position)
+  FROM note_tags WHERE note_id = notes.id) AS tags`;
+
+function decodeTags(note) {
+  return { ...note, tags: JSON.parse(note.tags) };
+}
 
 function isMarkdown(filename) {
   return ['.md', '.markdown'].includes(extname(filename).toLowerCase());
@@ -69,10 +91,22 @@ function openLibrary(directory) {
     requireProject(projectId);
     if (typeof id !== 'string') throw new Error('Invalid note ID');
     const note = db
-      .prepare(`SELECT ${noteColumns}, markdown FROM notes WHERE project_id = ? AND id = ?`)
+      .prepare(
+        `SELECT ${noteColumns}, ${tagColumn}, markdown FROM notes WHERE project_id = ? AND id = ?`,
+      )
       .get(projectId, id);
     if (!note) throw new Error('Note not found');
-    return withSampleTags(note);
+    return decodeTags(note);
+  }
+
+  function indexTags({ id, markdown }) {
+    const tags = parseTags(markdown);
+    db.prepare('DELETE FROM note_tags WHERE note_id = ?').run(id);
+    if (tags.length) {
+      const insert = db.prepare('INSERT INTO note_tags (note_id, position, name) VALUES (?, ?, ?)');
+      tags.forEach((name, position) => insert.run(id, position, name));
+    }
+    return tags;
   }
 
   function indexNote(note) {
@@ -101,7 +135,7 @@ function openLibrary(directory) {
       )
       .get(id, projectId, projectId, title.trim(), markdown, now, now);
     indexNote(note);
-    return withSampleTags(note);
+    return { ...note, tags: indexTags(note) };
   }
 
   function ensureRootNotebook(projectId) {
@@ -129,13 +163,13 @@ function openLibrary(directory) {
     return db
       .prepare(
         `
-      SELECT ${noteColumns} FROM notes
+      SELECT ${noteColumns}, ${tagColumn} FROM notes
       WHERE project_id = ?
       ORDER BY updated_at DESC, title COLLATE NOCASE, id
     `,
       )
       .all(projectId)
-      .map(withSampleTags);
+      .map(decodeTags);
   }
 
   function getSetting(key) {
@@ -209,6 +243,12 @@ function openLibrary(directory) {
         FOREIGN KEY (project_id, notebook_id) REFERENCES notebooks(project_id, id)
       );
       CREATE INDEX IF NOT EXISTS notes_by_project ON notes (project_id, updated_at DESC);
+      CREATE TABLE IF NOT EXISTS note_tags (
+        note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+        position INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        PRIMARY KEY (note_id, position)
+      );
       CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
       CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(note_id UNINDEXED, title, markdown);
     `);
@@ -226,6 +266,10 @@ function openLibrary(directory) {
         'Default project',
       );
       ensureRootNotebook(defaultProjectId);
+      if (!getSetting('note-tags-backfilled')) {
+        for (const note of db.prepare('SELECT id, markdown FROM notes').iterate()) indexTags(note);
+        setSetting('note-tags-backfilled', 'true');
+      }
       importLegacyNotes();
       seedSampleNotes();
     });
@@ -389,7 +433,7 @@ function openLibrary(directory) {
           .get(markdown, Date.now(), noteId, projectId, expectedRevision);
         if (!note) throw new Error('Note revision conflict');
         indexNote(note);
-        return withSampleTags(note);
+        return { ...note, tags: indexTags(note) };
       });
     },
     importNote(projectId, title, markdown) {

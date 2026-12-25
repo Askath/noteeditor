@@ -128,20 +128,20 @@ Describe the main interaction and important failure cases.
 
 ### 0.9 tagging system
 
-- [ ] I should be able to give files one or more tags
-- [ ] most 6 used tags will be displayed in the sidebar
-- [ ] click on a tag in a sidebar will open the file explorer and show all files with that tag
-- [ ] cmd+p opens a search window fuzzy find for tags
+- [x] I should be able to give files one or more tags by adding them into front matter?
+  - tags: tag1,tag2,tag3
+- [x] most 6 used tags will be displayed in the sidebar
+- [x] click on a tag in a sidebar will open the file explorer and show all files with that tag
 
 ### 1.0 the big one
 
 Miscellanious stuff needed for the MCP to work properly with it
 
-- [ ] Auto complete for markdown and tags
+- [x] Auto complete for markdown
 - [ ] way to open files from commandline
 - [ ] MCP Server and Skills for AI to use this editor as help for dev
-- [ ] Create help and doc website with docmd and host on github pages
-- [ ] Github actions for relaese
+- [x] Create help and doc website with docmd and host on github pages
+- [x] Github actions for relaese
 - [ ] Switch back to native windows for file pick and save etc
 - [ ] edit filename
 - [ ] Error and warning messages as toasts in the bottom right
@@ -164,10 +164,20 @@ Miscellanious stuff needed for the MCP to work properly with it
   - pressing the shortcut on selected text opens a small popup over the cursor with options like bold, italic .. etc the common ones. then add a shortcut to select those.
     Write the shortcut number for the formatting in the button
     see example-formatting.jpg [Screenthort](file:docs/example-formatting.png)
-- [ ] Styling for previewer and editor - style has to be discussed still
+- [x] Styling for previewer and editor - style has to be discussed still
   - aleready done for editor
 
-- [ ] Darkmode toggle at the top right of the window
+- [x] Darkmode toggle at the top right of the window
+
+### Issues
+
+- Settings button and hamburger menu dont have hover effects
+- buttons dont have pointer cursor
+- Tabs in settings dont have hover effect or pointer cursor
+- open note dialog, results not selectable by arrow keys
+- Add button is a different size then other toolbar icons
+- explorer button does not have outine
+- lots of ng build warning
 
 ## Constraints
 

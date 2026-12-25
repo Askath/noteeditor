@@ -19,13 +19,74 @@ async function makeFolder(window: Page, explorer: Locator, name: string) {
   await expect(explorer.getByRole('button', { name, exact: true })).toBeVisible();
 }
 
-async function saveNote(editorPage: EditorPage, title: string) {
-  await editorPage.editor.fill('Saved body');
+async function saveNote(editorPage: EditorPage, title: string, markdown = 'Saved body') {
+  await editorPage.editor.fill(markdown);
   await editorPage.editor.press('Meta+s');
   const dialog = editorPage.saveDialog;
   await dialog.getByLabel('Note title').fill(title);
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
 }
+
+test('filters the explorer from sidebar tags, including notes in closed folders', async ({
+  app,
+  window,
+  editorPage,
+}, testInfo) => {
+  const explorer = await openExplorer(window);
+  await makeFolder(window, explorer, 'Research folder');
+  await saveNote(editorPage, 'New source', '---\ntags: Ideas, Research\n---\n# Source');
+  const source = explorer.getByRole('button', { name: /^New source/ });
+  const folder = explorer.getByRole('button', { name: 'Research folder', exact: true });
+  await source.dragTo(folder);
+  await expect(folder).toHaveAttribute('aria-expanded', 'true');
+  await folder.click();
+  await expect(source).toBeHidden();
+  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
+
+  await editorPage.sidebarToggle.click();
+  const research = window
+    .locator('app-sidebar')
+    .getByRole('button', { name: 'Research', exact: true });
+  await expect(research).toBeVisible();
+  await research.press('Enter');
+  await expect(source).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^Welcome to Noteeditor/ })).toBeHidden();
+  const clear = explorer.getByRole('button', { name: 'Clear tag filter' });
+  for (const theme of ['dark', 'light']) {
+    if (theme === 'light')
+      await window.getByRole('button', { name: 'Dark mode', exact: true }).click();
+    await expectNoAccessibilityViolations(window);
+    await window.screenshot({ path: testInfo.outputPath(`tag-filter-${theme}.png`) });
+  }
+  await clear.click();
+  await expect(explorer.getByRole('button', { name: /^Welcome to Noteeditor/ })).toBeVisible();
+  await expect(source).toBeHidden();
+
+  await window.locator('app-sidebar').getByRole('button', { name: 'Ideas', exact: true }).click();
+  await editorPage.editor.fill('Unsaved source draft');
+  await explorer.getByRole('button', { name: /^Welcome to Noteeditor/ }).click();
+  await editorPage.unsavedDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(editorPage.editor).toContainText('Unsaved source draft');
+
+  await research.click();
+  await editorPage.editor.fill('# Source with no tags');
+  await editorPage.editor.press('Meta+s');
+  await expect(research).toBeHidden();
+  await expect(explorer.getByText('No notes with this tag.')).toBeVisible();
+
+  await app.evaluate(({ Menu, BrowserWindow }) => {
+    const item = Menu.getApplicationMenu()?.getMenuItemById('new-project');
+    if (!item) throw new Error('New Project menu item missing');
+    const window = BrowserWindow.getAllWindows()[0];
+    item.click(undefined, window, window.webContents);
+  });
+  const project = window.getByRole('dialog', { name: 'New project' });
+  await project.getByLabel('Project name').fill('Empty project');
+  await project.getByRole('button', { name: 'Create project' }).click();
+  await expect(explorer.getByRole('heading', { name: 'Empty project' })).toBeVisible();
+  await expect(clear).toBeHidden();
+  await expect(window.locator('app-sidebar app-tag-pill')).toHaveCount(0);
+});
 
 test('creates nested folders and moves a dirty note by drag and context menu', async ({
   app,

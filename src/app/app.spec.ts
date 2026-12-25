@@ -16,7 +16,7 @@ describe('App', () => {
     fixture.destroy();
   });
 
-  it('shows the sidebar and sample entries beside the editor', () => {
+  it('shows the sidebar without tags when the library is unavailable', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -35,7 +35,7 @@ describe('App', () => {
     expect(sidebar?.textContent).toContain('Recent files');
     expect(sidebar?.textContent).toContain('Most common tags');
     expect(sidebar?.textContent).toContain('Meeting notes');
-    expect(sidebar?.textContent).toContain('Ideas');
+    expect(sidebar?.querySelector('app-tag-pill')).toBeNull();
     expect(sidebar?.querySelector('button[aria-label="New note"]')).toBeNull();
     expect(host.querySelector('[role=toolbar] button[aria-label="New note"]')).toBeTruthy();
     expect(host.querySelector('main [aria-label="Markdown editor"]')).toBeTruthy();

@@ -2,8 +2,11 @@ module.exports = [
   {
     id: 'sample-welcome',
     title: 'Welcome to Noteeditor',
-    tags: ['Getting started', 'Ideas'],
-    markdown: `# Welcome to Noteeditor
+    markdown: `---
+tags: [Getting started, Ideas]
+---
+
+# Welcome to Noteeditor
 
 Open a note from the project explorer to edit it.
 
@@ -14,8 +17,11 @@ Open a note from the project explorer to edit it.
   {
     id: 'sample-checklist',
     title: 'Project checklist',
-    tags: ['Work', 'Planning'],
-    markdown: `# Project checklist
+    markdown: `---
+tags: [Work, Planning]
+---
+
+# Project checklist
 
 ## This week
 
@@ -27,8 +33,11 @@ Open a note from the project explorer to edit it.
   {
     id: 'sample-reading',
     title: 'Reading list',
-    tags: ['Reading', 'Ideas'],
-    markdown: `# Reading list
+    markdown: `---
+tags: [Reading, Ideas]
+---
+
+# Reading list
 
 ## Up next
 

@@ -51,7 +51,8 @@
     "remark-rehype": "^11.1.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
-    "unified": "^11.0.5"
+    "unified": "^11.0.5",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@angular-eslint/builder": "22.9.0",
@@ -90,7 +91,16 @@
       "electron/**/*",
       "!electron/**/*.test.cjs",
       "dist/browser/**/*",
-      "!node_modules/**/*"
+      "!node_modules/**/*",
+      {
+        "from": "node_modules/yaml",
+        "to": "node_modules/yaml",
+        "filter": [
+          "package.json",
+          "dist/**/*",
+          "LICENSE"
+        ]
+      }
     ],
     "mac": {
       "extendInfo": {

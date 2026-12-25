@@ -1,7 +1,14 @@
 @if (isMac) {
   <div class="titlebar" aria-hidden="true"></div>
 }
-<app-sidebar [isMac]="isMac" [expanded]="sidebarOpen()" (settingsRequested)="showSettings()" />
+<app-sidebar
+  [isMac]="isMac"
+  [expanded]="sidebarOpen()"
+  [notes]="explorer().notes"
+  [activeTag]="tagFilter()"
+  (settingsRequested)="showSettings()"
+  (tagSelected)="filterByTag($event)"
+/>
 <div
   class="shrink-0 transition-[width] duration-200 motion-reduce:transition-none"
   [class.w-12]="!sidebarOpen()"
@@ -66,6 +73,8 @@
       [activeNoteId]="activeNoteId()"
       [projectId]="projectId()"
       [explorer]="explorer()"
+      [tagFilter]="tagFilter()"
+      (tagFilterCleared)="tagFilter.set(undefined)"
       (explorerChanged)="refreshExplorer()"
       (actionClosed)="onExplorerActionClosed()"
       (noteSelected)="requestOpenNote($event)"

@@ -1,7 +1,8 @@
 import { Icon } from '../icon/icon';
 import { faGear, faFileLines } from '@fortawesome/free-solid-svg-icons';
 import { TagPill } from '../../tags/tag-pill';
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import type { NoteSummary } from '../../../notes.types';
 
 @Component({
   selector: 'app-sidebar',
@@ -19,7 +20,23 @@ export class Sidebar {
   protected readonly faFileLines = faFileLines;
   readonly isMac = input(false);
   readonly expanded = input(false);
+  readonly notes = input<readonly Pick<NoteSummary, 'tags'>[]>([]);
+  readonly activeTag = input<string>();
   readonly settingsRequested = output();
+  readonly tagSelected = output<string>();
   protected readonly recentFiles = ['Meeting notes', 'Project plan'];
-  protected readonly commonTags = ['Ideas', 'Work'];
+  protected readonly commonTags = computed(() => {
+    const counts = new Map<string, { key: string; name: string; count: number }>();
+    for (const note of this.notes()) {
+      for (const name of note.tags) {
+        const key = name.toLowerCase();
+        const tag = counts.get(key);
+        if (tag) tag.count += 1;
+        else counts.set(key, { key, name, count: 1 });
+      }
+    }
+    return [...counts.values()]
+      .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
+      .slice(0, 6);
+  });
 }

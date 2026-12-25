@@ -10,6 +10,7 @@
       type="button"
       aria-label="New folder"
       title="New folder"
+      [hidden]="!!tagFilter()"
       [disabled]="!projectId() || pending()"
       (click)="showAction({ kind: 'create', parentId: selectedFolder() })"
       class="shrink-0 rounded p-1.5 text-muted hover:bg-surface focus-visible:outline-2"
@@ -67,6 +68,7 @@
   <button
     #rootButton
     type="button"
+    [hidden]="!!tagFilter()"
     [attr.aria-pressed]="selectedFolder() === null"
     (click)="selectFolder(null)"
     (dragover)="dragOver($event, null)"
@@ -78,7 +80,24 @@
     <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.openFolder }" />
     Project root
   </button>
-  @if (explorer().notes.length || explorer().folders.length) {
+  @if (tagFilter(); as tag) {
+    <div class="mb-2 flex flex-wrap items-center gap-2 px-2 text-sm">
+      <app-tag-pill [name]="tag" />
+      <button
+        type="button"
+        aria-label="Clear tag filter"
+        (click)="clearTagFilter()"
+        class="min-h-6 cursor-pointer rounded px-2 text-ink hover:bg-surface focus-visible:outline-2"
+      >
+        Clear
+      </button>
+    </div>
+    @if (notesByFolder().get(null)?.length) {
+      <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
+    } @else {
+      <p class="px-2 text-sm text-muted">No notes with this tag.</p>
+    }
+  } @else if (explorer().notes.length || explorer().folders.length) {
     <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
   } @else {
     <p class="px-2 text-sm text-muted">No notes yet.</p>
@@ -87,7 +106,7 @@
 
 <ng-template #branch let-parentId>
   <ul class="space-y-1">
-    @for (folder of foldersByParent().get(parentId) ?? []; track folder.id) {
+    @for (folder of tagFilter() ? [] : (foldersByParent().get(parentId) ?? []); track folder.id) {
       <li>
         <button
           type="button"
@@ -122,7 +141,7 @@
       <li>
         <button
           type="button"
-          draggable="true"
+          [draggable]="!tagFilter()"
           [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
           (click)="noteSelected.emit(note.id)"
           (contextmenu)="showNoteContextMenu($event, note.id)"
