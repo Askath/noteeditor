@@ -1,18 +1,16 @@
-<div
-  role="group"
-  aria-label="Editor view"
-  class="inline-flex overflow-hidden rounded-lg border border-line bg-canvas"
->
+<div role="group" aria-label="Editor view" class="inline-flex rounded-lg bg-canvas">
   <button
     type="button"
     aria-label="Editor only"
     title="Editor only"
     [attr.aria-pressed]="mode() === 'editor'"
     (click)="mode.set('editor')"
-    class="px-3 py-1.5 text-muted hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    class="rounded-l-lg focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
     [class.bg-surface]="mode() === 'editor'"
   >
-    <app-icon class="h-5 w-5" [icon]="faPen" />
+    <svg aria-hidden="true" viewBox="0 0 20 20">
+      <path d="m2.5 17.5 1-4L14 3a2.12 2.12 0 0 1 3 3L6.5 16.5zM12 5l3 3" />
+    </svg>
   </button>
   <button
     type="button"
@@ -20,10 +18,13 @@
     title="Side-by-side"
     [attr.aria-pressed]="mode() === 'split'"
     (click)="mode.set('split')"
-    class="border-x border-line px-3 py-1.5 text-muted hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    class="-ml-px focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
     [class.bg-surface]="mode() === 'split'"
   >
-    <app-icon class="h-5 w-5" [icon]="faFilePen" />
+    <svg aria-hidden="true" viewBox="0 0 20 20">
+      <rect x="2" y="3" width="16" height="14" rx="2" />
+      <path d="M10 3v14" />
+    </svg>
   </button>
   <button
     type="button"
@@ -31,9 +32,11 @@
     title="Preview only"
     [attr.aria-pressed]="mode() === 'preview'"
     (click)="mode.set('preview')"
-    class="px-3 py-1.5 text-muted hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
+    class="-ml-px rounded-r-lg focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-900"
     [class.bg-surface]="mode() === 'preview'"
   >
-    <app-icon class="h-5 w-5" [icon]="faBookOpen" />
+    <svg aria-hidden="true" viewBox="0 0 20 20">
+      <path d="M10 5Q6 2.5 2 4v12q4-1.5 8 1 4-2.5 8-1V4q-4-1.5-8 1v12" />
+    </svg>
   </button>
 </div>

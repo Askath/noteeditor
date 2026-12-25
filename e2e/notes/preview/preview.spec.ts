@@ -227,17 +227,19 @@ test('selects editor, side-by-side, and preview views from the centered control'
     const center = await group.boundingBox();
     const main = await window.locator('main').boundingBox();
     expect(Math.abs(center!.x + center!.width / 2 - main!.x - main!.width / 2)).toBeLessThan(2);
-    for (const button of [editorPage.newNote, theme]) {
+    for (const button of [editorPage.newNote, editorButton, splitButton, previewButton, theme]) {
       const box = await button.boundingBox();
-      expect(box!.width).toBe((await splitButton.boundingBox())!.width);
-      expect(box!.height).toBe(center!.height);
+      expect(box!.width).toBe(46);
+      expect(box!.height).toBe(34);
       expect(box!.y).toBe(center!.y);
-      await expect(button.locator('svg')).toHaveCSS('width', '20px');
-      await expect(button.locator('svg')).toHaveCSS('height', '20px');
+      const icon = button.locator('svg');
+      await expect(icon).toHaveCSS('width', '20px');
+      await expect(icon).toHaveCSS('height', '20px');
+      await expect(icon).toHaveCSS('fill', 'none');
+      await expect(icon).toHaveCSS('stroke-width', '1.5px');
     }
   };
   await checkToolbar();
-  expect(createBox!.height).toBe(34);
   expect(createBox!.x + createBox!.width).toBeLessThan(groupBox!.x);
   if (process.platform === 'darwin') {
     await expect(window.locator('app-view-switcher')).toHaveCSS('app-region', 'no-drag');
