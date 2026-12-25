@@ -57,8 +57,23 @@ Select Winter, choose a tag in the sidebar, then press the plus beside Folders a
 
 Save a note, write a newer revision through the note service, edit the original draft and press Save. The [conflict notification](review/conflict.png) preserves the draft but offers only dismissal. The design calls for an explicit choice between saving a copy and reopening the stored revision. Keep both versions recoverable.
 
+### 10. Save shortcut depends on editor focus · medium
+
+Type a new draft, switch to Preview only, focus the Markdown preview and press Ctrl+S on Linux. No Save dialog opens. The shortcut is advertised in Settings but registered on CodeMirror. Check other focus targets and route Save to the existing save path while avoiding double submission.
+
+### 11. Accessible names collide with shortcuts and note text · medium
+
+The visible shortcut hint becomes part of the sidebar Settings button name, so searching for an exact “Settings” button fails. Two starter note excerpts also contain “New note”, causing a partial-match locator to find three buttons. Separate shortcut hints and long note descriptions from the primary control names. Scope the New note page object to the editor toolbar and use an exact match.
+
+### 12. Empty library lacks the proposed starting actions · low
+
+Create a project using the command list. It opens an untitled editor with “No notes here yet.” The mockup's dedicated Create and Import prompts are absent. New note remains in the toolbar and Import Markdown in the File menu.
+
 ## Verified paths
 
+- Quick Open returned the expected results for `#Markdown wri`, `#Ideas started` and `#Reference und`. Pressing Down during a body query selected the second result. Across 103 matching titles, 60 Down presses kept the highlighted row in view with a matching active descendant. Enter opened that exact title.
+- Cancel preserved an unsaved draft before opening a note. Save and Discard reached the requested note. A delayed save while requesting New left newer edits visible and dirty. Canceling a project change kept the original project and draft. Discard opened the requested project.
+- Canceling the first queued import opened the second and only the second was imported. A 24 px editor retained a 16 px preview, and Undo worked after the font change. Mermaid and fenced code rendered.
 - Selected text accepted bold, italic, link, inline code, strikethrough and quote. Each reverted in one undo. Alt+1 applied bold and Escape dismissed the toolbar.
 - CSS file import and native export round-tripped the exact text using a controlled destination. An import directive showed an error. Applying `main { visibility: hidden; }` hid the workspace. **View → Disable Custom CSS** restored it with its draft intact.
 - A new note saved into the selected folder. Restart restored its title, favorite and pin, the light theme and a dragged 254 px sidebar. The Move dialog reported the right folder.
@@ -69,3 +84,20 @@ Save a note, write a newer revision through the note service, edit the original 
 ## Verification limits
 
 The review used Linux. The macOS window controls, native menu behavior after closing the final window, and Command and Option key handling still need a Mac. The native CSS export check supplied a destination through Electron's dialog API. It did not inspect the operating system picker visually. Attachment management, full template management and history remain concept screens.
+
+## Build and static checks
+
+- Production build passed. The initial bundle exceeded the 980 kB warning budget by 24.87 kB. The error threshold was unchanged.
+- Storage and library-folder Node checks passed.
+- Angular unit tests passed 83 of 86. All three failures are in [app.spec.ts](../../src/app/app.spec.ts). They expect the old macOS titlebar element, the sidebar toggle outside main and the explorer toggle in the footer. Verify draggable space on a Mac before replacing that assertion.
+- Angular lint reported 15 errors and one warning. See the table for the affected files under `src/app/`.
+
+| File | Line numbers | Finding |
+| --- | --- | --- |
+| app.ts | 106 | Optional tag value used with + |
+| features/editor/editor.ts | 149, 321 | Optional chaining and two mixed string/number expressions |
+| features/editor/selection-tools.ts | 1, 14, 47, 56, 85 | Unused import, redundant generic, shortcut labels and void callback |
+| features/layout/dialog/open-note-dialog/open-note-dialog.ts | 33 | Output named like a native event |
+| features/layout/pane-handle.ts | 27, 39, 46 | Missing lifecycle interface warning, mixed operands and void callback |
+| features/layout/sidebar/sidebar.ts and features/layout/toolbar/toolbar.ts | 25 and 15 | Search outputs named like a native event |
+| features/layout/user-styles.ts | 36 | Void callback |

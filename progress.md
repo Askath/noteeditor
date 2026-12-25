@@ -40,3 +40,7 @@ The production build passed with a 24.87 kB initial bundle warning above the 980
 ## Exploratory review
 
 The [issue log](docs/design/UI-ISSUES.md) now records accessibility, CSS precedence, narrow windows, filtered lists, nested folder creation and conflict handling. Verified all six formatting actions and undo, folded Markdown persistence, drag-and-drop, CSS recovery and restart behavior. The full automated run is still in progress.
+
+## Follow-up verification
+
+Confirmed virtual navigation across 103 titles, queued import cancellation, the three draft-switch outcomes, project changes, preview rendering, and editing during a delayed save. Added the preview-only Save shortcut, accessible names, empty-project gaps, unit failures and lint diagnostics to the review. The suite is continuing through the remaining workflows.
