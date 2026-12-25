@@ -102,6 +102,17 @@ export class App implements AfterViewInit {
   protected readonly sidebarOpen = signal(false);
 
   protected readonly error = signal('');
+  protected readonly warning = signal('');
+  protected readonly notices = [
+    { label: 'Error', source: this.error },
+    { label: 'Library error', source: this.library.error },
+    { label: 'Warning', source: this.warning },
+  ];
+
+  protected dismissNotice(source: typeof this.error): void {
+    source.set('');
+    this.editor()?.focus();
+  }
 
   protected readonly viewMode = signal<ViewMode>('split');
   protected readonly isMac = this.api?.isMac ?? false;
@@ -110,7 +121,7 @@ export class App implements AfterViewInit {
     const enabled = this.session.id() !== undefined;
     if (this.api?.setMoveNoteEnabled) {
       void this.api.setMoveNoteEnabled(enabled).catch(() => {
-        this.error.set('Could not update the File menu.');
+        this.warning.set('Could not update the File menu.');
       });
     }
   });
@@ -121,7 +132,7 @@ export class App implements AfterViewInit {
       window.removeEventListener('keydown', this.handleShortcut, true);
     });
     void this.settings.ready.then((loaded) => {
-      if (!loaded) this.error.set('Could not load editor settings.');
+      if (!loaded) this.warning.set('Could not load editor settings.');
     });
     if (this.notes?.getProjects) void this.initializeLibrary();
   }

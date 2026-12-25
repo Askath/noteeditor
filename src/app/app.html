@@ -59,9 +59,37 @@
       }
     </div>
   </header>
-  @if (error() || library.error(); as message) {
-    <p role="alert">{{ message }}</p>
-  }
+  <div
+    class="pointer-events-none fixed bottom-14 right-4 z-50 flex max-h-[60vh] w-80 max-w-[90vw] flex-col gap-2"
+  >
+    @for (notice of notices; track notice.source) {
+      @if (notice.source(); as message) {
+        @let warning = notice.source === this.warning;
+        <div
+          class="toast pointer-events-auto flex items-start gap-2 overflow-auto rounded-lg border-l-4 p-3 text-sm text-ink shadow-lg backdrop-blur-md"
+          [class.toast-warning]="warning"
+          [class.toast-error]="!warning"
+        >
+          <p
+            class="min-w-0 flex-1 wrap-anywhere"
+            [attr.role]="warning ? 'status' : 'alert'"
+            aria-atomic="true"
+          >
+            <strong class="block">{{ notice.label }}</strong>
+            {{ message }}
+          </p>
+          <button
+            type="button"
+            class="size-7 shrink-0 rounded text-lg hover:bg-ink/15 focus-visible:outline-2"
+            [attr.aria-label]="'Dismiss ' + notice.label.toLowerCase()"
+            (click)="dismissNotice(notice.source)"
+          >
+            ×
+          </button>
+        </div>
+      }
+    }
+  </div>
   <div class="flex min-h-0 min-w-0 flex-1">
     <app-project-explorer
       id="project-explorer"

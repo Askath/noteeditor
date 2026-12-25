@@ -11,7 +11,7 @@ test('saves Markdown on first and subsequent shortcuts', async ({ app, window, e
   });
   const editor = editorPage.editor;
   await editor.fill('# First');
-  await editor.press('Meta+s');
+  await editor.press('ControlOrMeta+s');
   const modal = editorPage.saveDialog;
   await expect(modal).toBeVisible();
   const box = await modal.boundingBox();
@@ -28,7 +28,7 @@ test('saves Markdown on first and subsequent shortcuts', async ({ app, window, e
     .getByRole('button', { name: /^Note/ });
   await expect(note).toHaveAttribute('aria-current', 'true');
   await editor.fill('# Second');
-  await editor.press('Meta+s');
+  await editor.press('ControlOrMeta+s');
   await expect(window.getByRole('main').getByText('Unsaved changes')).toBeHidden();
   await window.getByRole('button', { name: 'Toggle sidebar' }).click();
   await editorPage.newNote.click();
@@ -48,19 +48,25 @@ test('preserves edits when saving is canceled or fails', async ({
   await app.evaluate(({ app }, userData) => app.setPath('userData', userData), invalidDirectory);
   const editor = editorPage.editor;
   await editor.fill('Unsaved text');
-  await editor.press('Meta+s');
+  await editor.press('ControlOrMeta+s');
   const modal = editorPage.saveDialog;
   await modal.getByRole('button', { name: 'Cancel' }).click();
   await expect(editor).toContainText('Unsaved text');
   await expect(editor).toBeFocused();
-  await editor.press('Meta+s');
+  await editor.press('ControlOrMeta+s');
   await modal.press('Escape');
   await expect(modal).not.toBeVisible();
   await expect(editor).toBeFocused();
-  await editor.press('Meta+s');
+  await editor.press('ControlOrMeta+s');
   await modal.getByLabel('Note title').fill('Note');
   await modal.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(window.getByRole('alert')).toContainText('Could not save');
+  await window.screenshot({ path: test.info().outputPath('error.png') });
+  await expect(editor).toBeFocused();
+  await expectNoAccessibilityViolations(window);
+  await window.getByRole('button', { name: 'Dismiss error' }).click();
+  await expect(window.getByRole('alert')).toHaveCount(0);
+  await expect(editor).toBeFocused();
   await expect(editor).toContainText('Unsaved text');
 });
 
@@ -89,7 +95,7 @@ test('keeps edits made during a save unsaved', async ({ app, window, editorPage 
   });
   const editor = editorPage.editor;
   await editor.fill('First');
-  await editor.press('Meta+s');
+  await editor.press('ControlOrMeta+s');
   const modal = editorPage.saveDialog;
   await modal.getByLabel('Note title').fill('Note');
   await modal.getByRole('button', { name: 'Save', exact: true }).click();
