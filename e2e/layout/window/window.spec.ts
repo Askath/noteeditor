@@ -1,5 +1,6 @@
 import { _electron as electron } from '@playwright/test';
-import { realpath } from 'node:fs/promises';
+import { join } from 'node:path';
+import { readFile, realpath } from 'node:fs/promises';
 import { EditorPage } from '../../pages/editor-page';
 import { expect, test } from '../../fixtures';
 
@@ -27,10 +28,11 @@ test('restores window size after restarting', async ({ dataDir }) => {
     await expect.poll(() => window.evaluate(() => innerWidth)).toBe(900);
     await app.close();
     app = undefined;
+    const snapshot = await readFile(join(dataDir, 'window-bounds.json'), 'utf8');
+    expect(JSON.parse(snapshot)).toMatchObject({ width: 900, height: 650 });
     const reopened = await launch();
     app = reopened;
     await expect(new EditorPage(await reopened.firstWindow()).editor).toBeVisible();
-    // The first window can appear before Electron restores its saved bounds.
     await expect
       .poll(() =>
         reopened.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),

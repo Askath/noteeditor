@@ -18,7 +18,8 @@
     "test:unit": "ng test --watch=false",
     "test:e2e": "pnpm build && playwright test",
     "test:storage": "node --test electron/storage/notes.test.cjs",
-    "test:all": "pnpm test:unit && pnpm test:storage && pnpm test:e2e",
+    "test:main": "node --test electron/main/*.test.cjs",
+    "test:all": "pnpm test:unit && pnpm test:storage && pnpm test:main && pnpm test:e2e",
     "lint": "ng lint"
   },
   "private": true,

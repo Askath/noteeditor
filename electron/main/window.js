@@ -1,14 +1,25 @@
-const { BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, screen, shell } = require('electron');
 const path = require('node:path');
 
+const { minimum, readBounds, saveBounds } = require('./window-bounds');
+
 function createWindow() {
+  const directory = app.getPath('userData');
+  const primary = screen.getPrimaryDisplay();
+  const displays = [
+    primary,
+    ...screen.getAllDisplays().filter((display) => display.id !== primary.id),
+  ];
+  const bounds = readBounds(
+    directory,
+    displays.map((display) => display.workArea),
+  );
   const win = new BrowserWindow({
     name: 'noteedit',
-    width: 1360,
-    height: 860,
-    minWidth: 800,
-    minHeight: 600,
-    windowStatePersistence: true,
+    ...(bounds ?? { width: 1360, height: 860 }),
+    ...minimum,
+    // Preserve native display modes and migrate existing profiles on their first launch.
+    windowStatePersistence: { bounds: !bounds, displayMode: true },
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' } : {}),
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
@@ -16,6 +27,7 @@ function createWindow() {
       enableRemoteModule: false,
     },
   });
+  win.on('close', () => saveBounds(directory, win.getNormalBounds()));
   const openExternal = (target) => {
     let parsed;
     try {
