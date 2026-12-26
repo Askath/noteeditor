@@ -1,5 +1,5 @@
 import { ELECTRON_API } from './electron-api';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import type { Explorer } from './notes.types';
 import { App } from './app';
 
@@ -100,6 +100,7 @@ describe('App', () => {
     const unsubscribe = vi.fn();
     let resolveExplorer!: (explorer: Explorer) => void;
     let resolveImport!: (filename: string | null) => void;
+    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
     let requestOpenNote: (() => void) | undefined;
     const getExplorer = vi.fn(
       () => new Promise<Explorer>((resolve) => (resolveExplorer = resolve)),
@@ -131,11 +132,9 @@ describe('App', () => {
     });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    await vi.waitFor(() => {
-      expect(
-        (fixture.nativeElement as HTMLElement).querySelector('app-open-note-dialog dialog'),
-      ).toBeTruthy();
-    });
+    const blocks = await fixture.getDeferBlocks();
+    // Quick Open follows the editor preview. Leave the unrelated preview deferred.
+    await blocks[blocks.length - 1].render(DeferBlockState.Complete);
     const dialog = (fixture.nativeElement as HTMLElement).querySelector<HTMLDialogElement>(
       'app-open-note-dialog dialog',
     );
