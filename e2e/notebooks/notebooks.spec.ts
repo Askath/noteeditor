@@ -121,7 +121,7 @@ test('opens formatting at the cursor and reopens it without losing a selection',
   const shortcut = 'ControlOrMeta+Shift+F';
   await editor.press(shortcut);
   await expect(popup).toBeVisible();
-  const modifier = process.platform === 'darwin' ? '⌥' : 'Alt+';
+  const modifier = process.platform === 'darwin' ? '⌘' : 'Alt+';
   await expect(popup.locator('small')).toHaveText(
     [1, 2, 3, 4, 5, 6].map((digit) => modifier + String(digit)),
   );
@@ -148,4 +148,16 @@ test('opens formatting at the cursor and reopens it without losing a selection',
   await editor.press('ControlOrMeta+a');
   await editor.press('3');
   await expect(editor).toHaveText('3');
+});
+
+test('formats selected text with the direct shortcuts', async ({ editorPage }) => {
+  const editor = editorPage.editor;
+  const modifier = process.platform === 'darwin' ? 'Meta+' : 'Alt+';
+  const results = ['**word**', '*word*', '[word](https://)', '`word`', '~~word~~', '> word'];
+  for (const [index, result] of results.entries()) {
+    await editor.fill('word');
+    await editor.press('ControlOrMeta+a');
+    await editor.press(modifier + String(index + 1));
+    await expect(editor).toHaveText(result);
+  }
 });

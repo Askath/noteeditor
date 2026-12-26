@@ -6,7 +6,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "electron": "ng build && electron . --no-sandbox",
+    "electron": "ng build && scripts/electron.sh . --no-sandbox",
     "build-docs": "docmd build",
     "serve-docs": "docmd serve",
     "build-specs": "docmd build -c docmd.spec.json",

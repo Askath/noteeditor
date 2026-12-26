@@ -31,6 +31,7 @@ export class SettingsDialog {
   protected readonly enabled = signal(false);
   protected readonly example = cssExample;
   protected readonly modifier = this.api?.isMac ? '⌘' : 'Ctrl';
+  protected readonly formatModifier = this.api?.isMac ? '⌘' : 'Alt';
   protected readonly shortcuts = [
     ['O', 'Open note'],
     ['K', 'Commands'],

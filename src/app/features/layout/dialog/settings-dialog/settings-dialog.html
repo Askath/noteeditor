@@ -133,7 +133,9 @@
             {{ item[1] }} <kbd>{{ modifier }} {{ item[0] }}</kbd>
           </p>
         }
-        <p class="flex justify-between py-2">Format selection <kbd>Alt 1–6</kbd></p>
+        <p class="flex justify-between py-2">
+          Format selection <kbd>{{ formatModifier }} 1–6</kbd>
+        </p>
       } @else {
         <h3 id="settings-page-title" class="font-semibold">Theme</h3>
         <fieldset class="mt-4 grid grid-cols-2 gap-3">

@@ -2,6 +2,7 @@ import { StateEffect, StateField } from '@codemirror/state';
 import { EditorView, keymap, showTooltip, type Tooltip } from '@codemirror/view';
 import { foldService } from '@codemirror/language';
 
+const formatModifier = window.electronAPI?.isMac ? 'Meta' : 'Alt';
 const actions = [
   ['Bold', 'bold', '**'],
   ['Italic', 'italic', '*'],
@@ -48,14 +49,14 @@ function toolbar(view: EditorView) {
   dom.className = 'selection-tools';
   dom.setAttribute('role', 'toolbar');
   dom.setAttribute('aria-label', 'Format selection');
-  const modifier = window.electronAPI?.isMac ? '⌥' : 'Alt+';
+  const modifier = formatModifier === 'Meta' ? '⌘' : 'Alt+';
   for (const [index, [name, icon, marker]] of actions.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-label', name);
     const digit = String(index + 1);
     const shortcut = modifier + digit;
-    button.setAttribute('aria-keyshortcuts', 'Alt+' + digit);
+    button.setAttribute('aria-keyshortcuts', formatModifier + '+' + digit);
     button.title = name + ' · ' + shortcut;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const use = document.createElementNS(svg.namespaceURI, 'use');
@@ -115,7 +116,7 @@ export const selectionTools = [
     ...actions.flatMap(([, , marker], index) => {
       const digit = String(index + 1);
       return [
-        { key: 'Alt-' + digit, run: (view: EditorView) => format(view, marker) },
+        { key: formatModifier + '-' + digit, run: (view: EditorView) => format(view, marker) },
         // A normal selection must still be replaceable by typing a digit.
         {
           key: digit,

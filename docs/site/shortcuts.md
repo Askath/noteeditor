@@ -24,7 +24,7 @@ On Mac, **⌘** means Command, **⌥** means Option and **⇧** means Shift. Som
 | /         | Show commands at the start of an empty line |
 | ⌘⇧F       | Open the [formatting popup](markdown.md)    |
 | 1–6       | Apply a format after pressing ⌘⇧F           |
-| ⌥1–6      | Format the selection directly               |
+| ⌘1–6      | Format the selection directly               |
 | Esc       | Dismiss formatting and keep the selection   |
 | ⌘F        | Search the current note                     |
 | ⌘G or ⇧⌘G | Find the next or previous match             |
