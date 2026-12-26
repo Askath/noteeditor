@@ -53,4 +53,10 @@ The production build passed with a size warning. Angular unit tests passed 83 of
 
 ## Notebooks test update
 
-Updated the layout, navigation and settings expectations. The [full rerun](docs/design/ELECTRON-RESULTS.md) finished with **38 passes and 24 failures** across the original 62 scenarios. 23 cases failed only on accessibility scans. One window restoration failure was intermittent. See the [three recurring violations and open exploratory findings](docs/design/UI-ISSUES.md). All 86 Angular unit tests and the storage and library-folder checks passed. The application code is unchanged.
+Updated the layout, navigation and settings expectations. The [full rerun](https://github.com/Askath/noteeditor/blob/877146eb21f45a07eb62eeb12de3d77cd9490afb/docs/design/ELECTRON-RESULTS.md) finished with **38 passes and 24 failures** across the original 62 scenarios. 23 cases failed only on accessibility scans. One window restoration failure was intermittent. See the [three recurring violations and open exploratory findings](https://github.com/Askath/noteeditor/blob/877146eb21f45a07eb62eeb12de3d77cd9490afb/docs/design/UI-ISSUES.md). All 86 Angular unit tests and the storage and library-folder checks passed. The application code is unchanged.
+
+## Accessibility and window restoration
+
+Fixed tag button names, panel landmarks and the workspace H1. Window bounds now persist on close and are checked against the available displays on startup. The restart check passed five consecutive times and again in the full suite. The original intermittent failure could not be tied to a single cause.
+
+All 86 unit tests, 17 storage checks, 4 main-process tests and [63 Electron scenarios](docs/design/ELECTRON-RESULTS.md) passed on Linux. The added command picker test covers #17. See the [updated issue log](docs/design/UI-ISSUES.md) for limitations and remaining findings.

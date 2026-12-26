@@ -1,35 +1,22 @@
 # Notebooks UI review
 
-[PR #51](https://github.com/Askath/noteeditor/pull/51) · [app revision b8d2437](https://github.com/Askath/noteeditor/commit/b8d24370fe4c86ac2a15002e1d22b8ed5cf7ee00)
+[PR #51](https://github.com/Askath/noteeditor/pull/51) · [original screenshot revision b8d2437](https://github.com/Askath/noteeditor/commit/b8d24370fe4c86ac2a15002e1d22b8ed5cf7ee00)
 
-Reviewed the production build on Linux in Electron with disposable profiles. Window sizes included 1360 × 860, 960 × 680 and 800 × 600 including the system menu. The [screenshots](review/) show the actual app. This log records findings for later repair. No UI changes were made during verification.
+Reviewed the production build on Linux in Electron with disposable profiles. Window sizes included 1360 × 860, 960 × 680 and 800 × 600 including the system menu. The [screenshots](review/) show the actual app. This log records findings for later repair. The screenshots predate the accessibility and window fixes.
 
-## Results after updating the tests
+## Results after accessibility and window fixes
 
-**38 passed and 24 failed** in a 7.5-minute run of all 62 Electron scenarios with one worker, no retries and fresh profiles. 23 cases failed only on accessibility scans. One failed to restore the previous window size. See [all 62 results](ELECTRON-RESULTS.md) and [the original run](https://github.com/Askath/noteeditor/blob/aa33fee471a2e8cec3dab4fa04acfead76a8173b/docs/design/ELECTRON-RESULTS.md) (8 passed, 54 failed).
+[All 63 Electron scenarios passed](ELECTRON-RESULTS.md) on Linux with one worker, no retries and fresh profiles. The [previous run](https://github.com/Askath/noteeditor/blob/877146eb21f45a07eb62eeb12de3d77cd9490afb/docs/design/ELECTRON-RESULTS.md) passed 38 of 62. The new case verifies command filtering, keyboard and mouse activation, displayed bindings and Escape returning focus. Findings 1 and 3–12 below remain open. Passing the suite does not establish that these exploratory cases are fixed.
 
-| Axe rule | Affected scenarios | What to fix |
-| --- | ---: | --- |
-| `label-content-name-mismatch` | 17 | Give the tag buttons accessible names that include the visible count, or present the count separately. |
-| `region` | 23 | Place the navigation resize handles in appropriate landmarks. |
-| `page-has-heading-one` | 12 | Supply a workspace H1 even when the current note has none. |
+### Window restoration
 
-Counts overlap. These are three recurring problems grouped under finding 2 below. The other exploratory findings remain open. For example, CSS recovery can pass while ordinary heading styles still fail to override the theme. A desktop resize check does not exercise the minimum-window case.
+The app previously reopened at 1360 × 860 after a resize to 900 × 650 in some runs. Five immediate restarts during this investigation succeeded before the change, so the exact cause remains unconfirmed.
 
-### Intermittent window restoration
+[Window persistence](../../electron/main/window.js) now saves the normal bounds synchronously on close using an atomic file replacement in the Electron profile. The app validates saved coordinates and dimensions and fits the window to the available work area. Electron still manages display modes and can load its original saved bounds when the new snapshot is absent or invalid.
 
-The [restart test](../../e2e/layout/window/window.spec.ts) opened at 1360 × 860, confirmed the 800 × 600 minimum and resized to 900 × 650. Both Electron and the renderer acknowledged the resize. Reopening the same profile returned 1360 × 860 through the five-second polling window. The same test passed in a targeted run. Six separate diagnostic launches restored 900 × 650, three with no intentional pause and three with a two-second pause before quitting. The immediate group also read the bounds once more before quitting.
+The [restart test](../../e2e/layout/window/window.spec.ts) confirmed the saved size on disk and after reopening in five consecutive targeted runs and again in the full suite. [Node tests](../../electron/main/window-bounds.test.cjs) cover invalid state, disconnected displays and negative monitor coordinates. Native multi-monitor and macOS behavior still need hardware verification.
 
-Keep the assertion. This could be an Electron persistence race or an effect of the virtual desktop. The cause is unconfirmed. Recheck on macOS and compare the persisted state before and after a quick quit. The app enables Electron's experimental window persistence in [window.js](../../electron/main/window.js).
-
-### What changed in the suite
-
-- Tests read the project from Library and the current filter from the note list. They start with both panels visible on a wide desktop and collapse Library to use the nested tree.
-- The toolbar owns the panel controls and New note. Settings uses the two Notebooks theme names and all four pages. The Open note keyboard sequence includes Commands.
-- Window persistence waits for the renderer to receive the new size before quitting. The keyboard resize test accounts for rounding to whole CSS pixels.
-- The [axe helper](../../e2e/utils/accessibility.ts) keeps every rule enabled. Soft assertions let the scenario continue and still fail the test. The three longer scenarios for Settings, virtual navigation and synchronized scrolling use Playwright's slow-test allowance. Action and assertion timeouts are unchanged.
-
-Run `pnpm build`, `pnpm test:unit` and `pnpm exec playwright test --workers=1 --retries=0` in a graphical session. The rerun used Xvfb at 1920 × 1080 on Linux. A temporary reporter captured errors per scenario for the ledger.
+Run `pnpm build`, `pnpm test:unit`, `pnpm test:main`, `pnpm test:storage` and `pnpm exec playwright test --workers=1 --retries=0` in a graphical session. The rerun used Xvfb at 1920 × 1080 on Linux. A temporary reporter captured errors per scenario.
 
 ## Reproduced issues
 
@@ -46,13 +33,13 @@ Open a note containing `# Alpine`. In **Settings → Custom CSS**, enable and sa
 
 The stylesheet is installed, but the heading stays off-white in dark mode with −1.28 px spacing. The same spacing persisted after restart. A separate `.preview { word-spacing: 9px; }` rule worked. Check selector specificity in [notebooks.css](../../src/notebooks.css) and the scope in [user-styles.ts](../../src/app/features/layout/user-styles.ts). The supplied heading example should visibly override the theme. The studio example `.preview article` also needs alignment with the app, where the article itself has class `preview`.
 
-### 2. Accessibility errors in the workspace · high
+### 2. Workspace accessibility · fixed
 
-Run axe on a blank document with the default library. The following findings recur across the suite.
+- [Tag buttons](../../src/app/features/layout/sidebar/sidebar.html) use the visible tag name and count as their accessible name. The previous explicit name left out the count.
+- [Workspace landmarks](../../src/app/app.html) contain the corresponding navigation resize controls. The Project explorer dialog remains accessible when the note list is collapsed.
+- A visually hidden workspace H1 gives the app a top-level heading even without note content.
 
-- **Serious** — Four tag buttons include a visible count but omit it from the accessible name. Axe reports `label-content-name-mismatch`. Check [sidebar.html](../../src/app/features/layout/sidebar/sidebar.html). Make the count a separate description or include it in the name.
-- **Moderate** — Both keyboard resize handles fall outside page landmarks (`region`). Check [app.html](../../src/app/app.html).
-- **Moderate** — The initial workspace lacks a level-one heading (`page-has-heading-one`). Opening Markdown with its own H1 hides this issue. The workspace needs a heading independent of note content.
+The [launch regression test](../../e2e/layout/sidebar/sidebar.spec.ts) checks these semantics and runs axe. The existing [axe helper](../../e2e/utils/accessibility.ts) continues to report violations as failures throughout the suite.
 
 ### 3. Resize handles announce impossible widths · medium
 
@@ -123,10 +110,10 @@ The review used Linux. The macOS window controls, native menu behavior after clo
 
 ## Build and static checks
 
-- Production build passed. The initial bundle exceeded the 980 kB warning budget by 25.38 kB.
-- Storage and library-folder Node checks passed.
+- Production build passed. The initial bundle exceeded the 980 kB warning budget by 25.93 kB.
+- All 17 storage and 4 Electron main-process tests passed.
 - Angular unit tests passed 86 of 86. The app tests now check the macOS inset on the leftmost pane, the empty Library and the toolbar controls. Native macOS behavior remains unverified.
-- The original review recorded 15 lint errors and one warning. See the table for the affected files under `src/app/`.
+- The lint rerun reported the same 15 errors and one warning as the original review. See the table for the affected files under `src/app/`.
 
 | File | Line numbers | Finding |
 | --- | --- | --- |

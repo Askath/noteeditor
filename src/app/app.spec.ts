@@ -16,7 +16,8 @@ describe('App', () => {
 
       expect(host.querySelector('#sidebar')?.classList.contains('mac')).toBe(isMac);
       const setPanel = (id: string, expanded: boolean) => {
-        const toggle = host.querySelector<HTMLButtonElement>(`[aria-controls="${id}"]`)!;
+        const toggle = host.querySelector<HTMLButtonElement>(`[aria-controls="${id}"]`);
+        if (!toggle) throw new Error(`Missing toggle for ${id}`);
         if (toggle.getAttribute('aria-expanded') !== String(expanded)) {
           toggle.click();
           fixture.detectChanges();
@@ -49,24 +50,27 @@ describe('App', () => {
     fixture.detectChanges();
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
     const sidebar = host.querySelector('#sidebar');
-    expect(sidebar?.hasAttribute('inert')).toBe(false);
+    if (!sidebar) throw new Error('Missing library sidebar');
+    expect(sidebar.hasAttribute('inert')).toBe(false);
 
-    expect(sidebar?.querySelector('[title="Open project"]')?.textContent).toContain('Project');
-    Array.from(sidebar!.querySelectorAll('button'))
-      .find((button) => button.textContent.trim() === 'Recent')!
-      .click();
+    expect(sidebar.querySelector('[title="Open project"]')?.textContent).toContain('Project');
+    const recent = Array.from(sidebar.querySelectorAll('button')).find(
+      (button) => button.textContent.trim() === 'Recent',
+    );
+    if (!recent) throw new Error('Missing Recent button');
+    recent.click();
     fixture.detectChanges();
-    expect(sidebar?.textContent).toContain('Recent files');
-    expect(sidebar?.querySelector('#common-tags-heading')).toBeNull();
-    expect(sidebar?.textContent).toContain('No recent files yet');
-    expect(sidebar?.querySelector('app-tag-pill')).toBeNull();
-    expect(sidebar?.querySelector('button[aria-label="New note"]')).toBeNull();
+    expect(sidebar.textContent).toContain('Recent files');
+    expect(sidebar.querySelector('#common-tags-heading')).toBeNull();
+    expect(sidebar.textContent).toContain('No recent files yet');
+    expect(sidebar.querySelector('app-tag-pill')).toBeNull();
+    expect(sidebar.querySelector('button[aria-label="New note"]')).toBeNull();
     expect(host.querySelector('[role=toolbar] button[aria-label="New note"]')).toBeTruthy();
     expect(host.querySelector('main app-editor [aria-label="Markdown editor"]')).toBeTruthy();
     toggle?.click();
     fixture.detectChanges();
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
-    expect(sidebar?.hasAttribute('inert')).toBe(true);
+    expect(sidebar.hasAttribute('inert')).toBe(true);
     fixture.destroy();
   });
 
