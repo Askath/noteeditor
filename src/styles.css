@@ -4,6 +4,7 @@
 
 @import './app/themes/monokai-pro.css';
 @import './app/themes/paper-light.css';
+@import './notebooks.css';
 
 @theme inline {
   --color-canvas: var(--canvas);
@@ -58,4 +59,11 @@ app-toolbar svg {
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+app-toolbar .preview-zoom button {
+  @apply w-8 rounded-md border-0 hover:text-ink focus-visible:outline-2;
+}
+app-toolbar .preview-zoom .zoom-value {
+  @apply w-12 text-ink;
 }

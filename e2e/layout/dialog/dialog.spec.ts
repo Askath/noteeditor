@@ -2,8 +2,8 @@ import { expect, test } from '../../fixtures';
 import { expectNoAccessibilityViolations } from '../../utils/accessibility';
 
 for (const [name, tabs] of [
-  ['Settings', 4],
-  ['Open note', 1],
+  ['Settings', 6],
+  ['Open note', 2],
   ['Save note', 2],
 ] as const) {
   test(`${name} resizes and keeps actions reachable by keyboard`, async ({
@@ -15,10 +15,10 @@ for (const [name, tabs] of [
       if ((await editorPage.sidebarToggle.getAttribute('aria-expanded')) === 'false') {
         await editorPage.sidebarToggle.click();
       }
-      await window.getByRole('button', { name, exact: true }).click();
+      await editorPage.settings.click();
     } else {
       await editorPage.editor.fill('Draft');
-      await editorPage.editor.press(name === 'Save note' ? 'Meta+s' : 'Meta+o');
+      await editorPage.editor.press(name === 'Save note' ? 'ControlOrMeta+s' : 'ControlOrMeta+o');
     }
 
     const dialog = window.getByRole('dialog', { name });

@@ -1,93 +1,183 @@
-@if (isMac) {
-  <div class="titlebar" aria-hidden="true"></div>
-}
-<app-sidebar
-  [isMac]="isMac"
-  [expanded]="sidebarOpen()"
-  [notes]="library.explorer().notes"
-  [activeTag]="activeTag()"
-  (settingsRequested)="showSettings()"
-  (tagSelected)="filterByTag($event)"
-  (noteSelected)="requestOpenNote($event)"
-/>
-<div
-  class="shrink-0 transition-[width] duration-200 motion-reduce:transition-none"
-  [class.w-12]="!sidebarOpen()"
-  [class.w-0]="sidebarOpen()"
+<aside
+  class="navigation-pane flex shrink-0"
+  aria-label="Library"
+  [attr.aria-hidden]="!sidebarOpen()"
 >
-  <button
-    type="button"
-    aria-label="Toggle sidebar"
-    aria-controls="sidebar"
-    [attr.aria-expanded]="sidebarOpen()"
-    (click)="sidebarOpen.set(!sidebarOpen())"
-    class="absolute left-2 top-3 z-10 rounded p-1.5 transition-[color] duration-200 motion-reduce:transition-none hover:bg-ink/15 focus-visible:outline-2 focus-visible:outline-offset-2"
-    [class.top-15]="isMac"
-    [class.text-muted]="!sidebarOpen()"
-    [class.text-ink]="sidebarOpen()"
-  >
-    <app-icon class="h-5 w-5" [icon]="faBars" />
-  </button>
-</div>
-<main class="relative flex min-h-0 min-w-0 flex-1 flex-col pt-12">
-  @if (!sidebarOpen()) {
-    <h1 class="sr-only">Noteeditor</h1>
+  <app-sidebar
+    class="folders"
+    [isMac]="isMac"
+    [expanded]="sidebarOpen()"
+    [notes]="library.explorer().notes"
+    [projectName]="library.projectName()"
+    [folders]="library.explorer().folders"
+    [activeTag]="activeTag()"
+    [section]="section()"
+    [favoriteCount]="favoriteCount()"
+    [targeted]="explorer.dropTarget()"
+    (over)="explorer.dragOver($event.event, $event.id)"
+    (leave)="explorer.dropTarget.set(undefined)"
+    (dropped)="explorer.dropNote($event.event, $event.id)"
+    (projects)="projectDialog().show('open')"
+    (tagSelected)="filterByTag($event)"
+    (sectionSelected)="selectSection($event)"
+    (searchRequested)="showOpenNote()"
+    (addFolder)="createFolder()"
+    (settingsRequested)="showSettings()"
+  />
+  @if (sidebarOpen()) {
+    <app-pane-handle label="Resize folders" pane="folder" />
   }
-  <div class="pointer-events-none absolute inset-x-0 top-2 z-10">
-    <app-toolbar
-      class="block"
-      [style.--toolbar-start]="isMac && !sidebarOpen() ? '2.5rem' : '0.5rem'"
-      [(mode)]="viewMode"
-      [dark]="settings.dark()"
-      [savingTheme]="settings.saving()"
-      (themeToggled)="toggleTheme()"
-      (newNote)="requestNewNote()"
-    />
-  </div>
-  <header class="px-4 py-3">
-    <div>
-      <h2 class="text-lg font-semibold">{{ session.title() }}</h2>
-      @if (session.tags().length || session.dirty()) {
-        <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
-          @for (tag of session.tags(); track tag) {
-            <app-tag-pill [name]="tag" />
-          }
-          @if (session.dirty()) {
-            <span aria-live="polite">Unsaved changes</span>
-          }
-        </div>
+</aside>
+<aside
+  class="navigation-pane flex shrink-0"
+  [attr.role]="explorerOpen() ? null : 'presentation'"
+  [attr.aria-label]="explorerOpen() ? 'Project explorer' : null"
+>
+  <app-project-explorer
+    [pinned]="pinned()"
+    #explorer
+    class="notes"
+    [class.mac-inset]="isMac && !sidebarOpen()"
+    [flat]="sidebarOpen() || section() !== 'all'"
+    [scope]="section()"
+    [scopeTitle]="scopeTitle()"
+    [favorites]="favoriteIds()"
+    (newNote)="requestNewNote()"
+    (importRequested)="pickMarkdown()"
+    (folderCreated)="selectSection($event)"
+    id="project-explorer"
+    [visible]="explorerOpen()"
+    [projectName]="library.projectName()"
+    [activeNoteId]="session.id()"
+    [projectId]="library.projectId()"
+    [explorer]="library.explorer()"
+    [tagFilter]="tagFilter()"
+    (tagFilterCleared)="tagFilter.set('')"
+    (tagFilterChanged)="setTagFilter($event)"
+    (actionClosed)="onExplorerActionClosed()"
+    (noteSelected)="requestOpenNote($event)"
+  />
+
+  @if (explorerOpen()) {
+    <app-pane-handle label="Resize note list" pane="note" />
+  }
+</aside>
+<main
+  class="flex min-h-0 min-w-0 flex-1 flex-col"
+  [class.mac-inset]="isMac && !sidebarOpen() && !explorerOpen()"
+>
+  <h1 class="sr-only">Noteeditor workspace</h1>
+  <app-toolbar
+    [(sidebar)]="sidebarOpen"
+    [(explorer)]="explorerOpen"
+    (searchRequested)="showOpenNote()"
+    (settings)="showSettings()"
+    [path]="scopeTitle()"
+    [(mode)]="viewMode"
+    [dark]="settings.dark()"
+    [savingTheme]="settings.saving()"
+    (themeToggled)="toggleTheme()"
+    (newNote)="requestNewNote()"
+  />
+  <header class="note-header">
+    <div class="flex items-center gap-2">
+      <h2 class="truncate">{{ session.title() }}</h2>
+      <span class="flex-1"></span>
+      @if (session.id()) {
+        <button
+          class="nb-icon"
+          title="Pin to top"
+          aria-label="Pin note"
+          [attr.aria-pressed]="pinned().has(session.id()!)"
+          (click)="toggleFavorite('pins')"
+        >
+          <svg class="nb"><use href="#nb-pin" /></svg>
+        </button>
+        <button
+          class="nb-icon"
+          title="Favorite"
+          aria-label="Favorite"
+          [attr.aria-pressed]="favoriteIds().has(session.id()!)"
+          (click)="toggleFavorite()"
+        >
+          <svg class="nb"><use href="#nb-star" /></svg>
+        </button>
+        <button class="nb-icon" title="Move note" aria-label="Move note" (click)="moveCurrent()">
+          <svg class="nb"><use href="#nb-folder-input" /></svg>
+        </button>
       }
     </div>
+    @if (session.tags().length) {
+      <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
+        @for (tag of session.tags(); track tag) {
+          <app-tag-pill [name]="tag" />
+        }
+      </div>
+    }
   </header>
-  @if (error() || library.error(); as message) {
-    <p role="alert">{{ message }}</p>
-  }
+  <div
+    class="pointer-events-none fixed bottom-14 right-4 z-50 flex max-h-[60vh] w-80 max-w-[90vw] flex-col gap-2"
+  >
+    @for (notice of notices; track notice.source) {
+      @if (notice.source(); as message) {
+        @let warning = notice.source === this.warning;
+        <div
+          class="toast pointer-events-auto flex items-start gap-2 overflow-auto rounded-lg border-l-4 p-3 text-sm text-ink shadow-lg backdrop-blur-md"
+          [class.toast-warning]="warning"
+          [class.toast-error]="!warning"
+        >
+          <p
+            class="min-w-0 flex-1 wrap-anywhere"
+            [attr.role]="warning ? 'status' : 'alert'"
+            aria-atomic="true"
+          >
+            <strong class="block">{{ notice.label }}</strong>
+            {{ message }}
+          </p>
+          <button
+            type="button"
+            class="size-7 shrink-0 rounded text-lg hover:bg-ink/15 focus-visible:outline-2"
+            [attr.aria-label]="'Dismiss ' + notice.label.toLowerCase()"
+            (click)="dismissNotice(notice.source)"
+          >
+            ×
+          </button>
+        </div>
+      }
+    }
+  </div>
   <div class="flex min-h-0 min-w-0 flex-1">
-    <app-project-explorer
-      id="project-explorer"
-      [visible]="explorerOpen()"
-      [projectName]="library.projectName()"
-      [activeNoteId]="session.id()"
-      [projectId]="library.projectId()"
-      [explorer]="library.explorer()"
-      [tagFilter]="tagFilter()"
-      (tagFilterCleared)="tagFilter.set('')"
-      (tagFilterChanged)="tagFilter.set($event)"
-      (actionClosed)="onExplorerActionClosed()"
-      (noteSelected)="requestOpenNote($event)"
-    />
     <app-editor
       [preferences]="settings.current()"
       [(viewMode)]="viewMode"
       (edited)="session.edit()"
-      (saveRequested)="requestSave()"
     />
   </div>
   <app-footer
-    [explorerOpen]="explorerOpen()"
-    (explorerToggled)="explorerOpen.set(!explorerOpen())"
+    [dirty]="session.dirty()"
+    [saved]="!!session.id()"
+    [words]="editor()?.words() ?? 0"
+    [position]="editor()?.position() ?? ''"
   />
 </main>
+<app-dialog #conflict labelledBy="conflict-title" (canceled)="resolveConflict('cancel')">
+  <h2 id="conflict-title" class="text-lg font-semibold">Save conflict</h2>
+  <p class="mt-2">
+    This note changed since you opened it. Save a copy to keep both versions. Reopening the saved
+    version discards your local edits.
+  </p>
+  <div class="mt-4 flex flex-wrap gap-2 text-sm">
+    <button class="rounded bg-accent px-3 py-2 text-on-accent" (click)="resolveConflict('copy')">
+      Save a copy
+    </button>
+    <button class="rounded border border-line px-3 py-2" (click)="resolveConflict('reload')">
+      Reopen saved version
+    </button>
+    <button class="rounded border border-line px-3 py-2" (click)="resolveConflict('cancel')">
+      Cancel
+    </button>
+  </div>
+</app-dialog>
 <app-save-dialog (submitted)="save($event)" (canceled)="resolveSwitch('cancel')" />
 <app-unsaved-dialog
   (saved)="requestSave()"
@@ -104,6 +194,8 @@
 @defer (on immediate) {
   <app-open-note-dialog
     #quickOpen
+    [hasNote]="!!session.id()"
+    (commandSelected)="runCommand($event)"
     [projectId]="library.projectId()"
     [explorer]="library.explorer()"
     (selected)="selectQuickOpenNote($event)"

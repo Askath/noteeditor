@@ -1,16 +1,26 @@
-<aside
-  aria-label="Project explorer"
-  [hidden]="!visible()"
-  class="h-full overflow-y-auto bg-canvas p-3"
+<div
+  [attr.inert]="visible() ? null : ''"
+  [attr.aria-hidden]="!visible()"
+  [class.invisible]="!visible()"
+  [class.delay-200]="!visible()"
+  class="explorer-panel h-full w-56 lg:w-64 transition-[visibility] duration-0 motion-reduce:transition-none overflow-y-auto bg-canvas p-3"
 >
   <header class="flex items-center gap-1 px-2 pb-2">
-    <h2 class="min-w-0 truncate font-semibold">{{ projectName() }}</h2>
+    <h2
+      [title]="flat() ? scopeTitle() : projectName()"
+      class="min-w-0 flex-1 truncate font-semibold"
+    >
+      {{ flat() ? scopeTitle() : projectName() }}
+    </h2>
+    <button class="nb-icon" aria-label="Create note" title="Create note" (click)="newNote.emit()">
+      <svg class="nb"><use href="#nb-square-pen" /></svg>
+    </button>
     <button
       #newFolderButton
       type="button"
       aria-label="New folder"
       title="New folder"
-      [hidden]="!!tagFilter()"
+      [hidden]="!!tagFilter() || flat()"
       [disabled]="!projectId() || pending()"
       (click)="showAction({ kind: 'create', parentId: selectedFolder() })"
       class="shrink-0 rounded p-1.5 text-muted hover:bg-surface focus-visible:outline-2"
@@ -72,7 +82,7 @@
       id="explorer-tag-search"
       type="search"
       aria-label="Search tags"
-      placeholder="#tag1 #tag2"
+      placeholder="Filter by #tag"
       [value]="tagFilter() ?? ''"
       (input)="updateTagFilter(tagSearch.value)"
       class="min-w-0 flex-1 rounded border border-line bg-canvas px-2 py-1.5 text-sm focus-visible:outline-2"
@@ -91,7 +101,7 @@
   <button
     #rootButton
     type="button"
-    [hidden]="!!tagFilter()"
+    [hidden]="!!tagFilter() || flat()"
     [attr.aria-pressed]="selectedFolder() === null"
     (click)="selectFolder(null)"
     (dragover)="dragOver($event, null)"
@@ -103,23 +113,38 @@
     <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.openFolder }" />
     Project root
   </button>
-  @if (queryTags().length) {
+  @if (outsideFilter()) {
+    <p role="status" class="mb-2 px-2 text-sm text-muted">Open note is outside this filter.</p>
+  }
+  @if (projectId() && !explorer().notes.length && scope() === 'all' && !tagFilter()) {
+    <div class="my-3 flex flex-col gap-2 px-2 text-sm">
+      <button class="rounded bg-accent px-3 py-2 text-on-accent" (click)="newNote.emit()">
+        Start writing
+      </button>
+      <button class="rounded border border-line px-3 py-2" (click)="importRequested.emit()">
+        Import Markdown
+      </button>
+    </div>
+  }
+  @if (queryTags().length || flat()) {
     @if (notesByFolder().get(null)?.length) {
       <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
     } @else {
-      <p class="px-2 text-sm text-muted">No notes with this tag.</p>
+      <p class="px-2 text-sm text-muted">
+        {{ queryTags().length ? 'No notes with this tag.' : 'No notes here yet.' }}
+      </p>
     }
   } @else if (explorer().notes.length || explorer().folders.length) {
     <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
   } @else {
     <p class="px-2 text-sm text-muted">No notes yet.</p>
   }
-</aside>
+</div>
 
 <ng-template #branch let-parentId>
   <ul class="space-y-1">
     @for (
-      folder of queryTags().length ? [] : (foldersByParent().get(parentId) ?? []);
+      folder of flat() || queryTags().length ? [] : (foldersByParent().get(parentId) ?? []);
       track folder.id
     ) {
       <li>
@@ -152,38 +177,61 @@
         }
       </li>
     }
-    @for (note of notesByFolder().get(parentId) ?? []; track note.id) {
-      <li>
-        <button
-          type="button"
-          [draggable]="!queryTags().length"
-          [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
-          (click)="noteSelected.emit(note.id)"
-          (contextmenu)="showNoteContextMenu($event, note.id)"
-          (keydown.shift.f10)="showNoteContextMenu($event, note.id)"
-          (keydown.contextmenu)="showNoteContextMenu($event, note.id)"
-          (dragstart)="startDrag($event, note)"
-          (dragend)="endDrag()"
-          class="flex min-w-0 w-full items-start gap-2 rounded px-2 py-1 text-left hover:bg-surface focus-visible:outline-2 aria-[current=true]:bg-surface"
-        >
-          <span class="mt-1 shrink-0">
-            <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.note }" />
-          </span>
-          <span class="min-w-0">
-            <span class="block truncate">{{ note.title }}</span>
-            @if (note.tags.length) {
-              <span class="mt-1 flex flex-wrap gap-1">
-                @for (tag of note.tags; track tag) {
-                  <app-tag-pill [name]="tag" />
+  </ul>
+  @for (group of noteGroups().get(parentId) ?? []; track $index) {
+    <ul
+      class="mt-1 space-y-1 [content-visibility:auto]"
+      [style.contain-intrinsic-block-size]="'auto ' + group.length * 52 + 'px'"
+    >
+      @for (note of group; track note.id) {
+        <li>
+          <button
+            type="button"
+            [draggable]="!queryTags().length"
+            [attr.aria-describedby]="'details-' + note.id"
+            [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
+            (click)="noteSelected.emit(note.id)"
+            (contextmenu)="showNoteContextMenu($event, note.id)"
+            (keydown.shift.f10)="showNoteContextMenu($event, note.id)"
+            (keydown.contextmenu)="showNoteContextMenu($event, note.id)"
+            (dragstart)="startDrag($event, note)"
+            (dragend)="endDrag()"
+            class="note-entry flex min-w-0 w-full items-start gap-2 rounded px-2 py-1 text-left hover:bg-surface focus-visible:outline-2 aria-[current=true]:bg-surface"
+          >
+            <span class="mt-1 shrink-0">
+              <ng-container *ngTemplateOutlet="glyph; context: { $implicit: icons.note }" />
+            </span>
+            <span class="min-w-0">
+              <span class="flex items-center gap-1"
+                ><span class="truncate flex-1 font-semibold">{{ note.title }}</span>
+                @if (pinned().has(note.id)) {
+                  <svg class="nb" aria-hidden="true"><use href="#nb-pin" /></svg>
                 }
               </span>
-            }
-            <span class="block text-xs text-muted">{{ note.updatedAt | date: 'medium' }}</span>
-          </span>
-        </button>
-      </li>
-    }
-  </ul>
+              <span aria-hidden="true" [id]="'details-' + note.id">
+                @if (pinned().has(note.id)) {
+                  <span class="sr-only">Pinned</span>
+                }
+                @if (note.excerpt) {
+                  <span class="excerpt">{{ note.excerpt }}</span>
+                }
+                @if (note.tags.length) {
+                  <span class="mt-1 flex flex-wrap gap-1">
+                    @for (tag of note.tags; track tag) {
+                      <app-tag-pill [name]="tag" />
+                    }
+                  </span>
+                }
+                <span class="block text-xs text-muted">{{
+                  note.updatedAt | date: 'MMM d, h:mm a'
+                }}</span>
+              </span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
 </ng-template>
 
 <ng-template #glyph let-icon>

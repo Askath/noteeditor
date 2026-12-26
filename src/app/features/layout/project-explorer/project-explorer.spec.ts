@@ -113,3 +113,38 @@ describe('ProjectExplorer', () => {
     expect(visibleNotes()[0]).toContain('Nested');
   });
 });
+
+it('keeps the explorer inert when collapsed', () => {
+  const fixture = TestBed.createComponent(ProjectExplorer);
+  fixture.componentRef.setInput('visible', false);
+  fixture.detectChanges();
+  const aside = (fixture.nativeElement as HTMLElement).querySelector('.explorer-panel');
+  expect(aside?.hasAttribute('inert')).toBe(true);
+  fixture.componentRef.setInput('visible', true);
+  fixture.detectChanges();
+  expect(aside?.hasAttribute('inert')).toBe(false);
+  fixture.destroy();
+});
+
+it('preserves order and navigation across offscreen groups', () => {
+  const fixture = TestBed.createComponent(ProjectExplorer);
+  fixture.componentRef.setInput('projectId', 'work');
+  fixture.componentRef.setInput('explorer', {
+    folders: [],
+    sort: 'name',
+    notes: Array.from({ length: 105 }, (_, i) => ({
+      ...notes[0],
+      id: String(i),
+      title: 'Record ' + String(i),
+    })),
+  });
+  const select = vi.fn();
+  fixture.componentInstance.noteSelected.subscribe(select);
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  const rows = host.querySelectorAll<HTMLButtonElement>('button[draggable=true]');
+  expect(rows).toHaveLength(105);
+  rows[100].click();
+  expect(select).toHaveBeenCalledWith('100');
+  fixture.destroy();
+});

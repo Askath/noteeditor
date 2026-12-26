@@ -1,14 +1,16 @@
 [data-theme='light'] {
   color-scheme: light;
-  --canvas: #faf8f3;
-  --sidebar: #f0ede6;
+  --canvas: #ffffff;
+  --sidebar: #f2f3f8;
   --surface: #ffffff;
-  --ink: #302d31;
-  --muted: #68616a;
-  --accent: #006b60;
+  --ink: #22232e;
+  --muted: #606477;
+  --accent: #5146c7;
   --on-accent: #ffffff;
-  --link: #006b60;
-  --line: #8c858c;
+  --link: #5146c7;
+  --line: #dfe1ea;
+  --panel: #fafafd;
+  --body-text: #393c4b;
   --danger: #a51d35;
   --syntax-keyword: #7144a0;
   --syntax-string: #006b60;

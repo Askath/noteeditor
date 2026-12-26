@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { Toolbar } from './toolbar';
 
 describe('Toolbar', () => {
-  it('emits New note from the first toolbar control', () => {
+  it('emits New note from the toolbar', () => {
     const fixture = TestBed.createComponent(Toolbar);
     const newNote = vi.fn();
     fixture.componentRef.instance.newNote.subscribe(newNote);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const button = host.querySelector('button');
+    const button = host.querySelector<HTMLButtonElement>('[aria-label="New note"]');
     if (!button) throw new Error('Expected the New note button');
     expect(button.getAttribute('aria-label')).toBe('New note');
     expect(button.textContent.trim()).toBe('');
@@ -45,5 +45,20 @@ it('emits theme toggle and exposes current dark mode', () => {
   fixture.componentRef.setInput('dark', false);
   fixture.detectChanges();
   expect(button?.getAttribute('aria-pressed')).toBe('false');
+  fixture.destroy();
+});
+
+it('offers zoom beside the theme control only when preview is visible', () => {
+  const fixture = TestBed.createComponent(Toolbar);
+  fixture.detectChanges();
+  const host = fixture.nativeElement as HTMLElement;
+  const zoom = host.querySelector('[aria-label="Preview zoom"]');
+  expect(zoom?.nextElementSibling?.getAttribute('aria-label')).toBe('Dark mode');
+  zoom?.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')?.click();
+  fixture.detectChanges();
+  expect(zoom?.textContent).toContain('110%');
+  fixture.componentInstance.mode.set('editor');
+  fixture.detectChanges();
+  expect(host.querySelector('[aria-label="Preview zoom"]')).toBeNull();
   fixture.destroy();
 });

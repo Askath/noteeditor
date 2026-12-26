@@ -2,6 +2,12 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
   isMac: process.platform === 'darwin',
+  exportUserCSS: (css) => ipcRenderer.invoke('export-user-css', css),
+  onDisableUserStyles: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('disable-user-css', listener);
+    return () => ipcRenderer.removeListener('disable-user-css', listener);
+  },
   getEditorPreferences: () => ipcRenderer.invoke('get-editor-preferences'),
   saveEditorPreferences: (preferences) =>
     ipcRenderer.invoke('save-editor-preferences', preferences),
@@ -33,6 +39,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openNote: (projectId, id) => ipcRenderer.invoke('open-note', projectId, id),
   saveNote: (request) => ipcRenderer.invoke('save-note', request),
   peekImport: () => ipcRenderer.invoke('peek-import'),
+  pickMarkdown: () => ipcRenderer.invoke('pick-markdown'),
   finishImport: (projectId) => ipcRenderer.invoke('finish-import', projectId),
   showNoteContextMenu: (noteId) => ipcRenderer.invoke('show-note-context-menu', noteId),
   setMoveNoteEnabled: (enabled) => ipcRenderer.invoke('set-move-note-enabled', enabled),

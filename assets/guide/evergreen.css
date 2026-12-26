@@ -1,0 +1,21 @@
+.sidebar,
+.notes,
+.preview,
+.source {
+  --accent: light-dark(#08624f, #76dfb9);
+  --wash: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.preview h1,
+.preview h2 {
+  color: var(--accent);
+  font-family: Georgia, serif;
+}
+
+.preview {
+  line-height: 1.9;
+}
+
+.source .cm-activeLine {
+  background-color: var(--wash);
+}

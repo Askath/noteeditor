@@ -36,10 +36,21 @@ test('creates and opens a project after saving the current draft', async ({
   await save.getByLabel('Note title').fill('Original note');
   await save.getByRole('button', { name: 'Save', exact: true }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
-  await expect(explorer.getByRole('heading', { name: 'Research' })).toBeVisible();
-  await expect(explorer.getByText('No notes yet.')).toBeVisible();
+  await expect(editorPage.project).toHaveText('Research');
+  await expect(explorer.getByText('No notes here yet.')).toBeVisible();
   await expect(editorPage.editor).toBeEmpty();
 
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('empty.png') });
+  await explorer.getByRole('button', { name: 'Start writing' }).click();
+  await expect(editorPage.editor).toBeFocused();
+  await app.evaluate(({ dialog }) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: ['/example.md'] });
+  });
+  await explorer.getByRole('button', { name: 'Import Markdown' }).click();
+  const confirmation = window.getByRole('dialog', { name: 'Import Markdown' });
+  await expect(confirmation).toContainText('example.md');
+  await confirmation.press('Escape');
   await clickProjectMenu(app, 'open-project');
   const open = window.getByRole('dialog', { name: 'Open project' });
   await expect(open.getByLabel('Project')).toBeFocused();
@@ -56,14 +67,15 @@ test('preserves the current project on cancel and restores the last opened proje
 }) => {
   const launch = () => electron.launch({ args: ['.', `--user-data-dir=${dataDir}`] });
   let app = await launch();
+  let closedByWindow = false;
   try {
     let window = await app.firstWindow();
-    await expect(window.locator('#project-explorer h2')).toHaveText('Default project');
+    await expect(new EditorPage(window).project).toHaveText('Default project');
     await clickProjectMenu(app, 'new-project');
     const create = window.getByRole('dialog', { name: 'New project' });
     await create.getByLabel('Project name').fill('Research');
     await create.getByRole('button', { name: 'Create project' }).click();
-    await expect(window.getByRole('heading', { name: 'Research' })).toBeVisible();
+    await expect(new EditorPage(window).project).toHaveText('Research');
 
     const editorPage = new EditorPage(window);
     await editorPage.editor.fill('Unfinished');
@@ -72,16 +84,24 @@ test('preserves the current project on cancel and restores the last opened proje
     await open.getByLabel('Project').selectOption({ label: 'Default project' });
     await open.getByRole('button', { name: 'Open', exact: true }).click();
     await editorPage.unsavedDialog.getByRole('button', { name: 'Cancel' }).click();
-    await expect(window.getByRole('heading', { name: 'Research' })).toBeVisible();
+    await expect(new EditorPage(window).project).toHaveText('Research');
     await expect(editorPage.editor).toContainText('Unfinished');
     await app.close();
 
     app = await launch();
     window = await app.firstWindow();
-    await expect(window.locator('#project-explorer h2')).toHaveText('Research');
+    await expect(new EditorPage(window).project).toHaveText('Research');
     await clickProjectMenu(app, 'open-project');
     const project = window.getByRole('dialog', { name: 'Open project' }).getByLabel('Project');
     await expect(project.locator('option:checked')).toHaveText('Research');
+    // Only macOS keeps the app menu alive after closing the last window.
+    if (process.platform !== 'darwin') {
+      const closed = app.waitForEvent('close');
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
+      await closed;
+      closedByWindow = true;
+      return;
+    }
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
     await expect
       .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length))
@@ -92,7 +112,7 @@ test('preserves the current project on cancel and restores the last opened proje
     ]);
     await expect(reopened.getByRole('dialog', { name: 'Open project' })).toBeVisible();
   } finally {
-    await app.close();
+    if (!closedByWindow) await app.close();
   }
 });
 
@@ -119,7 +139,6 @@ test('requires confirmation before resetting the development library', async ({
   await expect(editorPage.editor).toContainText('Unsaved draft');
   await Promise.all([window.waitForEvent('domcontentloaded'), reset(1)]);
   await expect(editorPage.editor).toContainText('Welcome to Noteeditor');
-  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
   await expect(explorer.getByRole('button', { name: /^Keyboard shortcuts/ })).toBeVisible();
   await expect(explorer.getByRole('button', { name: /^How to use Noteeditor/ })).toBeVisible();

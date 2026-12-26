@@ -1,0 +1,711 @@
+@font-face {
+  font-family: Inter;
+  src: url('../public/notebooks/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../public/notebooks/jetbrains-mono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  --folder-size: clamp(185px, 15vw, 235px);
+  --note-size: clamp(225px, 18vw, 300px);
+  --wash: color-mix(in srgb, var(--accent) 13%, transparent);
+  --hover: color-mix(in srgb, var(--ink) 6%, transparent);
+  --edge: 1px solid var(--line);
+  --font-sans: Inter, system-ui, sans-serif;
+}
+body {
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+}
+app-root {
+  isolation: isolate;
+}
+app-root button:focus-visible,
+app-root input:focus-visible,
+app-root select:focus-visible,
+app-root textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+app-root button:enabled:hover {
+  background-color: var(--hover);
+}
+svg.nb,
+app-toolbar svg.nb {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nb-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.nb-icon[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--wash);
+}
+app-sidebar.folders.w-64,
+div.sidebar {
+  width: var(--folder-size);
+}
+div.sidebar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-right: var(--edge);
+  font-size: 13px;
+  app-region: drag;
+}
+.sidebar.mac {
+  padding-top: 47px;
+}
+.sidebar button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0 10px;
+  gap: 11px;
+  height: 36px;
+  border-radius: 7px;
+  color: var(--body-text);
+  text-align: left;
+  app-region: no-drag;
+  flex: none;
+}
+.sidebar button svg,
+.nb-icon svg {
+  color: var(--muted);
+}
+.sidebar button:is([aria-pressed='true'], .drop) {
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 570;
+}
+.sidebar button:is([aria-pressed='true'], .drop) svg,
+.nb-icon[aria-pressed='true'] svg {
+  color: inherit;
+}
+.sidebar button.drop {
+  outline: 1px dashed var(--accent);
+}
+.sidebar button.project-name {
+  padding: 0 3px;
+  gap: 6px;
+  height: 43px;
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 13px;
+}
+.project-name svg:last-child,
+.sidebar small,
+.sidebar kbd {
+  margin-left: auto;
+  color: var(--muted);
+  font:
+    11px Inter,
+    sans-serif;
+  white-space: nowrap;
+}
+.nb-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  flex: none;
+}
+.sidebar .nb-logo svg.nb {
+  color: var(--on-accent);
+  margin: auto;
+  width: 20px;
+  height: 20px;
+}
+.nb-scroll {
+  flex: 1;
+  overflow: auto;
+  app-region: no-drag;
+}
+.nb-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 21px 2px 6px 10px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  min-height: 27px;
+}
+.nb-heading button {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+}
+.sidebar button.nb-settings {
+  height: 44px;
+  margin-top: 8px;
+  border-top: var(--edge);
+  border-radius: 0;
+  padding-top: 7px;
+}
+.tag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin: 0 4px;
+  flex: none;
+}
+app-root .notes:not(.w-0),
+.notes > .explorer-panel {
+  width: var(--note-size);
+}
+app-root .notes {
+  border-color: var(--line);
+}
+.notes > .explorer-panel {
+  background: var(--panel);
+  padding: 0 12px 16px;
+}
+.notes header {
+  display: flex;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 2;
+  height: 60px;
+  padding: 0 4px 0 8px;
+  app-region: drag;
+}
+.notes header h2 {
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+.notes header button {
+  app-region: no-drag;
+}
+.notes #explorer-tag-search {
+  width: 100%;
+  background: var(--hover);
+  border-color: transparent;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.notes #explorer-tag-search:focus {
+  border-color: var(--accent);
+}
+.notes .note-entry {
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.notes .note-entry > span:first-child {
+  display: none;
+}
+.notes .note-entry > span:last-child {
+  width: 100%;
+}
+.notes .note-entry[aria-current='true'] {
+  background: var(--wash);
+}
+.note-entry[aria-current='true'] .truncate {
+  color: var(--accent);
+}
+.note-entry .excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--body-text);
+  font-size: 12.5px;
+  line-height: 1.65;
+  margin: 4px 0 6px;
+}
+.note-entry .text-xs {
+  margin-top: 7px;
+  font-size: 11px;
+}
+.note-entry .text-xs:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+main {
+  container-type: inline-size;
+}
+app-toolbar {
+  display: block;
+  flex: none;
+  app-region: drag;
+}
+app-toolbar [role='toolbar'] {
+  height: 60px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: var(--edge);
+  padding: 0 16px;
+}
+app-toolbar [role='toolbar'] > div {
+  margin: 0;
+  gap: 3px;
+  min-width: 0;
+}
+app-toolbar [role='toolbar'] button {
+  app-region: no-drag;
+  flex: none;
+  margin: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 7px;
+}
+app-toolbar [role='toolbar'] button:hover {
+  color: var(--ink);
+}
+app-toolbar [role='toolbar'] button svg {
+  width: 17px;
+  height: 17px;
+}
+app-toolbar .crumb {
+  color: var(--muted);
+  font-size: 12px;
+  border-left: var(--edge);
+  padding-left: 12px;
+  margin-left: 10px;
+}
+app-toolbar app-view-switcher > div {
+  background: var(--hover);
+  padding: 3px;
+  gap: 2px;
+}
+app-toolbar app-view-switcher button[aria-pressed] {
+  width: 38px;
+  height: 29px;
+}
+app-toolbar app-view-switcher button[aria-pressed='true'] {
+  background: var(--sidebar);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #0001;
+}
+app-toolbar .preview-zoom {
+  border-right: var(--edge);
+  padding-right: 7px;
+  margin-right: 5px;
+}
+app-toolbar [role='toolbar'] .preview-zoom button {
+  width: 26px;
+  height: 26px;
+}
+app-toolbar [role='toolbar'] .preview-zoom button.zoom-value {
+  width: 46px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--hover);
+  color: var(--ink);
+}
+.mac-inset app-toolbar {
+  padding-top: 28px;
+}
+.note-header {
+  padding: 20px 30px;
+  border-bottom: var(--edge);
+}
+.note-header h2 {
+  font-size: clamp(21px, 3cqw, 28px);
+  line-height: 1.25;
+  font-weight: 660;
+  letter-spacing: -0.045em;
+}
+.note-header app-tag-pill {
+  margin-top: 7px;
+}
+app-editor {
+  position: relative;
+}
+app-editor .source,
+app-editor app-preview.reading {
+  position: relative;
+  overflow: hidden;
+  padding-top: 48px;
+}
+app-editor app-preview.reading {
+  overflow: auto;
+  padding-top: 0;
+}
+app-editor .source:before,
+app-editor .reading:before {
+  font:
+    550 12px/48px Inter,
+    sans-serif;
+  color: var(--muted);
+  height: 48px;
+  display: block;
+  padding-left: 28px;
+}
+app-editor .source:before {
+  content: '‹/›   Markdown';
+  position: absolute;
+  top: 0;
+}
+app-editor .reading:before {
+  content: '◉   Preview';
+}
+app-editor .cm-editor .cm-scroller {
+  line-height: 1.85;
+}
+app-editor .cm-editor .cm-content {
+  padding: 6px 15px 50px 9px;
+  caret-color: var(--accent);
+}
+app-editor .cm-editor .cm-lineNumbers .cm-gutterElement {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 9px 0 17px;
+  min-width: 38px;
+  line-height: calc(var(--editor-font-size) * 1.85);
+}
+app-editor .cm-editor .cm-line.cm-activeLine,
+app-editor .cm-editor .cm-activeLineGutter {
+  background: var(--hover);
+}
+app-editor .cm-editor .cm-selectionBackground,
+app-editor .cm-editor.cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+app-editor .reading .preview {
+  padding: 0 6% 3rem;
+  color: var(--body-text);
+  font:
+    16px/1.8 Inter,
+    sans-serif;
+  overflow-wrap: anywhere;
+  max-width: 900px;
+  margin: auto;
+}
+app-editor .reading .preview :is(h1, h2, h3) {
+  color: var(--ink);
+  font-weight: 670;
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+  margin: 1.15em 0 0.45em;
+}
+app-editor .reading .preview h1 {
+  font-size: 2em;
+}
+app-editor .reading .preview h2 {
+  font-size: 1.45em;
+}
+app-editor .reading .preview :first-child {
+  margin-top: 0;
+}
+app-editor .reading .preview blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+}
+app-editor .reading .preview img {
+  border-radius: 12px;
+}
+app-editor .reading .preview input {
+  accent-color: var(--accent);
+}
+app-footer footer {
+  padding: 0 20px;
+  height: 36px;
+  border-top: var(--edge);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+app-root dialog {
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px #0003;
+}
+app-root dialog::backdrop {
+  background: #10111b55;
+  backdrop-filter: blur(4px);
+}
+app-root dialog h2 {
+  letter-spacing: -0.03em;
+}
+app-root dialog :is(input:not([type='radio']), select, textarea) {
+  background: var(--canvas);
+  border: var(--edge);
+  border-radius: 8px;
+}
+app-root dialog :is(button, .theme-card) {
+  border-radius: 8px;
+}
+app-root dialog button.bg-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+app-root dialog button.bg-accent:hover {
+  background: color-mix(in srgb, var(--accent) 90%, var(--ink));
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 32%, transparent) transparent;
+}
+@container (max-width:690px) {
+  app-toolbar .crumb {
+    display: none;
+  }
+  app-toolbar [role='toolbar'] {
+    padding: 0 6px;
+    gap: 4px;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  app-toolbar [role='toolbar'] button {
+    width: 27px;
+  }
+}
+@container (max-width:560px) {
+  app-toolbar [role='toolbar'] {
+    height: 88px;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 44px 40px;
+  }
+  app-toolbar app-view-switcher {
+    grid-row: 2;
+    grid-column: 1/3;
+    justify-self: center;
+  }
+  app-footer footer {
+    padding: 0 6px;
+    gap: 4px;
+  }
+  app-footer footer span:last-child {
+    display: none;
+  }
+  .note-header {
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 980px) {
+  :root {
+    --folder-size: 175px;
+    --note-size: 199px;
+  }
+  .sidebar {
+    padding: 6px;
+  }
+  .notes header {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    height: auto;
+    padding-block: 8px;
+  }
+  .notes header h2 {
+    flex-basis: 100%;
+  }
+  .sidebar kbd {
+    display: none;
+  }
+}
+app-editor .cm-editor .cm-tooltip.selection-tools {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--edge);
+  border-radius: 11px;
+  box-shadow: 0 6px 24px #0003;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.selection-tools button {
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+}
+.selection-tools small {
+  font: 10px Inter;
+  color: var(--muted);
+}
+app-root dialog:has(#open-note-search) {
+  width: min(590px, 90vw);
+  padding: 20px;
+}
+#open-note-title {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+#open-note-title + label {
+  position: absolute;
+  clip-path: inset(100%);
+}
+#open-note-search {
+  height: 44px;
+  font-size: 15px;
+}
+app-root #open-note-results button[aria-selected='true'] {
+  background: var(--wash);
+  color: var(--accent);
+  box-shadow: none;
+}
+#open-note-results button > span:first-child {
+  font-weight: 550;
+}
+@media (prefers-reduced-motion: reduce) {
+  app-root *,
+  app-root *::after,
+  app-root *::before {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+dialog:has(#settings-title) {
+  width: min(780px, 94vw);
+  padding: 0;
+}
+app-settings-dialog form {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+  min-height: min(480px, 85vh);
+  background: linear-gradient(to right, var(--sidebar) 190px, var(--surface) 190px);
+}
+#settings-title {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 24px 20px 10px;
+}
+app-settings-dialog [role='group'] {
+  grid-column: 1;
+  grid-row: 2/5;
+  flex-direction: column;
+  border: none;
+  padding: 0 12px;
+  gap: 4px;
+}
+app-settings-dialog [role='group'] button {
+  text-align: left;
+  font-size: 14px;
+  padding: 9px 11px;
+  color: var(--body-text);
+  font-weight: 500;
+}
+app-settings-dialog [role='group'] button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--wash);
+  text-decoration: none;
+}
+app-settings-dialog form > section {
+  grid-column: 2;
+  grid-row: 1/3;
+  padding: 24px;
+  margin: 0;
+}
+app-settings-dialog form > section h3 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+app-settings-dialog form > div:last-child,
+app-settings-dialog form > p {
+  grid-column: 2;
+  padding: 0 24px 20px;
+}
+app-settings-dialog .theme-card {
+  overflow: hidden;
+  font-size: 13px;
+}
+app-settings-dialog .theme-card .text-2xl {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 36px;
+  padding: 20px 0;
+}
+@media (max-width: 850px) {
+  app-settings-dialog form {
+    grid-template-columns: 150px minmax(0, 1fr);
+    background: linear-gradient(to right, var(--sidebar) 150px, var(--surface) 150px);
+  }
+}
+.notes.mac-inset > .explorer-panel {
+  padding-top: 30px;
+}
+app-settings-dialog dialog:has(#settings-title) {
+  padding: 0;
+  min-width: min(620px, 95vw);
+}
+app-root .notes:not(.w-0) {
+  border-right: var(--edge);
+}
+.navigation-pane {
+  --folder-size: min(
+    var(--folder-preferred, clamp(185px, 15vw, 235px)),
+    clamp(175px, round(down, 22vw, 1px), 310px)
+  );
+  --note-size: min(
+    var(--note-preferred, clamp(225px, 18vw, 300px)),
+    clamp(195px, round(down, 25vw, 1px), 370px)
+  );
+}
+app-pane-handle {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 7px;
+  margin: 0 -3.5px;
+  cursor: col-resize;
+  touch-action: none;
+  app-region: no-drag;
+}
+app-pane-handle:is(:hover, :focus-visible):after {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 2px;
+  height: 100%;
+  background: var(--accent);
+}
+app-root:has(app-pane-handle:is(:active, :focus-visible)) :is(.notes, .folders) {
+  transition: none;
+}
+app-root app-tag-pill {
+  border-radius: 6px;
+  border-color: transparent;
+  padding: 2px 8px;
+  font-size: 11.5px;
+}
+app-root app-tag-pill:before {
+  content: '#';
+}
+app-root .sidebar [hidden] {
+  display: none;
+}

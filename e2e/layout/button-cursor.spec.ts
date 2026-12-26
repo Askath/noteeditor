@@ -5,12 +5,14 @@ test('uses pointer cursors only on enabled buttons across the workspace', async 
   editorPage,
 }) => {
   await expect(editorPage.newNote).toHaveCSS('cursor', 'pointer');
-  await editorPage.sidebarToggle.click();
-  const settings = window.getByRole('button', { name: 'Settings', exact: true });
+  const settings = editorPage.settings;
   await expect(settings).toHaveCSS('cursor', 'pointer');
   const explorer = window.getByRole('button', { name: 'Toggle project explorer' });
   if ((await explorer.getAttribute('aria-expanded')) === 'false') await explorer.click();
-  await expect(window.getByRole('button', { name: 'New folder' })).toHaveCSS('cursor', 'pointer');
+  await expect(window.getByRole('button', { name: 'Create folder' })).toHaveCSS(
+    'cursor',
+    'pointer',
+  );
   await settings.click();
   const save = window.getByRole('dialog').getByRole('button', { name: 'Save' });
   await expect(save).toHaveCSS('cursor', 'pointer');

@@ -51,3 +51,25 @@ describe('note switching', () => {
     expect(session.dirty()).toBe(false);
   });
 });
+
+it('retains the original draft and revision if saving a conflict copy fails', async () => {
+  const saveNote = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('Disk full'))
+    .mockResolvedValueOnce({ ...note, id: 'two' });
+  TestBed.overrideProvider(NOTE_LIBRARY, { useValue: { saveNote } });
+  const session = TestBed.inject(NoteSession);
+  session.load(note);
+  session.edit();
+  await expect(session.save('work', 'local', 'Draft (copy)', true)).rejects.toThrow('Disk full');
+  expect(session.id()).toBe('one');
+  expect(session.dirty()).toBe(true);
+  await session.save('work', 'local', 'Draft (copy)', true);
+  expect(saveNote).toHaveBeenLastCalledWith({
+    projectId: 'work',
+    markdown: 'local',
+    title: 'Draft (copy)',
+  });
+  expect(session.id()).toBe('two');
+  expect(session.dirty()).toBe(false);
+});

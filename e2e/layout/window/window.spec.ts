@@ -1,5 +1,7 @@
 import { _electron as electron } from '@playwright/test';
-import { realpath } from 'node:fs/promises';
+import { join } from 'node:path';
+import { readFile, realpath } from 'node:fs/promises';
+import { EditorPage } from '../../pages/editor-page';
 import { expect, test } from '../../fixtures';
 
 test('restores window size after restarting', async ({ dataDir }) => {
@@ -7,13 +9,14 @@ test('restores window size after restarting', async ({ dataDir }) => {
   try {
     const launch = () => electron.launch({ args: ['.', `--user-data-dir=${dataDir}`] });
     app = await launch();
-    await app.firstWindow();
+    const window = await app.firstWindow();
+    await expect(new EditorPage(window).editor).toBeVisible();
     expect(await realpath(await app.evaluate(({ app }) => app.getPath('userData')))).toBe(
       await realpath(dataDir),
     );
     expect(
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
-    ).toEqual([800, 600]);
+    ).toEqual([1360, 860]);
     expect(
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getMinimumSize()),
     ).toEqual([800, 600]);
@@ -21,13 +24,20 @@ test('restores window size after restarting', async ({ dataDir }) => {
     await expect
       .poll(() => app!.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()))
       .toEqual([900, 650]);
+    // Wait for the renderer to receive the resize before closing the window.
+    await expect.poll(() => window.evaluate(() => innerWidth)).toBe(900);
     await app.close();
     app = undefined;
-    app = await launch();
-    await app.firstWindow();
-    expect(
-      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
-    ).toEqual([900, 650]);
+    const snapshot = await readFile(join(dataDir, 'window-bounds.json'), 'utf8');
+    expect(JSON.parse(snapshot)).toMatchObject({ width: 900, height: 650 });
+    const reopened = await launch();
+    app = reopened;
+    await expect(new EditorPage(await reopened.firstWindow()).editor).toBeVisible();
+    await expect
+      .poll(() =>
+        reopened.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize()),
+      )
+      .toEqual([900, 650]);
   } finally {
     await app?.close();
   }

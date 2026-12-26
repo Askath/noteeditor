@@ -7,12 +7,26 @@ export class EditorPage {
     return this.page.getByRole('textbox', { name: 'Markdown editor' });
   }
 
+  get library() {
+    return this.page.getByRole('complementary', { name: 'Library' });
+  }
+
+  get project() {
+    return this.library.getByTitle('Open project', { exact: true });
+  }
+
+  get settings() {
+    return this.library.getByRole('button', { name: /^Settings\b/ });
+  }
+
   get sidebarToggle() {
     return this.page.getByRole('button', { name: 'Toggle sidebar' });
   }
 
   get newNote() {
-    return this.page.getByRole('button', { name: 'New note' });
+    return this.page
+      .getByRole('toolbar', { name: 'Editor toolbar' })
+      .getByRole('button', { name: 'New note', exact: true });
   }
 
   get saveDialog() {

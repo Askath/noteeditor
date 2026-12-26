@@ -11,3 +11,20 @@
   z-index: 1;
   app-region: drag;
 }
+
+.toast-error {
+  --notice-color: #ff4545;
+}
+
+.toast-warning {
+  --notice-color: #ffcc18;
+}
+
+.toast {
+  border-left-color: var(--notice-color);
+  background-color: color-mix(
+    in srgb,
+    var(--notice-color) 25%,
+    color-mix(in srgb, var(--canvas) 82%, transparent)
+  );
+}

@@ -1,34 +1,105 @@
 <div role="toolbar" aria-label="Editor toolbar" class="grid grid-cols-[1fr_auto_1fr] items-start">
-  <button
-    type="button"
-    aria-label="New note"
-    title="New note"
-    (click)="newNote.emit()"
-    class="pointer-events-auto ml-[var(--toolbar-start,0.5rem)] justify-self-start rounded-lg bg-canvas transition-[margin-left] duration-200 [app-region:no-drag] focus-visible:outline-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
-  >
-    <svg aria-hidden="true" viewBox="0 0 20 20">
-      <path d="M10 3v14M3 10h14" />
-    </svg>
-  </button>
+  <div class="tool-start flex items-center">
+    <button
+      title="Toggle sidebar"
+      aria-label="Toggle sidebar"
+      aria-controls="sidebar"
+      [attr.aria-expanded]="sidebar()"
+      (click)="sidebar.set(!sidebar())"
+    >
+      <svg class="nb"><use href="#nb-panel-left" /></svg>
+    </button>
+    <button
+      title="Toggle project explorer"
+      aria-label="Toggle project explorer"
+      aria-controls="project-explorer"
+      [attr.aria-expanded]="explorer()"
+      (click)="explorer.set(!explorer())"
+    >
+      <svg class="nb"><use href="#nb-list" /></svg>
+    </button>
+    <button
+      aria-label="Search notes"
+      title="Search notes and commands"
+      (click)="searchRequested.emit()"
+    >
+      <svg class="nb"><use href="#nb-search" /></svg>
+    </button>
+    <button
+      type="button"
+      aria-label="New note"
+      title="New note"
+      (click)="newNote.emit()"
+      class="pointer-events-auto ml-[var(--toolbar-start,0.5rem)] justify-self-start rounded-lg bg-canvas transition-[margin-left] duration-200 [app-region:no-drag] focus-visible:outline-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20">
+        <path d="M10 3v14M3 10h14" />
+      </svg>
+    </button>
+    <span class="crumb truncate">{{ path() }}</span>
+  </div>
   <app-view-switcher class="pointer-events-auto flex [app-region:no-drag]" [(mode)]="mode" />
-  <button
-    type="button"
-    aria-label="Dark mode"
-    [attr.aria-pressed]="dark()"
-    [title]="dark() ? 'Switch to light mode' : 'Switch to dark mode'"
-    [disabled]="savingTheme()"
-    (click)="themeToggled.emit()"
-    class="pointer-events-auto mr-2 justify-self-end rounded-lg bg-canvas [app-region:no-drag] focus-visible:outline-2 disabled:opacity-50"
+  <div
+    class="pointer-events-auto mr-2 flex items-center justify-self-end gap-3 [app-region:no-drag]"
   >
-    <svg aria-hidden="true" viewBox="0 0 20 20">
-      @if (dark()) {
-        <circle cx="10" cy="10" r="3.6" />
-        <path
-          d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.5 1.5M14.5 14.5 16 16M4 16l1.5-1.5M14.5 5.5 16 4"
-        />
-      } @else {
-        <path d="M17.5 12A7.8 7.8 0 0 1 8 2.5 7.8 7.8 0 1 0 17.5 12Z" />
-      }
-    </svg>
-  </button>
+    @if (mode() !== 'editor') {
+      <div role="group" aria-label="Preview zoom" class="preview-zoom flex items-center">
+        <button
+          type="button"
+          aria-label="Zoom out"
+          title="Zoom out"
+          [disabled]="zoom.value() <= zoom.minimum"
+          (click)="zoom.step(-1)"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12" /></svg>
+        </button>
+        <button
+          type="button"
+          title="Reset preview zoom"
+          [attr.aria-label]="'Reset zoom, currently ' + zoom.value() + '%'"
+          (click)="zoom.reset()"
+          class="zoom-value text-sm font-medium tabular-nums"
+        >
+          {{ zoom.value() }}%
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          title="Zoom in"
+          [disabled]="zoom.value() >= zoom.maximum"
+          (click)="zoom.step(1)"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12M10 4v12" /></svg>
+        </button>
+      </div>
+    }
+    <button
+      type="button"
+      aria-label="Dark mode"
+      [attr.aria-pressed]="dark()"
+      [title]="dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      [disabled]="savingTheme()"
+      (click)="themeToggled.emit()"
+      class="rounded-lg bg-canvas focus-visible:outline-2 disabled:opacity-50"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20">
+        @if (dark()) {
+          <circle cx="10" cy="10" r="3.6" />
+          <path
+            d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.5 1.5M14.5 14.5 16 16M4 16l1.5-1.5M14.5 5.5 16 4"
+          />
+        } @else {
+          <path d="M17.5 12A7.8 7.8 0 0 1 8 2.5 7.8 7.8 0 1 0 17.5 12Z" />
+        }
+      </svg>
+    </button>
+    <button
+      class="quick-settings"
+      aria-label="Workspace settings"
+      title="Settings"
+      (click)="settings.emit()"
+    >
+      <svg class="nb"><use href="#nb-settings" /></svg>
+    </button>
+  </div>
 </div>

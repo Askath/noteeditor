@@ -34,6 +34,7 @@ export interface NoteSummary {
   notebookId: string;
   title: string;
   revision: number;
+  excerpt?: string;
   updatedAt: number;
   tags: readonly string[];
 }
@@ -71,12 +72,15 @@ declare global {
   interface Window {
     electronAPI?: NoteLibrary & {
       readonly isMac: boolean;
+      exportUserCSS?: (css: string) => Promise<void>;
+      onDisableUserStyles?: (callback: () => void) => () => void;
       getEditorPreferences: () => Promise<EditorPreferences>;
       saveEditorPreferences: (preferences: EditorPreferences) => Promise<void>;
       takeProjectMenu: () => Promise<ProjectCommand | null>;
       onProjectMenuAvailable: (callback: () => void) => () => void;
       onOpenNoteRequested: (callback: () => void) => () => void;
       peekImport: () => Promise<string | null>;
+      pickMarkdown: () => Promise<void>;
       finishImport: (projectId?: string) => Promise<Note | null>;
       onImportAvailable: (callback: () => void) => () => void;
       showNoteContextMenu: (noteId: string) => Promise<void>;

@@ -1,9 +1,11 @@
+import { selectionTools } from './selection-tools';
 import {
   AfterViewInit,
   Component,
   computed,
   effect,
   ElementRef,
+  inject,
   input,
   model,
   OnDestroy,
@@ -13,7 +15,7 @@ import {
 } from '@angular/core';
 import { markdown } from '@codemirror/lang-markdown';
 import { Compartment, EditorState } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { slashCommands } from './slash-commands';
 import type { ViewMode } from '../layout/view-switcher/view-switcher';
@@ -33,7 +35,42 @@ export class Editor implements AfterViewInit, OnDestroy {
   readonly preferences = input(defaultEditorPreferences);
   readonly viewMode = model<ViewMode>('split');
   readonly edited = output();
-  readonly saveRequested = output();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly preferredWidth = signal(50);
+  protected readonly minimum = signal(25);
+  protected readonly editorWidth = computed(() => this.clampWidth(this.preferredWidth()));
+
+  private clampWidth(width: number): number {
+    return Math.max(this.minimum(), Math.min(100 - this.minimum(), width));
+  }
+
+  protected startResize(event: PointerEvent, divider: HTMLElement): void {
+    if (event.button !== 0 || !event.isPrimary) return;
+    divider.setPointerCapture(event.pointerId);
+  }
+
+  protected resize(event: PointerEvent, divider: HTMLElement): void {
+    if (!divider.hasPointerCapture(event.pointerId)) return;
+    const { left, width } = this.host.nativeElement.getBoundingClientRect();
+    const available = width - divider.offsetWidth;
+    if (available <= 0) return;
+    const percent = (100 * (event.clientX - left - divider.offsetWidth / 2)) / available;
+    this.preferredWidth.set(this.clampWidth(Math.round(percent)));
+  }
+
+  protected resizeByKey(event: KeyboardEvent): void {
+    const current = this.editorWidth();
+    const widths: Record<string, number> = {
+      ArrowLeft: current - 5,
+      ArrowRight: current + 5,
+      Home: 0,
+      End: 100,
+    };
+    if (!Object.hasOwn(widths, event.key)) return;
+    event.preventDefault();
+    this.preferredWidth.set(this.clampWidth(widths[event.key]));
+  }
 
   private readonly editorHost = viewChild.required<ElementRef<HTMLElement>>('editorHost');
   private readonly previewHost = viewChild<Preview, ElementRef<HTMLElement>>('previewHost', {
@@ -47,7 +84,7 @@ export class Editor implements AfterViewInit, OnDestroy {
   private readonly editable = new Compartment();
   protected readonly editorFontFamily = computed(() => {
     const family = fontName(this.preferences().fontFamily);
-    return family ? JSON.stringify(family) + ', monospace' : 'monospace';
+    return family ? JSON.stringify(family) + ', monospace' : 'JetBrains Mono, monospace';
   });
   private editor?: EditorView;
   private previewTimer?: ReturnType<typeof setTimeout>;
@@ -57,6 +94,8 @@ export class Editor implements AfterViewInit, OnDestroy {
   private readonly pendingScroll = new WeakMap<HTMLElement, number>();
   private lastScrollSource: 'editor' | 'preview' = 'editor';
   protected readonly previewMarkdown = signal('');
+  readonly words = computed(() => this.previewMarkdown().match(/\S+/g)?.length ?? 0);
+  readonly position = signal('Ln 1, Col 1');
 
   private readonly previewScrollEffect = effect((onCleanup) => {
     const preview = this.previewHost()?.nativeElement;
@@ -92,14 +131,31 @@ export class Editor implements AfterViewInit, OnDestroy {
     this.editor.scrollDOM.addEventListener('scroll', this.onEditorScroll, { passive: true });
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => {
+        // Reserve 160px per pane when possible, sharing narrower space equally.
+        const available = Math.max(1, this.host.nativeElement.clientWidth - 8);
+        this.minimum.set(Math.min(50, Math.max(25, Math.ceil(16000 / available))));
         this.scheduleScrollSync(this.lastScrollSource);
       });
+      this.resizeObserver.observe(this.host.nativeElement);
       this.resizeObserver.observe(this.editor.scrollDOM);
       const preview = this.previewHost()?.nativeElement;
       if (preview) this.resizeObserver.observe(preview);
     }
   }
 
+  insertTemplate(): void {
+    const view = this.editor;
+    if (!view?.state.facet(EditorView.editable)) return;
+    const insert =
+      (view.state.doc.length ? '\n\n' : '') +
+      '## Meeting notes\n\n### Discussion\n\n- \n\n### Next steps\n\n- [ ] ';
+    view.dispatch({
+      ...view.state.replaceSelection(insert),
+      scrollIntoView: true,
+      userEvent: 'input.template',
+    });
+    view.focus();
+  }
   get markdown(): string {
     return this.editor?.state.doc.toString() ?? '';
   }
@@ -117,6 +173,7 @@ export class Editor implements AfterViewInit, OnDestroy {
     this.editor.setState(this.createEditorState(markdownText));
     clearTimeout(this.previewTimer);
     this.previewTimer = undefined;
+    this.position.set('Ln 1, Col 1');
     this.previewMarkdown.set(markdownText);
     this.editor.scrollDOM.scrollTop = 0;
     const preview = this.previewHost()?.nativeElement;
@@ -239,6 +296,8 @@ export class Editor implements AfterViewInit, OnDestroy {
     return EditorState.create({
       doc: markdownText,
       extensions: [
+        // Escape must dismiss formatting before CodeMirror collapses the selection.
+        selectionTools,
         basicSetup,
         markdown(),
         slashCommands,
@@ -246,16 +305,14 @@ export class Editor implements AfterViewInit, OnDestroy {
         this.editable.of(EditorView.editable.of(true)),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor' }),
-        keymap.of([
-          {
-            key: 'Mod-s',
-            run: () => {
-              this.saveRequested.emit();
-              return true;
-            },
-          },
-        ]),
         EditorView.updateListener.of((update) => {
+          if (update.selectionSet || update.docChanged) {
+            const pos = update.state.selection.main.head;
+            const line = update.state.doc.lineAt(pos);
+            this.position.set(
+              'Ln ' + line.number.toString() + ', Col ' + (pos - line.from + 1).toString(),
+            );
+          }
           if (update.docChanged) {
             this.edited.emit();
             this.previewTimer ??= setTimeout(() => {

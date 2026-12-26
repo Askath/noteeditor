@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-footer',
@@ -6,6 +6,8 @@ import { Component, input, output } from '@angular/core';
   templateUrl: './footer.html',
 })
 export class Footer {
-  readonly explorerOpen = input(false);
-  readonly explorerToggled = output();
+  readonly dirty = input(false);
+  readonly saved = input(false);
+  readonly words = input(0);
+  readonly position = input('');
 }

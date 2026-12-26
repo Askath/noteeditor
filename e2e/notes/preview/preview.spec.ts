@@ -10,7 +10,7 @@ test('updates the side-by-side preview and clears it for a new note', async ({
   await expect(preview).toBeVisible();
   await expect(window.locator('app-preview')).toHaveCSS('border-left-width', '0px');
   await expect(window.locator('.cm-gutters')).toHaveCSS('border-right-width', '0px');
-  await expect(window.locator('main > header')).toHaveCSS('border-bottom-width', '0px');
+  await expect(window.locator('main > header')).toHaveCSS('border-bottom-width', '1px');
   const editorBox = await editor.boundingBox();
   const previewBox = await preview.boundingBox();
   expect(editorBox!.x).toBeLessThan(previewBox!.x);
@@ -25,7 +25,7 @@ test('updates the side-by-side preview and clears it for a new note', async ({
   await expect(editor).toBeEmpty();
   await expect(preview).toBeEmpty();
   await editor.fill('New note');
-  await expect(preview).toHaveText('New note');
+  await expect(preview.locator('.preview')).toHaveText('New note');
 });
 
 test('renders Mermaid diagrams and styled Markdown blocks', async ({
@@ -109,6 +109,7 @@ test('synchronizes scrolling by matching Markdown blocks in both directions', as
   window,
   editorPage,
 }, testInfo) => {
+  test.slow(); // Render the long fixture twice and verify both directions after reflow.
   const editor = editorPage.editor;
   const editorScroller = window.locator('.cm-scroller');
   const preview = window.getByRole('region', { name: 'Markdown preview' });
@@ -120,6 +121,18 @@ test('synchronizes scrolling by matching Markdown blocks in both directions', as
   ).join('\n\n');
   await editor.fill(content);
   await expect(preview.getByRole('heading', { name: 'Section 36' })).toBeVisible();
+  const divider = window.getByRole('separator', { name: 'Resize preview' });
+  const box = (await divider.boundingBox())!;
+  const width = (await preview.boundingBox())!.width;
+  await window.mouse.move(box.x + box.width / 2, box.y + 20);
+  await window.mouse.down();
+  await window.mouse.move(box.x + 70, box.y + 20);
+  await window.mouse.up();
+  await expect.poll(async () => (await preview.boundingBox())!.width).toBeLessThan(width);
+  await divider.press('ArrowLeft');
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('split.png') });
+  await editor.focus();
   await expect
     .poll(() => editorScroller.evaluate((element) => element.scrollHeight))
     .toBeGreaterThan(600);
@@ -220,7 +233,7 @@ test('selects editor, side-by-side, and preview views from the centered control'
   const previewButton = group.getByRole('button', { name: 'Preview only' });
   await expect(splitButton).toHaveAttribute('aria-pressed', 'true');
   const groupBox = await group.boundingBox();
-  expect(groupBox!.y).toBe(8);
+  expect(groupBox!.y).toBe(12);
   const createBox = await editorPage.newNote.boundingBox();
   const theme = window.getByRole('button', { name: 'Dark mode' });
   const checkToolbar = async () => {
@@ -229,12 +242,13 @@ test('selects editor, side-by-side, and preview views from the centered control'
     expect(Math.abs(center!.x + center!.width / 2 - main!.x - main!.width / 2)).toBeLessThan(2);
     for (const button of [editorPage.newNote, editorButton, splitButton, previewButton, theme]) {
       const box = await button.boundingBox();
-      expect(box!.width).toBe(46);
-      expect(box!.height).toBe(34);
-      expect(box!.y).toBe(center!.y);
+      const segment = [editorButton, splitButton, previewButton].includes(button);
+      expect(box!.width).toBe(segment ? 38 : 32);
+      expect(box!.height).toBe(segment ? 29 : 32);
+      expect(box!.y + box!.height / 2).toBeCloseTo(center!.y + center!.height / 2, 0);
       const icon = button.locator('svg');
-      await expect(icon).toHaveCSS('width', '20px');
-      await expect(icon).toHaveCSS('height', '20px');
+      await expect(icon).toHaveCSS('width', '17px');
+      await expect(icon).toHaveCSS('height', '17px');
       await expect(icon).toHaveCSS('fill', 'none');
       await expect(icon).toHaveCSS('stroke-width', '1.5px');
     }
@@ -281,4 +295,27 @@ test('previews YAML front matter in both themes', async ({ window, editorPage },
     await preview.screenshot({ path: testInfo.outputPath('front-matter-' + theme + '.png') });
     if (theme === 'dark') await window.getByRole('button', { name: 'Dark mode' }).click();
   }
+});
+
+test('zooms only the preview with buttons and Command-wheel', async ({
+  window,
+  editorPage,
+}, testInfo) => {
+  await editorPage.editor.fill('# Zoom test');
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  const controls = window.getByRole('toolbar').getByRole('group', { name: 'Preview zoom' });
+  await expect(preview.getByRole('group', { name: 'Preview zoom' })).toHaveCount(0);
+  const font = () => editorPage.editor.evaluate((el) => getComputedStyle(el).fontSize);
+  const initial = await font();
+  await controls.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '1.1');
+  await preview.dispatchEvent('wheel', { metaKey: true, deltaY: 10 });
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '1');
+  await controls.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '0.9');
+  expect(await font()).toBe(initial);
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('zoom.png') });
+  await controls.getByRole('button', { name: /Reset zoom/ }).click();
+  await expect(preview.locator('.preview')).toHaveCSS('zoom', '1');
 });

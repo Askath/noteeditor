@@ -23,14 +23,13 @@ test('creates separate notes and protects unsaved changes', async ({ window, edi
   await saveDialog.getByLabel('Note title').fill('First');
   await saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(editor).toBeEmpty();
-  await editor.press('Meta+z');
+  await editor.press('ControlOrMeta+z');
   await expect(editor).toBeEmpty();
-  await window.getByRole('button', { name: 'Toggle project explorer' }).click();
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
   const first = explorer.getByRole('button', { name: /^First/ });
   await expect(first).toBeVisible();
   await editor.fill('Second note');
-  await editor.press('Meta+s');
+  await editor.press('ControlOrMeta+s');
   await saveDialog.getByLabel('Note title').fill('Second');
   await saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(window.getByRole('heading', { name: 'Second' })).toBeVisible();
