@@ -1,4 +1,12 @@
-import { Component, computed, inject, ElementRef, input, signal } from '@angular/core';
+import {
+  type AfterViewInit,
+  Component,
+  computed,
+  inject,
+  ElementRef,
+  input,
+  signal,
+} from '@angular/core';
 
 @Component({
   selector: 'app-pane-handle',
@@ -17,7 +25,7 @@ import { Component, computed, inject, ElementRef, input, signal } from '@angular
     '(dblclick)': 'reset()',
   },
 })
-export class PaneHandle {
+export class PaneHandle implements AfterViewInit {
   readonly label = input.required<string>();
   readonly pane = input.required<'folder' | 'note'>();
   protected readonly minimum = computed(() => (this.pane() === 'folder' ? 175 : 195));
@@ -36,14 +44,19 @@ export class PaneHandle {
   }
   private apply(width: number) {
     const value = Math.round(Math.max(this.minimum(), Math.min(this.maximum(), width)));
-    this.element.parentElement?.style.setProperty('--' + this.pane() + '-preferred', value + 'px');
+    this.element.parentElement?.style.setProperty(
+      '--' + this.pane() + '-preferred',
+      value.toString() + 'px',
+    );
     this.value.set(value);
   }
   protected start(event: PointerEvent) {
     if (event.button !== 0 || !event.isPrimary) return;
     this.element.setPointerCapture(event.pointerId);
     this.element.focus();
-    this.element.onlostpointercapture = () => this.store();
+    this.element.onlostpointercapture = () => {
+      this.store();
+    };
   }
   protected drag(event: PointerEvent) {
     if (!this.element.hasPointerCapture(event.pointerId)) return;

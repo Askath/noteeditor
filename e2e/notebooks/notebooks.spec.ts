@@ -111,3 +111,37 @@ test('filters commands, restores focus on Escape and runs keyboard and pointer c
   await expect(preview).toBeVisible();
   await expect(editor).toContainText('Keep this draft');
 });
+
+test('opens formatting at the cursor and reopens it without losing a selection', async ({
+  editorPage,
+  window,
+}) => {
+  const editor = editorPage.editor;
+  const popup = window.getByRole('toolbar', { name: 'Format selection' });
+  const shortcut = 'ControlOrMeta+Shift+F';
+  await editor.press(shortcut);
+  await expect(popup).toBeVisible();
+  await editor.press('1');
+  await expect(popup).toBeHidden();
+  await window.keyboard.type('word');
+  await expect(editor).toHaveText('**word**');
+
+  await editor.fill('one two');
+  await editor.press('End');
+  for (let i = 0; i < 3; i++) await editor.press('Shift+ArrowLeft');
+  await expect(popup).toBeVisible();
+  await editor.press('Escape');
+  await expect(popup).toBeHidden();
+  await editor.press(shortcut);
+  await expect(popup).toBeVisible();
+  await editor.press('Escape');
+  await expect(editor).toHaveText('one two');
+  await editor.press(shortcut);
+  await editor.press('2');
+  await expect(editor).toHaveText('one *two*');
+  await editor.press('ControlOrMeta+z');
+  await expect(editor).toHaveText('one two');
+  await editor.press('ControlOrMeta+a');
+  await editor.press('3');
+  await expect(editor).toHaveText('3');
+});

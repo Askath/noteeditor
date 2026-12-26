@@ -20,7 +20,7 @@
     (projects)="projectDialog().show('open')"
     (tagSelected)="filterByTag($event)"
     (sectionSelected)="selectSection($event)"
-    (search)="showOpenNote()"
+    (searchRequested)="showOpenNote()"
     (addFolder)="createFolder()"
     (settingsRequested)="showSettings()"
     (noteSelected)="requestOpenNote($event)"
@@ -70,7 +70,7 @@
   <app-toolbar
     [(sidebar)]="sidebarOpen"
     [(explorer)]="explorerOpen"
-    (search)="showOpenNote()"
+    (searchRequested)="showOpenNote()"
     (settings)="showSettings()"
     [path]="scopeTitle()"
     [(mode)]="viewMode"
@@ -178,7 +178,7 @@
   <app-open-note-dialog
     #quickOpen
     [hasNote]="!!session.id()"
-    (command)="runCommand($event)"
+    (commandSelected)="runCommand($event)"
     [projectId]="library.projectId()"
     [explorer]="library.explorer()"
     (selected)="selectQuickOpenNote($event)"

@@ -33,7 +33,9 @@ export class UserStyles {
   private sheet?: CSSStyleSheet;
 
   constructor() {
-    const stop = inject(ELECTRON_API)?.onDisableUserStyles?.(() => this.disable());
+    const stop = inject(ELECTRON_API)?.onDisableUserStyles?.(() => {
+      this.disable();
+    });
     inject(DestroyRef).onDestroy(() => {
       stop?.();
       this.install();

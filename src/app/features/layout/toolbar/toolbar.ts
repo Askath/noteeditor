@@ -12,7 +12,7 @@ export class Toolbar {
   readonly sidebar = model(false);
   readonly explorer = model(false);
   readonly path = input('');
-  readonly search = output();
+  readonly searchRequested = output();
   readonly settings = output();
   readonly mode = model<ViewMode>('split');
   readonly dark = input(true);

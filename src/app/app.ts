@@ -103,7 +103,8 @@ export class App implements AfterViewInit {
     () => this.library.explorer().notes.filter((n) => this.favoriteIds().has(n.id)).length,
   );
   protected readonly scopeTitle = computed(() => {
-    if (this.activeTag()) return '#' + this.activeTag();
+    const tag = this.activeTag();
+    if (tag) return '#' + tag;
     const key = this.section();
     if (key === 'recent') return 'Recent';
     if (key === 'favorites') return 'Favorites';

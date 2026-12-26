@@ -146,7 +146,7 @@ export class Editor implements AfterViewInit, OnDestroy {
 
   insertTemplate(): void {
     const view = this.editor;
-    if (!view || !view.state.facet(EditorView.editable)) return;
+    if (!view?.state.facet(EditorView.editable)) return;
     const insert =
       (view.state.doc.length ? '\n\n' : '') +
       '## Meeting notes\n\n### Discussion\n\n- \n\n### Next steps\n\n- [ ] ';
@@ -297,9 +297,10 @@ export class Editor implements AfterViewInit, OnDestroy {
     return EditorState.create({
       doc: markdownText,
       extensions: [
+        // Escape must dismiss formatting before CodeMirror collapses the selection.
+        selectionTools,
         basicSetup,
         markdown(),
-        selectionTools,
         slashCommands,
         this.themeCompartment.of(resolveTheme(this.preferences().theme).editor),
         this.editable.of(EditorView.editable.of(true)),
@@ -318,7 +319,9 @@ export class Editor implements AfterViewInit, OnDestroy {
           if (update.selectionSet || update.docChanged) {
             const pos = update.state.selection.main.head;
             const line = update.state.doc.lineAt(pos);
-            this.position.set('Ln ' + line.number + ', Col ' + (pos - line.from + 1));
+            this.position.set(
+              'Ln ' + line.number.toString() + ', Col ' + (pos - line.from + 1).toString(),
+            );
           }
           if (update.docChanged) {
             this.edited.emit();

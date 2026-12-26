@@ -12,7 +12,7 @@
     ><svg class="nb"><use href="#nb-chevrons-up-down" /></svg>
   </button>
   <div class="nb-scroll sidebar-content" [hidden]="!expanded()">
-    <button (click)="search.emit()">
+    <button (click)="searchRequested.emit()">
       <svg class="nb"><use href="#nb-search" /></svg>Search
       <kbd>{{ isMac() ? '⌘' : 'Ctrl' }} O</kbd>
     </button>

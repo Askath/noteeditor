@@ -34,6 +34,7 @@ export class SettingsDialog {
   protected readonly shortcuts = [
     ['O', 'Open note'],
     ['K', 'Commands'],
+    ['Shift F', 'Open formatting popup'],
     ['N', 'New note'],
     ['S', 'Save'],
     [',', 'Settings'],

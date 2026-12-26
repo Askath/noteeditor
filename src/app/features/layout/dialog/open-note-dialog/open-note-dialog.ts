@@ -30,7 +30,7 @@ import { rankNotes } from '../../../notes/note-search';
   templateUrl: './open-note-dialog.html',
 })
 export class OpenNoteDialog {
-  readonly command = output<string>();
+  readonly commandSelected = output<string>();
   readonly hasNote = input(false);
   protected readonly commanding = computed(() => this.query().trimStart().startsWith('>'));
   private readonly commands = [
@@ -165,7 +165,7 @@ export class OpenNoteDialog {
   protected choose(id: string): void {
     this.stopSearch();
     this.dialog().close();
-    if (this.commanding()) this.command.emit(id);
+    if (this.commanding()) this.commandSelected.emit(id);
     else this.selected.emit(id);
   }
 

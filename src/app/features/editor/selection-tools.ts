@@ -1,4 +1,4 @@
-import { EditorState, StateEffect, StateField } from '@codemirror/state';
+import { StateEffect, StateField } from '@codemirror/state';
 import { EditorView, keymap, showTooltip, type Tooltip } from '@codemirror/view';
 import { foldService } from '@codemirror/language';
 
@@ -11,11 +11,14 @@ const actions = [
   ['Quote', 'quote', '> '],
 ] as const;
 
-const dismiss = StateEffect.define<null>();
+const dismiss = StateEffect.define();
+const openTools = StateEffect.define();
 function format(view: EditorView, marker: string) {
   const { state } = view;
   const { from, to, empty } = state.selection.main;
-  if (empty || !state.facet(EditorView.editable) || view.composing) return false;
+  if (!state.facet(EditorView.editable) || view.composing || state.selection.ranges.length !== 1)
+    return false;
+  if (empty && !state.field(tools)?.keyboard) return false;
   const selected = state.sliceDoc(from, to);
   const link = marker === '[';
   const quote = marker === '> ';
@@ -26,7 +29,12 @@ function format(view: EditorView, marker: string) {
   const end = start + insert.length;
   view.dispatch({
     changes: { from: start, to, insert },
-    selection: link ? { anchor: end - 9, head: end - 1 } : { anchor: end },
+    selection:
+      empty && !quote
+        ? { anchor: from + marker.length }
+        : link
+          ? { anchor: end - 9, head: end - 1 }
+          : { anchor: end },
     effects: dismiss.of(null),
     userEvent: 'input.format',
     scrollIntoView: true,
@@ -44,7 +52,7 @@ function toolbar(view: EditorView) {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-label', name);
-    button.title = name + ' · Alt+' + (index + 1);
+    button.title = name + ' · Alt+' + String(index + 1);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const use = document.createElementNS(svg.namespaceURI, 'use');
     use.setAttribute('href', '#nb-' + icon);
@@ -53,8 +61,12 @@ function toolbar(view: EditorView) {
     const hint = document.createElement('small');
     hint.textContent = String(index + 1);
     button.append(svg, hint);
-    button.onmousedown = (event) => event.preventDefault();
-    button.onclick = () => format(view, marker);
+    button.onmousedown = (event) => {
+      event.preventDefault();
+    };
+    button.onclick = () => {
+      format(view, marker);
+    };
     dom.append(button);
   }
   dom.onkeydown = (event) => {
@@ -66,14 +78,16 @@ function toolbar(view: EditorView) {
   return { dom };
 }
 
-const tools = StateField.define<Tooltip | null>({
+const tools = StateField.define<(Tooltip & { keyboard: boolean }) | null>({
   create: () => null,
   update(previous, tr) {
     if (tr.effects.some((e) => e.is(dismiss))) return null;
-    if (!tr.selection && !tr.docChanged) return previous;
+    const keyboard = tr.effects.some((effect) => effect.is(openTools));
+    if (!keyboard && !tr.selection && !tr.docChanged) return previous;
     const { main, ranges } = tr.state.selection;
-    if (main.empty || ranges.length !== 1 || !tr.state.facet(EditorView.editable)) return null;
-    return { pos: main.from, end: main.to, above: true, create: toolbar };
+    if ((!keyboard && main.empty) || ranges.length !== 1 || !tr.state.facet(EditorView.editable))
+      return null;
+    return { keyboard, pos: main.from, end: main.to, above: true, create: toolbar };
   },
   provide: (field) => showTooltip.from(field),
 });
@@ -81,10 +95,31 @@ const tools = StateField.define<Tooltip | null>({
 export const selectionTools = [
   tools,
   keymap.of([
-    ...actions.map(([, , marker], index) => ({
-      key: 'Alt-' + (index + 1),
-      run: (view: EditorView) => format(view, marker),
-    })),
+    {
+      key: 'Mod-Shift-f',
+      run(view) {
+        if (
+          view.composing ||
+          !view.state.facet(EditorView.editable) ||
+          view.state.selection.ranges.length !== 1
+        )
+          return false;
+        view.dispatch({ effects: openTools.of(null), scrollIntoView: true });
+        return true;
+      },
+    },
+    ...actions.flatMap(([, , marker], index) => {
+      const digit = String(index + 1);
+      return [
+        { key: 'Alt-' + digit, run: (view: EditorView) => format(view, marker) },
+        // A normal selection must still be replaceable by typing a digit.
+        {
+          key: digit,
+          run: (view: EditorView) =>
+            view.state.field(tools)?.keyboard === true && format(view, marker),
+        },
+      ];
+    }),
     {
       key: 'Escape',
       run(view) {
