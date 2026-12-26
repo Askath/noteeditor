@@ -18,10 +18,14 @@ export function compileStyles(text: string): CSSStyleSheet {
   const output = new CSSStyleSheet();
   output.replaceSync('@scope (app-root) to (app-dialog, dialog, .toast) {}');
   const scope = output.cssRules[0] as CSSGroupingRule;
+  // Native nesting applies the same specificity boost to every selector in a list.
+  // Keep the scope boundary around dialogs and recovery controls.
+  scope.insertRule(':scope#workspace {}');
+  const workspace = scope.cssRules[0] as CSSStyleRule;
   for (const rule of input.cssRules) {
     if (!(rule instanceof CSSStyleRule) || rule.cssRules.length || !rule.style.length)
       throw new Error(invalid);
-    scope.insertRule(rule.cssText, scope.cssRules.length);
+    workspace.insertRule(rule.cssText, workspace.cssRules.length);
   }
   return output;
 }

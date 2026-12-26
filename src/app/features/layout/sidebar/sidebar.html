@@ -8,13 +8,13 @@
   <button class="project-name" title="Open project" (click)="projects.emit()">
     <span class="nb-logo"
       ><svg class="nb"><use href="#nb-layers" /></svg></span
-    ><span class="truncate">{{ projectName() || 'Noteeditor' }}</span
+    ><span class="truncate" [title]="projectName()">{{ projectName() || 'Noteeditor' }}</span
     ><svg class="nb"><use href="#nb-chevrons-up-down" /></svg>
   </button>
   <div class="nb-scroll sidebar-content" [hidden]="!expanded()">
     <button (click)="searchRequested.emit()">
       <svg class="nb"><use href="#nb-search" /></svg>Search
-      <kbd>{{ isMac() ? '⌘' : 'Ctrl' }} O</kbd>
+      <kbd aria-hidden="true">{{ isMac() ? '⌘' : 'Ctrl' }} O</kbd>
     </button>
     <button
       (click)="sectionSelected.emit('all')"
@@ -71,27 +71,15 @@
           [attr.aria-pressed]="activeTag()?.toLowerCase() === tag.key"
           (click)="tagSelected.emit(tag.name)"
         >
-          <i class="tag-dot"></i><span class="truncate">{{ tag.name }}</span
+          <i class="tag-dot" [style.background-color]="tag.color"></i
+          ><span class="truncate">{{ tag.name }}</span
           ><small>{{ tag.count }}</small>
         </button>
       }
     </section>
-    @if (section() === 'recent') {
-      <section aria-labelledby="recent-files-heading">
-        <div id="recent-files-heading" class="nb-heading">Recent files</div>
-        @for (note of recentFiles(); track note.id) {
-          <button (click)="noteSelected.emit(note.id)">
-            <svg class="nb"><use href="#nb-file-text" /></svg
-            ><span class="truncate">{{ note.title }}</span>
-          </button>
-        } @empty {
-          <p>No recent files yet.</p>
-        }
-      </section>
-    }
   </div>
   <button class="nb-settings" (click)="settingsRequested.emit()">
     <svg class="nb"><use href="#nb-settings" /></svg>Settings
-    <kbd>{{ isMac() ? '⌘' : 'Ctrl' }} ,</kbd>
+    <kbd aria-hidden="true">{{ isMac() ? '⌘' : 'Ctrl' }} ,</kbd>
   </button>
 </div>

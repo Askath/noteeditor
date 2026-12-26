@@ -80,6 +80,7 @@ declare global {
       onProjectMenuAvailable: (callback: () => void) => () => void;
       onOpenNoteRequested: (callback: () => void) => () => void;
       peekImport: () => Promise<string | null>;
+      pickMarkdown: () => Promise<void>;
       finishImport: (projectId?: string) => Promise<Note | null>;
       onImportAvailable: (callback: () => void) => () => void;
       showNoteContextMenu: (noteId: string) => Promise<void>;

@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { markdown } from '@codemirror/lang-markdown';
 import { Compartment, EditorState } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { basicSetup } from 'codemirror';
 import { slashCommands } from './slash-commands';
 import type { ViewMode } from '../layout/view-switcher/view-switcher';
@@ -35,7 +35,6 @@ export class Editor implements AfterViewInit, OnDestroy {
   readonly preferences = input(defaultEditorPreferences);
   readonly viewMode = model<ViewMode>('split');
   readonly edited = output();
-  readonly saveRequested = output();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly preferredWidth = signal(50);
@@ -306,15 +305,6 @@ export class Editor implements AfterViewInit, OnDestroy {
         this.editable.of(EditorView.editable.of(true)),
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': 'Markdown editor' }),
-        keymap.of([
-          {
-            key: 'Mod-s',
-            run: () => {
-              this.saveRequested.emit();
-              return true;
-            },
-          },
-        ]),
         EditorView.updateListener.of((update) => {
           if (update.selectionSet || update.docChanged) {
             const pos = update.state.selection.main.head;

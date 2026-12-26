@@ -60,9 +60,9 @@ describe('App', () => {
     if (!recent) throw new Error('Missing Recent button');
     recent.click();
     fixture.detectChanges();
-    expect(sidebar.textContent).toContain('Recent files');
+    expect(recent.getAttribute('aria-pressed')).toBe('true');
     expect(sidebar.querySelector('#common-tags-heading')).toBeNull();
-    expect(sidebar.textContent).toContain('No recent files yet');
+    expect(host.querySelector('#project-explorer')?.textContent).toContain('No notes here yet');
     expect(sidebar.querySelector('app-tag-pill')).toBeNull();
     expect(sidebar.querySelector('button[aria-label="New note"]')).toBeNull();
     expect(host.querySelector('[role=toolbar] button[aria-label="New note"]')).toBeTruthy();

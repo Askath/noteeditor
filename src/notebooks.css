@@ -108,6 +108,8 @@ div.sidebar {
   outline: 1px dashed var(--accent);
 }
 .sidebar button.project-name {
+  padding: 0 3px;
+  gap: 6px;
   height: 43px;
   font-weight: 650;
   font-size: 15px;
@@ -176,15 +178,6 @@ div.sidebar {
   background: var(--accent);
   margin: 0 4px;
   flex: none;
-}
-.sidebar button:nth-child(3n) .tag-dot {
-  background: #69bb9e;
-}
-.sidebar button:nth-child(3n + 1) .tag-dot {
-  background: #e8b068;
-}
-.sidebar button:nth-child(3n + 2) .tag-dot {
-  background: #e382ab;
 }
 app-root .notes:not(.w-0),
 .notes > .explorer-panel {
@@ -485,8 +478,7 @@ app-root dialog button.bg-accent:hover {
   scrollbar-color: color-mix(in srgb, var(--muted) 32%, transparent) transparent;
 }
 @container (max-width:690px) {
-  app-toolbar .crumb,
-  app-toolbar .quick-settings {
+  app-toolbar .crumb {
     display: none;
   }
   app-toolbar [role='toolbar'] {
@@ -498,7 +490,7 @@ app-root dialog button.bg-accent:hover {
     width: 27px;
   }
 }
-@container (max-width:490px) {
+@container (max-width:560px) {
   app-toolbar [role='toolbar'] {
     height: 88px;
     grid-template-columns: 1fr auto;
@@ -527,6 +519,15 @@ app-root dialog button.bg-accent:hover {
   }
   .sidebar {
     padding: 6px;
+  }
+  .notes header {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    height: auto;
+    padding-block: 8px;
+  }
+  .notes header h2 {
+    flex-basis: 100%;
   }
   .sidebar kbd {
     display: none;
@@ -667,8 +668,14 @@ app-root .notes:not(.w-0) {
   border-right: var(--edge);
 }
 .navigation-pane {
-  --folder-size: min(var(--folder-preferred, clamp(185px, 15vw, 235px)), max(175px, 22vw));
-  --note-size: min(var(--note-preferred, clamp(225px, 18vw, 300px)), max(195px, 25vw));
+  --folder-size: min(
+    var(--folder-preferred, clamp(185px, 15vw, 235px)),
+    clamp(175px, round(down, 22vw, 1px), 310px)
+  );
+  --note-size: min(
+    var(--note-preferred, clamp(225px, 18vw, 300px)),
+    clamp(195px, round(down, 25vw, 1px), 370px)
+  );
 }
 app-pane-handle {
   position: relative;
@@ -687,7 +694,7 @@ app-pane-handle:is(:hover, :focus-visible):after {
   height: 100%;
   background: var(--accent);
 }
-app-root:has(app-pane-handle:active) :is(.notes, .folders) {
+app-root:has(app-pane-handle:is(:active, :focus-visible)) :is(.notes, .folders) {
   transition: none;
 }
 app-root app-tag-pill {

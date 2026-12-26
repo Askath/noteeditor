@@ -40,6 +40,17 @@ test('creates and opens a project after saving the current draft', async ({
   await expect(explorer.getByText('No notes here yet.')).toBeVisible();
   await expect(editorPage.editor).toBeEmpty();
 
+  await expectNoAccessibilityViolations(window);
+  await window.screenshot({ path: testInfo.outputPath('empty.png') });
+  await explorer.getByRole('button', { name: 'Start writing' }).click();
+  await expect(editorPage.editor).toBeFocused();
+  await app.evaluate(({ dialog }) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: ['/example.md'] });
+  });
+  await explorer.getByRole('button', { name: 'Import Markdown' }).click();
+  const confirmation = window.getByRole('dialog', { name: 'Import Markdown' });
+  await expect(confirmation).toContainText('example.md');
+  await confirmation.press('Escape');
   await clickProjectMenu(app, 'open-project');
   const open = window.getByRole('dialog', { name: 'Open project' });
   await expect(open.getByLabel('Project')).toBeFocused();

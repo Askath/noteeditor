@@ -16,6 +16,7 @@ import { Sidebar } from './features/layout/sidebar/sidebar';
 import { Footer } from './features/layout/footer/footer';
 import { Toolbar } from './features/layout/toolbar/toolbar';
 import type { ViewMode } from './features/layout/view-switcher/view-switcher';
+import { Dialog } from './features/layout/dialog/dialog';
 import { SaveDialog } from './features/layout/dialog/save-dialog/save-dialog';
 import { UnsavedDialog } from './features/layout/dialog/unsaved-dialog/unsaved-dialog';
 import { resolveTheme } from './themes/themes';
@@ -39,6 +40,7 @@ import {
 
 @Component({
   selector: 'app-root',
+  host: { id: 'workspace' },
   providers: [NativeRequests],
   imports: [
     Sidebar,
@@ -47,6 +49,7 @@ import {
     Footer,
     Toolbar,
     Editor,
+    Dialog,
     SaveDialog,
     UnsavedDialog,
     ImportDialog,
@@ -60,6 +63,7 @@ import {
 })
 export class App implements AfterViewInit {
   protected readonly editor = viewChild(Editor);
+  private readonly conflictDialog = viewChild.required<Dialog>('conflict');
   private readonly saveDialog = viewChild.required(SaveDialog);
   private readonly unsavedDialog = viewChild.required(UnsavedDialog);
   private readonly importDialog = viewChild.required(ImportDialog);
@@ -186,8 +190,21 @@ export class App implements AfterViewInit {
   });
 
   ngAfterViewInit(): void {
+    let narrow = window.innerWidth <= 980;
+    let restoreSidebar = false;
+    const adapt = () => {
+      const compact = window.innerWidth <= 980;
+      if (compact === narrow) return;
+      narrow = compact;
+      if (compact) {
+        restoreSidebar = this.sidebarOpen();
+        this.sidebarOpen.set(false);
+      } else if (restoreSidebar) this.sidebarOpen.set(true);
+    };
+    window.addEventListener('resize', adapt);
     window.addEventListener('keydown', this.handleShortcut, true);
     this.lifetime.onDestroy(() => {
+      window.removeEventListener('resize', adapt);
       window.removeEventListener('keydown', this.handleShortcut, true);
     });
     void this.settings.ready.then((loaded) => {
@@ -200,6 +217,12 @@ export class App implements AfterViewInit {
     const modifier = this.isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
     if (!modifier || event.altKey || event.shiftKey) return;
     const key = event.key.toLowerCase();
+    if (key === 's') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) this.requestSave();
+      return;
+    }
     if (['k', 'n', ','].includes(key) && !event.repeat && !this.busy) {
       event.preventDefault();
       event.stopPropagation();
@@ -222,6 +245,7 @@ export class App implements AfterViewInit {
       this.lifetime.destroyed ||
       this.operation !== 'idle' ||
       this.native.checking ||
+      this.conflictDialog().open ||
       this.saveDialog().open ||
       this.unsavedDialog().open ||
       this.importDialog().open ||
@@ -297,9 +321,23 @@ export class App implements AfterViewInit {
   }
 
   protected filterByTag(tag: string): void {
-    this.section.set('all');
-    this.tagFilter.set(formatTagQuery(tag));
+    this.setTagFilter(formatTagQuery(tag));
     this.explorerOpen.set(true);
+  }
+
+  protected setTagFilter(query: string): void {
+    this.section.set('all');
+    this.projectExplorer().selectedFolder.set(null);
+    this.tagFilter.set(query);
+  }
+
+  protected async pickMarkdown(): Promise<void> {
+    if (this.busy) return;
+    try {
+      await this.api?.pickMarkdown();
+    } catch {
+      this.error.set('Could not open the Markdown picker.');
+    }
   }
 
   protected offerFileRequest(): Promise<void> {
@@ -483,7 +521,21 @@ export class App implements AfterViewInit {
     await this.offerFileRequest();
   }
 
-  protected async save(title?: string): Promise<void> {
+  protected async resolveConflict(choice: 'copy' | 'reload' | 'cancel'): Promise<void> {
+    this.conflictDialog().close();
+    if (choice === 'copy') {
+      await this.save(this.session.title() + ' (copy)', true);
+      return;
+    }
+    const noteId = this.session.id();
+    if (choice === 'reload' && noteId) {
+      await this.applyEditorAction({ kind: 'open', noteId });
+      await this.library.notesChanged();
+    }
+    await this.resolveSwitch('cancel');
+  }
+
+  protected async save(title?: string, copy = false): Promise<void> {
     const editor = this.editor();
     if (!editor || this.operation !== 'idle') return;
     this.operation = 'saving';
@@ -491,10 +543,10 @@ export class App implements AfterViewInit {
     try {
       const projectId = this.library.projectId();
       const folder =
-        this.sidebarOpen() && !this.session.id()
+        !this.session.id() || copy
           ? this.library.explorer().folders.find((f) => f.id === this.section())
           : undefined;
-      await this.session.save(projectId, editor.markdown, title);
+      await this.session.save(projectId, editor.markdown, title, copy);
       const noteId = this.session.id();
       if (folder && projectId && noteId) {
         try {
@@ -508,11 +560,11 @@ export class App implements AfterViewInit {
       saved = true;
       await this.library.notesChanged();
     } catch (error) {
-      this.error.set(
-        error instanceof Error && error.message.includes('Note revision conflict')
-          ? 'Could not save. This note changed since you opened it.'
-          : 'Could not save the note. Please try again.',
-      );
+      if (error instanceof Error && error.message.includes('Note revision conflict')) {
+        if (!this.lifetime.destroyed) this.conflictDialog().show();
+        return;
+      }
+      this.error.set('Could not save the note. Please try again.');
     } finally {
       this.operation = 'idle';
       if (!this.lifetime.destroyed) this.editor()?.focus();

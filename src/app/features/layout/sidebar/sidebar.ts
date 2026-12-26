@@ -1,3 +1,4 @@
+import { tagColor } from '../../tags/tag-pill';
 import { folderPaths, groupFolders } from '../../projects/explorer-tree';
 import type { Folder } from '../../../notes.types';
 import { Component, computed, input, output } from '@angular/core';
@@ -44,21 +45,16 @@ export class Sidebar {
   readonly notes = input<readonly NoteSummary[]>([]);
   readonly activeTag = input<string>();
   readonly settingsRequested = output();
-  readonly noteSelected = output<string>();
-  protected readonly recentFiles = computed(() =>
-    [...this.notes()]
-      .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
-      .slice(0, 5),
-  );
   readonly tagSelected = output<string>();
   protected readonly commonTags = computed(() => {
-    const counts = new Map<string, { key: string; name: string; count: number }>();
+    const counts = new Map<string, { key: string; name: string; count: number; color: string }>();
     for (const note of this.notes()) {
       for (const name of note.tags) {
-        const key = name.toLowerCase();
+        const key = name.normalize('NFC').trim().toLowerCase();
         const tag = counts.get(key);
         if (tag) tag.count += 1;
-        else counts.set(key, { key, name, count: 1 });
+        else
+          counts.set(key, { key, name, count: 1, color: 'var(--tag-' + tagColor(key) + '-text)' });
       }
     }
     return [...counts.values()].sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));

@@ -49,7 +49,7 @@ test('launches the application without accessibility violations', async ({
   await expect.poll(async () => (await editor.boundingBox())!.width).toBeCloseTo(expandedWidth, 0);
   await sidebar.getByRole('button', { name: 'Recent', exact: true }).click();
   await expect(
-    sidebar.getByRole('region', { name: 'Recent files' }).getByText('Welcome to Noteeditor'),
+    window.locator('.note-entry').getByText('Welcome to Noteeditor', { exact: true }),
   ).toBeVisible();
   await window.screenshot({ path: testInfo.outputPath('new-note-toolbar.png') });
   await expect(editor).toBeVisible();

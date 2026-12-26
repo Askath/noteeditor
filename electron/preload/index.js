@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openNote: (projectId, id) => ipcRenderer.invoke('open-note', projectId, id),
   saveNote: (request) => ipcRenderer.invoke('save-note', request),
   peekImport: () => ipcRenderer.invoke('peek-import'),
+  pickMarkdown: () => ipcRenderer.invoke('pick-markdown'),
   finishImport: (projectId) => ipcRenderer.invoke('finish-import', projectId),
   showNoteContextMenu: (noteId) => ipcRenderer.invoke('show-note-context-menu', noteId),
   setMoveNoteEnabled: (enabled) => ipcRenderer.invoke('set-move-note-enabled', enabled),

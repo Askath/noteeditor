@@ -32,7 +32,7 @@ Add roles for the note list, secondary text and warning color. Keep link and syn
   color: var(--accent);
 }
 
-.preview article {
+.preview {
   line-height: 1.8;
 }
 ```

@@ -51,6 +51,7 @@ export class ProjectExplorer {
   readonly scopeTitle = input('All notes');
   readonly favorites = input<ReadonlySet<string>>(new Set());
   readonly newNote = output();
+  readonly importRequested = output();
   readonly folderCreated = output<string>();
   createFolder(): void {
     this.showAction({ kind: 'create', parentId: this.selectedFolder() });
@@ -110,9 +111,23 @@ export class ProjectExplorer {
     let notes = explorer.notes;
     if (scope === 'favorites') notes = notes.filter((note) => this.favorites().has(note.id));
     else if (scope === 'recent')
-      notes = [...notes].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 5);
+      return new Map([
+        [
+          null,
+          [...notes]
+            .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
+            .slice(0, 5),
+        ],
+      ]);
     else if (scope !== 'all') notes = notes.filter((note) => note.notebookId === scope);
     return groupNotes({ ...explorer, notes }, this.projectId(), [], true);
+  });
+  protected readonly outsideFilter = computed(() => {
+    const id = this.activeNoteId();
+    if (!id || (this.scope() === 'all' && !this.queryTags().length)) return false;
+    return !this.notesByFolder()
+      .get(null)
+      ?.some((note) => note.id === id);
   });
   // Contain layout per group so opening a large folder doesn't require
   // a separate rendering context for every row.
@@ -120,9 +135,10 @@ export class ProjectExplorer {
     const groups = new Map<string | null, NoteSummary[][]>();
     const pinned = this.pinned();
     for (const [folder, items] of this.notesByFolder()) {
-      const notes = pinned.size
-        ? [...items].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)))
-        : items;
+      const notes =
+        pinned.size && this.scope() !== 'recent'
+          ? [...items].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)))
+          : items;
       const batches: NoteSummary[][] = [];
       for (let i = 0; i < notes.length; i += 50) batches.push(notes.slice(i, i + 50));
       groups.set(folder, batches);

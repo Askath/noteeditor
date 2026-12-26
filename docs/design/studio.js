@@ -81,7 +81,7 @@ let userStyle = `.preview h1 {
   color: var(--accent);
 }
 
-.preview article {
+.preview {
   line-height: 1.8;
 }`;
 const userSheet = new CSSStyleSheet();

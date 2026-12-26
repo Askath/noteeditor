@@ -17,6 +17,8 @@ process.on('uncaughtException', (error) => {
 
 registerNoteHandlers();
 
+ipcMain.handle('pick-markdown', () => pickMarkdown());
+
 ipcMain.handle('export-user-css', async (event, css) => {
   const parent = BrowserWindow.fromWebContents(event.sender);
   if (!parent || typeof css !== 'string' || css.length > 100000)

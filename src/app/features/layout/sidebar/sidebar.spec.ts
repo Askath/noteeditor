@@ -15,43 +15,19 @@ function note(title: string, updatedAt: number, tags: string[] = []): NoteSummar
 }
 
 describe('Sidebar', () => {
-  it('shows five most recently updated notes and opens the selected note', () => {
+  it('uses a stable tag color even when frequency changes', () => {
     const fixture = TestBed.createComponent(Sidebar);
     fixture.componentRef.setInput('expanded', true);
-    fixture.componentRef.setInput('notes', [
-      note('One', 1),
-      note('Six', 6),
-      note('Three', 3),
-      note('Five', 5),
-      note('Two', 2),
-      note('Four', 4),
-    ]);
-    fixture.componentRef.setInput('section', 'recent');
-    const selected = vi.fn();
-    fixture.componentInstance.noteSelected.subscribe(selected);
+    const first = note('One', 1, ['Alpha', 'Beta']);
+    fixture.componentRef.setInput('notes', [first]);
     fixture.detectChanges();
-
-    const sidebar = fixture.nativeElement as HTMLElement;
-    const recent = sidebar.querySelectorAll(
-      'section[aria-labelledby="recent-files-heading"] button',
-    );
-    expect(Array.from(recent, (button) => button.textContent.trim())).toEqual([
-      'Six',
-      'Five',
-      'Four',
-      'Three',
-      'Two',
-    ]);
-    (recent[0] as HTMLButtonElement).click();
-    expect(selected).toHaveBeenCalledWith('Six');
-  });
-
-  it('shows an empty state when project has no saved notes', () => {
-    const fixture = TestBed.createComponent(Sidebar);
-    fixture.componentRef.setInput('expanded', true);
-    fixture.componentRef.setInput('section', 'recent');
+    const dots = () =>
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.tag-dot');
+    const before = dots()[1].style.backgroundColor;
+    expect(before).toMatch(/var\(--tag-/);
+    fixture.componentRef.setInput('notes', [first, note('Two', 2, ['BETA'])]);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No recent files yet');
+    expect(dots()[0].style.backgroundColor).toBe(before);
   });
 
   it('ranks all tags by frequency and exposes them as buttons', () => {

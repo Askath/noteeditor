@@ -45,15 +45,14 @@ test('shows five recently saved notes and keeps order when opening one', async (
   }
 
   await window.getByRole('button', { name: 'Recent', exact: true }).click();
-  const recent = window.locator(
-    'app-sidebar section[aria-labelledby="recent-files-heading"] button',
-  );
+  await expect(window.locator('#sidebar').getByText('Recent 6')).toHaveCount(0);
+  const recent = window.locator('.note-entry');
   await expect(recent).toHaveCount(5);
-  await expect(recent.first()).toHaveText('Recent 6');
-  await expect(recent.last()).toHaveText('Recent 2');
+  await expect(recent.first()).toHaveAccessibleName('Recent 6');
+  await expect(recent.last()).toHaveAccessibleName('Recent 2');
   await recent.first().click();
   await expect(window.getByRole('heading', { name: 'Recent 6', level: 2 })).toBeVisible();
-  await expect(recent.first()).toHaveText('Recent 6');
+  await expect(recent.first()).toHaveAccessibleName('Recent 6');
 });
 
 test('filters the explorer from sidebar tags, including notes in closed folders', async ({
