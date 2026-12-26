@@ -139,7 +139,7 @@ for (const choice of ['Save a copy', 'Reopen saved version']) {
       .click();
     await expect(editorPage.editor).not.toBeEmpty();
     await window.evaluate(async () => {
-      const api = window.electronAPI!;
+      const api = globalThis.window.electronAPI!;
       const projectId = (await api.getProjects()).lastProjectId;
       const note = (await api.getExplorer(projectId)).notes.find(
         (n) => n.title === 'Welcome to Noteeditor',
