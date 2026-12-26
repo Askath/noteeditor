@@ -1,16 +1,16 @@
 # Keyboard shortcuts
 
-Use these shortcuts on macOS. Click in the editor before using editing commands.
+On Mac, **⌘** means Command, **⌥** means Option and **⇧** means Shift. Some screenshots show Ctrl shortcuts from Linux. Use the Mac keys below when following along. Click in the editor before using editing commands.
 
 ## Notes and views
 
 | Keys   | Action                                                         |
 | ------ | -------------------------------------------------------------- |
 | ⌘N     | Start a new note                                               |
-| ⌘K     | Open the command picker                                        |
+| ⌘K     | Open the [command picker](commands.md)                         |
 | ⌘,     | Open Settings                                                  |
 | ⌘O     | Find a saved note in this project                              |
-| ⌘S     | Save the current note                                          |
+| ⌘S     | [Save](saving.md) from the editor or preview                   |
 | ⌘P     | Show editor and preview side by side                           |
 | ⌘E     | Toggle editor and preview, or return to editor from split view |
 | ↑ or ↓ | Select a result in Open Note                                   |
@@ -32,4 +32,6 @@ Use these shortcuts on macOS. Click in the editor before using editing commands.
 | ⌥↑ or ⌥↓  | Move the current line                       |
 | ⌘Z or ⇧⌘Z | Undo or redo                                |
 
-Use **New note** in the toolbar to [start a fresh note](first-note.md).
+## Resize panels
+
+Press **Tab** to focus a divider. Use **←** and **→** to move it, or **Home** and **End** to reach its limits. The [workspace guide](workspace.md) explains how to show hidden panels.

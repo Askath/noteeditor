@@ -23,3 +23,14 @@ body:has(#noteeditor-for-mac) .main-content h1 {
 .main-content a.docmd-button:hover {
   background: #322c90;
 }
+
+.main-content img[src*='assets/guide/'] {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0 0 1px rgb(125 125 150 / 24%),
+    0 0.5rem 1.5rem rgb(20 20 40 / 8%);
+}

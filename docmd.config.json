@@ -15,6 +15,7 @@
       "title": "Get started",
       "children": [
         { "title": "Your first note", "path": "/first-note" },
+        { "title": "Find your way around", "path": "/workspace" },
         { "title": "Import Markdown", "path": "/import" }
       ]
     },
@@ -22,7 +23,8 @@
       "title": "Write",
       "children": [
         { "title": "Markdown basics", "path": "/markdown" },
-        { "title": "Preview and diagrams", "path": "/preview" }
+        { "title": "Preview and diagrams", "path": "/preview" },
+        { "title": "Saving and recovery", "path": "/saving" }
       ]
     },
     {
@@ -35,8 +37,10 @@
     {
       "title": "Reference",
       "children": [
+        { "title": "Run commands", "path": "/commands" },
         { "title": "Keyboard shortcuts", "path": "/shortcuts" },
-        { "title": "Editor settings", "path": "/settings" }
+        { "title": "Editor settings", "path": "/settings" },
+        { "title": "Custom CSS", "path": "/custom-css" }
       ]
     }
   ]

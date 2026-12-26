@@ -20,8 +20,8 @@ Press **⌘P** to see the checklist beside the source. Change the space in the s
 
 ## Save and reopen
 
-Click in the editor and press **⌘S**. Enter **Photo walk** as the note title and select **Save**. The title appears in the project explorer. You can change the heading inside the note independently.
+Press **⌘S** from the editor or preview. Enter **Photo walk** as the note title and select **Save**. Look for **Saved locally** at the bottom of the window and **Photo walk** in the note list. You can change the heading inside the note independently.
 
 Open another note. Press **⌘O**, type `walk` and press **Return** to reopen your list.
 
-Next, [add a tag and search by topic](search.md) or [bring in a Markdown file](import.md).
+Click the star beside the title, then choose **Favorites** in the [sidebar](workspace.md) to find your list again. If you have trouble saving, see [Saving and recovery](saving.md).

@@ -16,7 +16,9 @@ tags: [travel, photography]
 Bring a spare battery.
 ```
 
-Press **⌘S**. The tags appear in the note header and the explorer.
+Press **⌘S**. The tags appear in the note header and the note list. Choose **travel** under **Tags** in the sidebar to see notes with that tag. Choose **All notes** to remove the filter.
+
+In the note list, enter `#travel #photography` in **Filter by #tag** to require both tags. Select **Clear** to remove the query.
 
 ## Narrow the results
 
@@ -29,4 +31,4 @@ Press **⌘S**. The tags appear in the note header and the explorer.
 
 Body search skips the YAML block. If a result is missing, save the note and check the [active project](projects.md).
 
-To search inside the open note, press **⌘F** in the editor.
+For a word inside the open note, press **⌘F** in the editor. To find an action such as switching themes, press **⌘K** to [run a command](commands.md).
