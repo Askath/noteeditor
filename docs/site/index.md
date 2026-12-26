@@ -45,6 +45,7 @@ Adjust the appearance and find actions from the keyboard.
 
 - [Editor settings](settings.md)
 - [Custom CSS](custom-css.md)
+- [Create your own theme](create-theme.md)
 - [Run commands](commands.md)
 - [Keyboard shortcuts](shortcuts.md)
 

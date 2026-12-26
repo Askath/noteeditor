@@ -40,7 +40,8 @@
         { "title": "Run commands", "path": "/commands" },
         { "title": "Keyboard shortcuts", "path": "/shortcuts" },
         { "title": "Editor settings", "path": "/settings" },
-        { "title": "Custom CSS", "path": "/custom-css" }
+        { "title": "Custom CSS", "path": "/custom-css" },
+        { "title": "Create your own theme", "path": "/create-theme" }
       ]
     }
   ]

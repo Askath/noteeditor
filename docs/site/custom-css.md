@@ -19,6 +19,8 @@ Use a local stylesheet to change how your workspace looks. The rules apply acros
 
 ![Custom CSS settings with the preview heading rule and workspace styles enabled](/assets/guide/custom-css.png)
 
+Want a coordinated look across the sidebar, editor and preview? [Create your own theme](create-theme.md) with a downloadable example for light and dark mode.
+
 ## Choose what to style
 
 | Selector              | What it targets                     |
