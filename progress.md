@@ -66,3 +66,7 @@ All 86 unit tests, 17 storage checks, 4 main-process tests and [63 Electron scen
 Added Ctrl+Shift+F (Cmd+Shift+F on macOS) for the formatting popup. Use 1–6 after opening it with the shortcut. Escape preserves the selection. The automatic popup still allows typing digits to replace selected text.
 
 Fixed all 15 lint errors and the lifecycle warning. All 86 Angular, 17 storage, 4 main-process and [64 Electron tests](docs/design/ELECTRON-RESULTS.md) passed on Linux. No failing tests remain in this run.
+
+## Notebooks UI review follow-up
+
+Resolved the 11 remaining [review findings](docs/design/UI-ISSUES.md) and aligned tag dots with pills. The [Electron run](docs/design/ELECTRON-RESULTS.md) passed 71 scenarios, including seven new ones. All 86 Angular, 17 storage and 4 main-process tests passed. Lint passed. The build still warns about initial bundle size. Native macOS and physical multi-monitor checks remain pending.

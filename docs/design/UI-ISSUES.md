@@ -2,11 +2,11 @@
 
 [PR #51](https://github.com/Askath/noteeditor/pull/51) · [original screenshot revision b8d2437](https://github.com/Askath/noteeditor/commit/b8d24370fe4c86ac2a15002e1d22b8ed5cf7ee00)
 
-Reviewed the production build on Linux in Electron with disposable profiles. Window sizes included 1360 × 860, 960 × 680 and 800 × 600 including the system menu. The [screenshots](review/) show the actual app. This log records findings for later repair. The screenshots predate the accessibility and window fixes.
-
 ## Latest verification
 
-[All 64 Electron scenarios passed](ELECTRON-RESULTS.md) on Linux with one worker, no retries and fresh profiles. The formatting shortcut works at the cursor and over selected text. Escape closes the popup without collapsing the selection. No automated tests are failing. Findings 1 and 3–12 below remain open. Passing the suite does not establish that these exploratory cases are fixed.
+All 11 outstanding findings and the tag color inconsistency were addressed in [the review fixes](https://github.com/Askath/noteeditor/commit/cbf084466766c87cef784d51ba1c501e03fdee02). The three accessibility fixes under finding 2 remain covered. [All 71 Electron scenarios passed](ELECTRON-RESULTS.md) on Linux with fresh profiles, one worker and no retries.
+
+The [new tests](../../e2e/notebooks/review.spec.ts) exercise the production build. See updated screenshots of [the compact layout](review/updated-compact.png), [save conflict recovery](review/updated-conflict.png) and [an empty library](review/updated-empty.png). The other images in this folder are historical.
 
 ### Window restoration
 
@@ -18,76 +18,27 @@ The [restart test](../../e2e/layout/window/window.spec.ts) confirmed the saved s
 
 Run `pnpm build`, `pnpm test:unit`, `pnpm test:main`, `pnpm test:storage` and `pnpm exec playwright test --workers=1 --retries=0` in a graphical session. The rerun used Xvfb at 1920 × 1080 on Linux. A temporary reporter captured errors per scenario.
 
-## Reproduced issues
+## Resolved findings
 
-### 1. Custom CSS loses to built-in styles · high
+These numbers refer to the [original UI review](https://github.com/Askath/noteeditor/blob/5d70bdedbff054ead0d1195cef4a395321d87ff0/docs/design/UI-ISSUES.md), separate from GitHub issue numbers.
 
-Open a note containing `# Alpine`. In **Settings → Custom CSS**, enable and save the following rule.
+| ID | Fix | Regression check |
+| --- | --- | --- |
+| 1 | User styles take precedence over built-in heading rules within the workspace. The article selector is `.preview`. | Set heading color and letter spacing, switch themes and reload. The [native recovery test](../../e2e/notebooks/notebooks.spec.ts) disables a stylesheet hiding the workspace. |
+| 2 | Tags include counts in their accessible names. Resize handles belong to landmarks and the workspace has a top-level heading. | [Launch checks and axe](../../e2e/layout/sidebar/sidebar.spec.ts) |
+| 3 | Separators expose measured widths and viewport-dependent maxima. | Compare both controls with panel geometry at 800 × 600 after End, Home, ArrowRight and double-click reset. |
+| 4 | At 980 px or narrower, the sidebar collapses on resize and can be reopened. Widening restores the desktop preference. Settings remains visible and the project name has a tooltip. | Check default label fit, Settings and preserved panel width across resizes. |
+| 5 | The list explains when the current note falls outside the active filter. | Save an unstarred note in Favorites, star it and check the active row and notice. |
+| 6 | Recent uses one list ordered by update time. | [Save six notes](../../e2e/notes/explorer/explorer.spec.ts), check the latest five and open the first. |
+| 7 | Hiding the sidebar keeps the selected scope. | Collapse an empty Favorites view and verify no root notes appear. |
+| 8 | Tag navigation clears the previous folder destination. | Select Winter, filter by Ideas and create Spring at the project root. |
+| 9 | Save a copy preserves both versions. Reopen saved version explicitly discards local edits. Cancel keeps the draft. | Create a conflicting revision through the note service, exercise both choices and Escape, and [simulate a failed copy](../../src/app/features/notes/note-session.spec.ts). |
+| 10 | Ctrl/Cmd+S uses the workspace save path regardless of editor focus. | Save from Preview only and run the [existing editor save suite](../../e2e/notes/save/save.spec.ts). |
+| 11 | Settings excludes its shortcut hint. Note titles name the buttons and metadata supplies their descriptions. | Check Settings by exact name and verify a single New note match. Run axe on the workspace. |
+| 12 | Start writing and Import Markdown are available in an empty library. | [Create a project](../../e2e/notes/projects/projects.spec.ts), focus the editor and check the import confirmation using a controlled picker result. |
+| Tags | Sidebar dots and pills use the same normalized tag name and theme color. | Compare computed colors in Electron and [change tag frequency](../../src/app/features/layout/sidebar/sidebar.spec.ts) to reorder rows. |
 
-```css
-.preview h1 {
-  letter-spacing: 6px;
-  color: rgb(255, 0, 0);
-}
-```
-
-The stylesheet is installed, but the heading stays off-white in dark mode with −1.28 px spacing. The same spacing persisted after restart. A separate `.preview { word-spacing: 9px; }` rule worked. Check selector specificity in [notebooks.css](../../src/notebooks.css) and the scope in [user-styles.ts](../../src/app/features/layout/user-styles.ts). The supplied heading example should visibly override the theme. The studio example `.preview article` also needs alignment with the app, where the article itself has class `preview`.
-
-### 2. Workspace accessibility · fixed
-
-- [Tag buttons](../../src/app/features/layout/sidebar/sidebar.html) use the visible tag name and count as their accessible name. The previous explicit name left out the count.
-- [Workspace landmarks](../../src/app/app.html) contain the corresponding navigation resize controls. The Project explorer dialog remains accessible when the note list is collapsed.
-- A visually hidden workspace H1 gives the app a top-level heading even without note content.
-
-The [launch regression test](../../e2e/layout/sidebar/sidebar.spec.ts) checks these semantics and runs axe. The existing [axe helper](../../e2e/utils/accessibility.ts) continues to report violations as failures throughout the suite.
-
-### 3. Resize handles announce impossible widths · medium
-
-With both panels visible, shrink the window to 800 × 600. Focus each navigation separator and press End. The folders handle reported 310 px for a 176 px panel. The note list reported 370 px for a 199 px panel. [PaneHandle](../../src/app/features/layout/pane-handle.ts) tracks requested widths while CSS caps the result. Check Home, End, arrow keys, window resizing and double-click reset against the measured width.
-
-### 4. Small windows and the project label · medium
-
-- At minimum size with both panels visible, each split pane gets about 200 px. Short Markdown lines wrap to just a few words. Compare [both panels](review/small.png) and [collapsed panels](review/compact.png). Consider a responsive collapse that retains the user's preferred desktop widths.
-- At that size, hide the sidebar. The toolbar also hides the Settings button. Ctrl+, still opens Settings, and reopening the sidebar restores the mouse path.
-- Even at 1360 px wide, the default project name required 101 px and got 92 px. The [dark workspace](review/dark.png) shows it truncated. The tooltip only says “Open project”.
-
-### 5. Filtered lists can lose the current note · medium
-
-Star an existing note, open Favorites, create another note and save it without starring it. The editor displays the saved note but the list still shows only the first one. There is no active row. Indicate that the open note is outside the current filter or reveal it after saving.
-
-### 6. Recent duplicates the list · low
-
-Open Recent in a four-note library. The same four entries appear in the sidebar and the adjacent note list. Keep the filter and the five-note ordering while removing redundant navigation.
-
-### 7. Collapsing navigation changes the filter · high
-
-With zero favorites, select Favorites, then hide the sidebar while leaving the list open. The list switches from zero notes to all four root notes. The toolbar still reads “Favorites”. [ProjectExplorer](../../src/app/features/layout/project-explorer/project-explorer.ts) switches grouping based on sidebar visibility. Keep scope and folder selection independent of the panel layout.
-
-### 8. Tag navigation retains a hidden folder destination · high
-
-Select Winter, choose a tag in the sidebar, then press the plus beside Folders and create Spring. Spring was created as `Winter / Spring`. No selected folder was visible in the tag filter. Clear the old parent when filtering or show the destination in the creation dialog.
-
-### 9. Save conflicts offer no recovery choices · medium
-
-Save a note, write a newer revision through the note service, edit the original draft and press Save. The [conflict notification](review/conflict.png) preserves the draft but offers only dismissal. The design calls for an explicit choice between saving a copy and reopening the stored revision. Keep both versions recoverable.
-
-### 10. Save shortcut depends on editor focus · medium
-
-Type a new draft, switch to Preview only, focus the Markdown preview and press Ctrl+S on Linux. No Save dialog opens. The shortcut is advertised in Settings but registered on CodeMirror. Check other focus targets and route Save to the existing save path while avoiding double submission.
-
-### 11. Accessible names collide with shortcuts and note text · medium
-
-The visible shortcut hint becomes part of the sidebar Settings button name, so searching for an exact “Settings” button fails. Two starter note excerpts also contain “New note”, causing a partial-match locator to find three buttons. Separate shortcut hints and long note descriptions from the primary control names. The updated page object scopes New note to the editor toolbar and uses an exact match. The app names have not changed.
-
-### 12. Empty library lacks the proposed starting actions · low
-
-Create a project using the command list. It opens an untitled editor with “No notes here yet.” The mockup's dedicated Create and Import prompts are absent. New note remains in the toolbar and Import Markdown in the File menu.
-
-## Visual consistency risk
-
-Sidebar tag dots use row position in [notebooks.css](../../src/notebooks.css). [Tag pills](../../src/app/features/tags/tag-pill.ts) use the normalized tag name. Reordering tags can change a dot independently of the tag it represents. The Ideas pills matched across the note list and editor in each theme. Recheck the dots after changing tag frequency.
-
-## Verified paths
+## Earlier exploratory checks
 
 - In a separate run of the 36-section scrolling workflow, the editor and preview stayed within one section in both directions. Checked view switching, resizing to 960 × 680, inserting a heading, reaching the end and starting a fresh note. The original automated case stopped at axe before scrolling.
 
@@ -110,7 +61,7 @@ The review used Linux. The macOS window controls, native menu behavior after clo
 
 ## Build and static checks
 
-- Production build passed. The initial bundle exceeded the 980 kB warning budget by 26.55 kB.
+- Production build passed. The initial bundle exceeded the 980 kB warning budget by 29.77 kB.
 - All 17 storage and 4 Electron main-process tests passed.
 - Angular unit tests passed 86 of 86. The app tests now check the macOS inset on the leftmost pane, the empty Library and the toolbar controls. Native macOS behavior remains unverified.
 - Angular lint passed with zero errors and zero warnings. No rules were disabled.
