@@ -59,4 +59,10 @@ Updated the layout, navigation and settings expectations. The [full rerun](https
 
 Fixed tag button names, panel landmarks and the workspace H1. Window bounds now persist on close and are checked against the available displays on startup. The restart check passed five consecutive times and again in the full suite. The original intermittent failure could not be tied to a single cause.
 
-All 86 unit tests, 17 storage checks, 4 main-process tests and [63 Electron scenarios](docs/design/ELECTRON-RESULTS.md) passed on Linux. The added command picker test covers #17. See the [updated issue log](docs/design/UI-ISSUES.md) for limitations and remaining findings.
+All 86 unit tests, 17 storage checks, 4 main-process tests and [63 Electron scenarios](https://github.com/Askath/noteeditor/blob/268db115d64e79bf4960679efcb703c037f83b84/docs/design/ELECTRON-RESULTS.md) passed on Linux. The added command picker test covers #17. See the [updated issue log](docs/design/UI-ISSUES.md) for limitations and remaining findings.
+
+## Formatting shortcut and lint
+
+Added Ctrl+Shift+F (Cmd+Shift+F on macOS) for the formatting popup. Use 1–6 after opening it with the shortcut. Escape preserves the selection. The automatic popup still allows typing digits to replace selected text.
+
+Fixed all 15 lint errors and the lifecycle warning. All 86 Angular, 17 storage, 4 main-process and [64 Electron tests](docs/design/ELECTRON-RESULTS.md) passed on Linux. No failing tests remain in this run.

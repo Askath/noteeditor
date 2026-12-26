@@ -4,9 +4,9 @@
 
 Reviewed the production build on Linux in Electron with disposable profiles. Window sizes included 1360 × 860, 960 × 680 and 800 × 600 including the system menu. The [screenshots](review/) show the actual app. This log records findings for later repair. The screenshots predate the accessibility and window fixes.
 
-## Results after accessibility and window fixes
+## Latest verification
 
-[All 63 Electron scenarios passed](ELECTRON-RESULTS.md) on Linux with one worker, no retries and fresh profiles. The [previous run](https://github.com/Askath/noteeditor/blob/877146eb21f45a07eb62eeb12de3d77cd9490afb/docs/design/ELECTRON-RESULTS.md) passed 38 of 62. The new case verifies command filtering, keyboard and mouse activation, displayed bindings and Escape returning focus. Findings 1 and 3–12 below remain open. Passing the suite does not establish that these exploratory cases are fixed.
+[All 64 Electron scenarios passed](ELECTRON-RESULTS.md) on Linux with one worker, no retries and fresh profiles. The formatting shortcut works at the cursor and over selected text. Escape closes the popup without collapsing the selection. No automated tests are failing. Findings 1 and 3–12 below remain open. Passing the suite does not establish that these exploratory cases are fixed.
 
 ### Window restoration
 
@@ -110,17 +110,7 @@ The review used Linux. The macOS window controls, native menu behavior after clo
 
 ## Build and static checks
 
-- Production build passed. The initial bundle exceeded the 980 kB warning budget by 25.93 kB.
+- Production build passed. The initial bundle exceeded the 980 kB warning budget by 26.55 kB.
 - All 17 storage and 4 Electron main-process tests passed.
 - Angular unit tests passed 86 of 86. The app tests now check the macOS inset on the leftmost pane, the empty Library and the toolbar controls. Native macOS behavior remains unverified.
-- The lint rerun reported the same 15 errors and one warning as the original review. See the table for the affected files under `src/app/`.
-
-| File | Line numbers | Finding |
-| --- | --- | --- |
-| app.ts | 106 | Optional tag value used with + |
-| features/editor/editor.ts | 149, 321 | Optional chaining and two mixed string/number expressions |
-| features/editor/selection-tools.ts | 1, 14, 47, 56, 85 | Unused import, redundant generic, shortcut labels and void callback |
-| features/layout/dialog/open-note-dialog/open-note-dialog.ts | 33 | Output named like a native event |
-| features/layout/pane-handle.ts | 27, 39, 46 | Missing lifecycle interface warning, mixed operands and void callback |
-| features/layout/sidebar/sidebar.ts and features/layout/toolbar/toolbar.ts | 25 and 15 | Search outputs named like a native event |
-| features/layout/user-styles.ts | 36 | Void callback |
+- Angular lint passed with zero errors and zero warnings. No rules were disabled.
