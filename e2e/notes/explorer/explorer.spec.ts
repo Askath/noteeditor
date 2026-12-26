@@ -75,7 +75,7 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   await editorPage.sidebarToggle.click();
   const research = window
     .locator('app-sidebar')
-    .getByRole('button', { name: 'Research', exact: true });
+    .getByRole('button', { name: 'Research 1', exact: true });
   await expect(research).toBeVisible();
   await research.press('Enter');
   await expect(source).toBeVisible();
@@ -113,7 +113,7 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   // All notes includes notes in collapsed folders.
   await expect(source).toBeVisible();
 
-  await window.locator('app-sidebar').getByRole('button', { name: 'Ideas', exact: true }).click();
+  await window.locator('app-sidebar').getByRole('button', { name: 'Ideas 2', exact: true }).click();
   await editorPage.editor.fill('Unsaved source draft');
   await explorer.getByRole('button', { name: /^Welcome to Noteeditor/ }).click();
   await editorPage.unsavedDialog.getByRole('button', { name: 'Cancel' }).click();
@@ -292,7 +292,7 @@ test('uses consistent colored tag pills across locations and themes', async ({
   const header = window.locator('main > header app-tag-pill').filter({ hasText: /^\s*Ideas\s*$/ });
   const dot = window
     .locator('app-sidebar')
-    .getByRole('button', { name: 'Ideas', exact: true })
+    .getByRole('button', { name: 'Ideas 1', exact: true })
     .locator('.tag-dot');
   const row = explorer
     .locator('app-tag-pill')

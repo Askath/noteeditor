@@ -64,7 +64,7 @@ describe('Sidebar', () => {
     fixture.detectChanges();
     const sidebar = fixture.nativeElement as HTMLElement;
     const tags = sidebar.querySelectorAll('section[aria-labelledby="common-tags-heading"] button');
-    expect(Array.from(tags, (tag) => tag.getAttribute('aria-label'))).toEqual([
+    expect(Array.from(tags, (tag) => tag.querySelector('span')?.textContent)).toEqual([
       'Zeta',
       'Alpha',
       'Bravo',
@@ -73,6 +73,8 @@ describe('Sidebar', () => {
       'Echo',
       'Foxtrot',
     ]);
+    expect(tags[0].querySelector('small')?.textContent).toBe('2');
+    expect(tags[0].hasAttribute('aria-label')).toBe(false);
   });
 
   it('hides sidebar content when minimized and shows it when expanded', () => {

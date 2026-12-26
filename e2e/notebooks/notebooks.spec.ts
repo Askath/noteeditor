@@ -78,3 +78,36 @@ test('resizes both navigation panes from the keyboard', async ({ window }) => {
     await expect(separator).toHaveAttribute('aria-valuenow', String(Math.round(initial + 10)));
   }
 });
+
+test('filters commands, restores focus on Escape and runs keyboard and pointer choices', async ({
+  editorPage,
+  window,
+}) => {
+  const editor = editorPage.editor;
+  await editor.fill('Keep this draft');
+  const dialog = window.getByRole('dialog', { name: 'Commands' });
+  const input = dialog.getByRole('combobox');
+  await editor.press('ControlOrMeta+k');
+  await input.fill('> save note');
+  await expect(dialog.getByRole('option')).toHaveCount(1);
+  await expect(dialog.getByRole('option')).toContainText('Ctrl / ⌘ S');
+  await input.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(editorPage.saveDialog).toBeHidden();
+  await expect(editor).toBeFocused();
+  await editor.press('ControlOrMeta+k');
+  await input.fill('> only');
+  await input.press('ArrowDown');
+  await expect(dialog.getByRole('option', { selected: true })).toContainText('Editor only');
+  await input.press('ArrowUp');
+  await expect(dialog.getByRole('option', { selected: true })).toContainText('Preview only');
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  const preview = window.getByRole('region', { name: 'Markdown preview' });
+  await expect(preview).toBeHidden();
+  await editor.press('ControlOrMeta+k');
+  await input.fill('> side');
+  await dialog.getByRole('option', { name: /Side-by-side view/ }).click();
+  await expect(preview).toBeVisible();
+  await expect(editor).toContainText('Keep this draft');
+});

@@ -1,6 +1,5 @@
-<aside
+<div
   id="sidebar"
-  aria-label="Library"
   [attr.inert]="expanded() ? null : ''"
   [attr.aria-hidden]="!expanded()"
   [class.mac]="isMac()"
@@ -69,7 +68,6 @@
       }
       @for (tag of commonTags(); track tag.key) {
         <button
-          [attr.aria-label]="tag.name"
           [attr.aria-pressed]="activeTag()?.toLowerCase() === tag.key"
           (click)="tagSelected.emit(tag.name)"
         >
@@ -96,4 +94,4 @@
     <svg class="nb"><use href="#nb-settings" /></svg>Settings
     <kbd>{{ isMac() ? '⌘' : 'Ctrl' }} ,</kbd>
   </button>
-</aside>
+</div>

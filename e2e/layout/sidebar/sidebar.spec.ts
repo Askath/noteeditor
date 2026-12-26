@@ -13,7 +13,19 @@ test('launches the application without accessibility violations', async ({
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toHaveCSS('width', '204px');
   await expect(project).toHaveText('Default project');
-  await expect(sidebar.getByRole('button', { name: 'Ideas', exact: true })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Ideas 1', exact: true })).toBeVisible();
+  await expect(
+    sidebar.getByRole('button', { name: 'Getting started 3', exact: true }),
+  ).toBeVisible();
+  await expect(
+    window.getByRole('heading', { name: 'Noteeditor workspace', level: 1 }),
+  ).toBeAttached();
+  await expect(sidebar.getByRole('separator', { name: 'Resize folders' })).toBeVisible();
+  await expect(
+    window
+      .getByRole('complementary', { name: 'Project explorer' })
+      .getByRole('separator', { name: 'Resize note list' }),
+  ).toBeVisible();
   await expect(sidebar.getByRole('button', { name: 'New note', exact: true })).toHaveCount(0);
   await expect(editorPage.newNote).toBeVisible();
   const toolbar = window.getByRole('toolbar', { name: 'Editor toolbar' });

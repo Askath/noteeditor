@@ -1,10 +1,9 @@
-<aside
-  aria-label="Project explorer"
+<div
   [attr.inert]="visible() ? null : ''"
   [attr.aria-hidden]="!visible()"
   [class.invisible]="!visible()"
   [class.delay-200]="!visible()"
-  class="h-full w-56 lg:w-64 transition-[visibility] duration-0 motion-reduce:transition-none overflow-y-auto bg-canvas p-3"
+  class="explorer-panel h-full w-56 lg:w-64 transition-[visibility] duration-0 motion-reduce:transition-none overflow-y-auto bg-canvas p-3"
 >
   <header class="flex items-center gap-1 px-2 pb-2">
     <h2 class="min-w-0 flex-1 truncate font-semibold">
@@ -124,7 +123,7 @@
   } @else {
     <p class="px-2 text-sm text-muted">No notes yet.</p>
   }
-</aside>
+</div>
 
 <ng-template #branch let-parentId>
   <ul class="space-y-1">

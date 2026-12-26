@@ -118,7 +118,7 @@ it('keeps the explorer inert when collapsed', () => {
   const fixture = TestBed.createComponent(ProjectExplorer);
   fixture.componentRef.setInput('visible', false);
   fixture.detectChanges();
-  const aside = (fixture.nativeElement as HTMLElement).querySelector('aside');
+  const aside = (fixture.nativeElement as HTMLElement).querySelector('.explorer-panel');
   expect(aside?.hasAttribute('inert')).toBe(true);
   fixture.componentRef.setInput('visible', true);
   fixture.detectChanges();

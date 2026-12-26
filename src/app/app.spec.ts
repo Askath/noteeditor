@@ -44,11 +44,11 @@ describe('App', () => {
     }
     expect(host.querySelector('app-sidebar')?.classList.contains('w-0')).toBe(true);
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
-    expect(host.querySelector('aside')?.hasAttribute('inert')).toBe(true);
+    expect(host.querySelector('#sidebar')?.hasAttribute('inert')).toBe(true);
     toggle?.click();
     fixture.detectChanges();
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
-    const sidebar = host.querySelector('aside');
+    const sidebar = host.querySelector('#sidebar');
     expect(sidebar?.hasAttribute('inert')).toBe(false);
 
     expect(sidebar?.querySelector('[title="Open project"]')?.textContent).toContain('Project');

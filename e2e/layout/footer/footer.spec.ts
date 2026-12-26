@@ -13,7 +13,7 @@ test('opens the project explorer to the left of the editor from the toolbar', as
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await toggle.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  const explorer = window.locator('#project-explorer aside');
+  const explorer = window.locator('#project-explorer .explorer-panel');
   await expect(explorer).toBeHidden();
   await toggle.press('Enter');
   await expect(explorer).toBeVisible();
@@ -69,8 +69,8 @@ test('keeps focus on the explorer toggle and respects reduced motion', async ({ 
   await toggle.press('Enter');
   await expect(toggle).toBeFocused();
   await expect(panel).toHaveCSS('transition-property', 'none');
-  await expect(panel.locator('aside')).toBeVisible();
+  await expect(panel.locator('.explorer-panel')).toBeVisible();
   await toggle.press('Enter');
-  await expect(panel.locator('aside')).toBeHidden();
+  await expect(panel.locator('.explorer-panel')).toBeHidden();
   await expect(toggle).toBeFocused();
 });
