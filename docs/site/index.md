@@ -1,9 +1,9 @@
 ---
-title: Noteeditor user guide
+title: Feder user guide
 description: Write local Markdown notes on macOS, preview diagrams and find saved ideas across folders.
 ---
 
-# Noteeditor for Mac
+# Feder for Mac
 
 Write in Markdown, see the finished page beside your draft and keep your notes on your Mac. When you need an idea again, press **⌘O** and search by title, tag or a phrase you remember.
 

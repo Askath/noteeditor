@@ -1,4 +1,4 @@
-# Noteeditor specs
+# Feder specs
 
 ## Product and design
 

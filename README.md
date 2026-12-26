@@ -1,4 +1,4 @@
-<h1 align="center">Noteeditor</h1>
+<h1 align="center">Feder</h1>
 
 <p align="center">
   <strong>Markdown notes that stay on your Mac.</strong><br>
@@ -14,7 +14,7 @@
 
 
 <p align="center">
-  <a href="https://github.com/Askath/noteeditor/releases"><strong>Download for Mac (Apple silicon)</strong></a>
+  <a href="https://github.com/Askath/Feder/releases"><strong>Download for Mac (Apple silicon)</strong></a>
   &nbsp;·&nbsp;
   <a href="docs/site/first-note.md">Get started</a>
   &nbsp;·&nbsp;

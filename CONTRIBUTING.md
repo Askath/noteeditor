@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for contributing to Noteeditor. Check the existing issues and the requirements in
+Thanks for contributing to Feder. Check the existing issues and the requirements in
 [`docs/spec/`](docs/spec/) before starting. The [architecture document](docs/spec/architecture.md) describes the
 target design; planned features may not be implemented yet.
 

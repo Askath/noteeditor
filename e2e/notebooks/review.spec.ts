@@ -132,17 +132,13 @@ test('Settings and New note have unambiguous names and save works from preview',
 
 for (const choice of ['Save a copy', 'Reopen saved version']) {
   test('revision conflict supports ' + choice, async ({ window, editorPage }, info) => {
-    await window
-      .locator('.note-entry')
-      .filter({ hasText: 'Welcome to Noteeditor' })
-      .first()
-      .click();
+    await window.locator('.note-entry').filter({ hasText: 'Welcome to Feder' }).first().click();
     await expect(editorPage.editor).not.toBeEmpty();
     await window.evaluate(async () => {
       const api = globalThis.window.electronAPI!;
       const projectId = (await api.getProjects()).lastProjectId;
       const note = (await api.getExplorer(projectId)).notes.find(
-        (n) => n.title === 'Welcome to Noteeditor',
+        (n) => n.title === 'Welcome to Feder',
       )!;
       await api.saveNote({
         projectId,
@@ -163,10 +159,10 @@ for (const choice of ['Save a copy', 'Reopen saved version']) {
     await dialog.getByRole('button', { name: choice }).click();
     if (choice === 'Save a copy') {
       await expect(window.locator('.note-entry[aria-current=true]')).toHaveAccessibleName(
-        'Welcome to Noteeditor (copy)',
+        'Welcome to Feder (copy)',
       );
       await expect(editorPage.editor).toHaveText('Local text');
-      await window.getByRole('button', { name: 'Welcome to Noteeditor', exact: true }).click();
+      await window.getByRole('button', { name: 'Welcome to Feder', exact: true }).click();
     }
     await expect(editorPage.editor).toHaveText('Remote text');
   });

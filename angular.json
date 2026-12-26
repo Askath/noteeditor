@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "noteeditor": {
+    "Feder": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -64,10 +64,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "noteeditor:build:production"
+              "buildTarget": "Feder:build:production"
             },
             "development": {
-              "buildTarget": "noteeditor:build:development"
+              "buildTarget": "Feder:build:development"
             }
           },
           "defaultConfiguration": "development"

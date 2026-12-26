@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a problem with Noteeditor.
+description: Report a problem with Feder.
 labels: [bug]
 body:
   - type: dropdown
@@ -47,5 +47,5 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Noteeditor version and operating system
+      label: Feder version and operating system
       description: For a development build, include the commit if known.

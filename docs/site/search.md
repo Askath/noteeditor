@@ -18,7 +18,7 @@ Bring a spare battery.
 
 Press **⌘S**. The tags appear in the note header and the note list. Choose **travel** under **Tags** in the sidebar to see notes with that tag. Choose **All notes** to remove the filter.
 
-In the note list, enter `#travel #photography` in **Filter by #tag** to require both tags. Select **Clear** to remove the query.
+In the note list, type part of a title in **Title or #tag**. Enter `walk #travel #photography` to find titles containing “walk” with both tags. Select **Clear** to remove the query.
 
 ## Narrow the results
 

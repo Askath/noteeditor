@@ -2,7 +2,7 @@
 
 Make a packing list for a photo walk. You’ll save it locally, check the Markdown preview and find it again without opening a folder.
 
-1. Open Noteeditor on your Mac. Start in **Default project** to keep the sample notes handy.
+1. Open Feder on your Mac. Start in **Default project** to keep the sample notes handy.
 2. Select **New note** in the editor toolbar.
 3. Paste this list into the editor.
 

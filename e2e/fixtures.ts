@@ -18,7 +18,7 @@ type ElectronFixtures = {
 
 export const test = base.extend<ElectronFixtures>({
   dataDir: async ({}, use) => {
-    const directory = await mkdtemp(join(tmpdir(), 'noteeditor-e2e-'));
+    const directory = await mkdtemp(join(tmpdir(), 'feder-e2e-'));
     try {
       await use(directory);
     } finally {

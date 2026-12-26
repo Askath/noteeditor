@@ -9,9 +9,9 @@ pnpm benchmark:search --notes 50000 --runs 20
 pnpm benchmark:search --notes 10000 --json > search-results.json
 ```
 
-The [runner](https://github.com/Askath/noteeditor/blob/main/scripts/benchmark-search.mjs) builds once, then creates a temporary Electron library for each size. The default run covers 100, 1,000 and 10,000 notes with 11 measurements per query. Each project contains only generated notes. The three sample notes stay in a different project. No user library is needed. The regular test suite skips benchmarks.
+The [runner](https://github.com/Askath/Feder/blob/main/scripts/benchmark-search.mjs) builds once, then creates a temporary Electron library for each size. The default run covers 100, 1,000 and 10,000 notes with 11 measurements per query. Each project contains only generated notes. The three sample notes stay in a different project. No user library is needed. The regular test suite skips benchmarks.
 
-The [workload](https://github.com/Askath/noteeditor/blob/main/scripts/search-workload.mjs) repeats 32 lines per note. Every 99th note contains “quartz” and every other note has the Bench tag. The runner checks database and UI counts before reporting results. For another adapter, reuse the generator and query cases, and replace the library setup and Angular provider.
+The [workload](https://github.com/Askath/Feder/blob/main/scripts/search-workload.mjs) repeats 32 lines per note. Every 99th note contains “quartz” and every other note has the Bench tag. The runner checks database and UI counts before reporting results. For another adapter, reuse the generator and query cases, and replace the library setup and Angular provider.
 
 ## Measurement boundaries
 
@@ -23,7 +23,7 @@ The [workload](https://github.com/Askath/noteeditor/blob/main/scripts/search-wor
 
 ## Results on December 25, 2026
 
-Noteeditor 0.0.0 on macOS ARM64, Node 26.15.1 and Electron 45.8.2. Both runs used 11 samples per query. The baseline used the same generated project and prefix inputs with the original fuzzy renderer. The optimized run also waited for the restored note heading before starting the cold timer.
+Feder 0.0.0 on macOS ARM64, Node 26.15.1 and Electron 45.8.2. Both runs used 11 samples per query. The baseline used the same generated project and prefix inputs with the original fuzzy renderer. The optimized run also waited for the restored note heading before starting the cold timer.
 
 | 10,000 notes                     |                      Before |             After |  Target |
 | -------------------------------- | --------------------------: | ----------------: | ------: |
@@ -34,7 +34,7 @@ Noteeditor 0.0.0 on macOS ARM64, Node 26.15.1 and Electron 45.8.2. Both runs use
 | Selective input-to-render median |                    135.3 ms |           87.1 ms | <150 ms |
 | Renderer working set             |               1,218,944 KiB |       402,912 KiB |       — |
 
-The storage columns represent different operations. Use input-to-render for the user-visible comparison. The earlier `mtng mls` fuzzy scan in [the plan](https://github.com/Askath/noteeditor/blob/main/plan.md) is not comparable because skipped letters now match only titles.
+The storage columns represent different operations. Use input-to-render for the user-visible comparison. The earlier `mtng mls` fuzzy scan in [the plan](https://github.com/Askath/Feder/blob/main/plan.md) is not comparable because skipped letters now match only titles.
 
 ### Query results at 10,000 notes
 

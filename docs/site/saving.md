@@ -4,7 +4,7 @@ Press **⌘S** to save, even when you’re reading in **Preview only**. Give a n
 
 ## Before leaving a draft
 
-If you open another note, start a new one or switch projects with unsaved edits, Noteeditor asks what to do.
+If you open another note, start a new one or switch projects with unsaved edits, Feder asks what to do.
 
 - **Save** keeps your changes before continuing.
 - **Discard** abandons the unsaved edits and continues.

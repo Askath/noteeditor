@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a new capability or an improvement to Noteeditor.
+description: Suggest a new capability or an improvement to Feder.
 labels: [enhancement]
 body:
   - type: dropdown

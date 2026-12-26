@@ -48,18 +48,22 @@ function toolbar(view: EditorView) {
   dom.className = 'selection-tools';
   dom.setAttribute('role', 'toolbar');
   dom.setAttribute('aria-label', 'Format selection');
+  const modifier = window.electronAPI?.isMac ? '⌥' : 'Alt+';
   for (const [index, [name, icon, marker]] of actions.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-label', name);
-    button.title = name + ' · Alt+' + String(index + 1);
+    const digit = String(index + 1);
+    const shortcut = modifier + digit;
+    button.setAttribute('aria-keyshortcuts', 'Alt+' + digit);
+    button.title = name + ' · ' + shortcut;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const use = document.createElementNS(svg.namespaceURI, 'use');
     use.setAttribute('href', '#nb-' + icon);
     svg.classList.add('nb');
     svg.append(use);
     const hint = document.createElement('small');
-    hint.textContent = String(index + 1);
+    hint.textContent = shortcut;
     button.append(svg, hint);
     button.onmousedown = (event) => {
       event.preventDefault();

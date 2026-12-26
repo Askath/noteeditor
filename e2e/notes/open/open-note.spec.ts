@@ -62,7 +62,7 @@ test('filters Open Note by exact tags and body prefixes', async ({
   const search = dialog.getByRole('combobox', { name: 'Search notes and content' });
   await search.fill('#Markdown wri');
   await expect(dialog.getByRole('option')).toHaveCount(1);
-  await expect(dialog.getByRole('option')).toContainText('How to use Noteeditor');
+  await expect(dialog.getByRole('option')).toContainText('How to use Feder');
   await window.screenshot({ path: testInfo.outputPath('open-note-tag-body-search.png') });
   await search.fill('#Ideas started');
   await expect(dialog.getByRole('option')).toHaveCount(0);
@@ -115,20 +115,16 @@ test('restores the last viewed note on launch', async ({ dataDir }) => {
     await expect(new EditorPage(window).project).toHaveText('Default project');
     await openNoteMenu(app);
     const dialog = window.getByRole('dialog', { name: 'Open note' });
-    await dialog.getByRole('combobox').fill('How to use Noteeditor');
-    await dialog.getByRole('option', { name: /How to use Noteeditor/ }).click();
-    await expect(
-      window.getByRole('heading', { name: 'How to use Noteeditor', level: 2 }),
-    ).toBeVisible();
+    await dialog.getByRole('combobox').fill('How to use Feder');
+    await dialog.getByRole('option', { name: /How to use Feder/ }).click();
+    await expect(window.getByRole('heading', { name: 'How to use Feder', level: 2 })).toBeVisible();
     await app.close();
 
     app = await launch();
     window = await app.firstWindow();
-    await expect(
-      window.getByRole('heading', { name: 'How to use Noteeditor', level: 2 }),
-    ).toBeVisible();
+    await expect(window.getByRole('heading', { name: 'How to use Feder', level: 2 })).toBeVisible();
     await expect(window.getByRole('textbox', { name: 'Markdown editor' })).toContainText(
-      '# How to use Noteeditor',
+      '# How to use Feder',
     );
   } finally {
     await app.close();

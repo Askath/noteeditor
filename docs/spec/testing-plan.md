@@ -1,4 +1,4 @@
-# Testing Noteeditor
+# Testing Feder
 
 Run these commands from the repository root with dependencies installed. Electron tests need a graphical session.
 

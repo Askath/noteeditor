@@ -10,7 +10,7 @@ Choose **File → New Project**, enter a name and confirm. In the empty project,
 
 To switch projects, click the project name at the top of the sidebar or choose **File → Open Project**.
 
-If prompted about unsaved edits, save them before switching. When you relaunch Noteeditor, it returns to the last active project and restores the last saved note you opened there.
+If prompted about unsaved edits, save them before switching. When you relaunch Feder, it returns to the last active project and restores the last saved note you opened there.
 
 ## Create a folder and move a note
 

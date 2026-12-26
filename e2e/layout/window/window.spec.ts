@@ -11,6 +11,8 @@ test('restores window size after restarting', async ({ dataDir }) => {
     app = await launch();
     const window = await app.firstWindow();
     await expect(new EditorPage(window).editor).toBeVisible();
+    expect(await app.evaluate(({ app }) => app.getName())).toBe('Feder');
+    await expect(window).toHaveTitle('Feder');
     expect(await realpath(await app.evaluate(({ app }) => app.getPath('userData')))).toBe(
       await realpath(dataDir),
     );

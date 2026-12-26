@@ -78,15 +78,18 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
   await expect(research).toBeVisible();
   await research.press('Enter');
   await expect(source).toBeVisible();
-  await expect(explorer.getByRole('button', { name: /^Welcome to Noteeditor/ })).toBeHidden();
-  const tagSearch = explorer.getByRole('searchbox', { name: 'Search tags' });
+  await expect(explorer.getByRole('button', { name: /^Welcome to Feder/ })).toBeHidden();
+  const tagSearch = explorer.getByRole('searchbox', { name: 'Search titles and tags' });
+  await tagSearch.fill('NEW');
+  await expect(source).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^Welcome to Feder/ })).toBeHidden();
   await tagSearch.fill('#research #ideas');
   await expect(source).toBeVisible();
   await expect(explorer.getByRole('button', { name: /^Keyboard shortcuts/ })).toBeHidden();
   await tagSearch.fill('#research #missing');
   await expect(explorer.getByText('No notes with this tag.')).toBeVisible();
   await tagSearch.fill('#Research');
-  const clear = explorer.getByRole('button', { name: 'Clear tag filter' });
+  const clear = explorer.getByRole('button', { name: 'Clear filter' });
   for (const theme of ['dark', 'light']) {
     if (theme === 'light')
       await window.getByRole('button', { name: 'Dark mode', exact: true }).click();
@@ -108,13 +111,13 @@ test('filters the explorer from sidebar tags, including notes in closed folders'
     await window.screenshot({ path: testInfo.outputPath(`tag-filter-${theme}.png`) });
   }
   await clear.click();
-  await expect(explorer.getByRole('button', { name: /^Welcome to Noteeditor/ })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^Welcome to Feder/ })).toBeVisible();
   // All notes includes notes in collapsed folders.
   await expect(source).toBeVisible();
 
   await window.locator('app-sidebar').getByRole('button', { name: 'Ideas 2', exact: true }).click();
   await editorPage.editor.fill('Unsaved source draft');
-  await explorer.getByRole('button', { name: /^Welcome to Noteeditor/ }).click();
+  await explorer.getByRole('button', { name: /^Welcome to Feder/ }).click();
   await editorPage.unsavedDialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(editorPage.editor).toContainText('Unsaved source draft');
 
@@ -266,18 +269,18 @@ test('shows sample tags below the explorer note name and editor title', async ({
   editorPage,
 }, testInfo) => {
   const explorer = await openExplorer(window);
-  const welcome = explorer.getByRole('button', { name: /^Welcome to Noteeditor/ });
+  const welcome = explorer.getByRole('button', { name: /^Welcome to Feder/ });
   await expect(welcome.getByText('Getting started', { exact: true })).toBeVisible();
   await expect(welcome.getByText('Ideas', { exact: true })).toBeVisible();
   await expect(explorer.getByRole('button', { name: /^Keyboard shortcuts/ })).toBeVisible();
-  await expect(explorer.getByRole('button', { name: /^How to use Noteeditor/ })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^How to use Feder/ })).toBeVisible();
   await welcome.click();
 
   const header = window.locator('main > header');
-  await expect(header.getByRole('heading', { name: 'Welcome to Noteeditor' })).toBeVisible();
+  await expect(header.getByRole('heading', { name: 'Welcome to Feder' })).toBeVisible();
   await expect(header.getByText('Getting started', { exact: true })).toBeVisible();
   await expect(header.getByText('Ideas', { exact: true })).toBeVisible();
-  await expect(editorPage.editor).toContainText('Welcome to Noteeditor');
+  await expect(editorPage.editor).toContainText('Welcome to Feder');
   await expectNoAccessibilityViolations(window);
   await window.screenshot({ path: testInfo.outputPath('sample-note-tags.png') });
 });
@@ -286,7 +289,7 @@ test('uses consistent colored tag pills across locations and themes', async ({
   window,
 }, testInfo) => {
   const explorer = await openExplorer(window);
-  await explorer.getByRole('button', { name: /^Welcome to Noteeditor/ }).click();
+  await explorer.getByRole('button', { name: /^Welcome to Feder/ }).click();
   await window.getByRole('button', { name: 'Toggle sidebar', exact: true }).click();
   const header = window.locator('main > header app-tag-pill').filter({ hasText: /^\s*Ideas\s*$/ });
   const dot = window

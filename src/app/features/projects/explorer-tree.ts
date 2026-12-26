@@ -1,5 +1,5 @@
 import type { Explorer, Folder, NoteSummary } from '../../notes.types';
-import { noteHasTags } from '../tags/tag-query';
+import { noteHasTags, type TagQuery } from '../tags/tag-query';
 
 const alphabetic = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -17,20 +17,25 @@ export function groupFolders(folders: readonly Folder[]) {
 export function groupNotes(
   { notes, sort }: Explorer,
   projectId: string | undefined,
-  queryTags: readonly string[],
-  flat = false,
+  { tags, text }: TagQuery,
+  flat: boolean,
 ) {
-  const visibleNotes = queryTags.length
-    ? notes.filter(({ tags }) => noteHasTags(tags, queryTags))
-    : notes;
+  const title = text.toLowerCase();
+  const visibleNotes =
+    title || tags.length
+      ? notes.filter(
+          (note) =>
+            (!title || note.title.toLowerCase().includes(title)) &&
+            (!tags.length || noteHasTags(note.tags, tags)),
+        )
+      : notes;
   const groups = new Map<string | null, NoteSummary[]>();
   const byName = (a: NoteSummary, b: NoteSummary) =>
     alphabetic.compare(a.title, b.title) || a.id.localeCompare(b.id);
   for (const note of [...visibleNotes].sort(
     (a, b) => (sort === 'recent' ? b.updatedAt - a.updatedAt : 0) || byName(a, b),
   )) {
-    const folder =
-      flat || queryTags.length || note.notebookId === projectId ? null : note.notebookId;
+    const folder = flat || note.notebookId === projectId ? null : note.notebookId;
     const siblings = groups.get(folder);
     if (siblings) siblings.push(note);
     else groups.set(folder, [note]);

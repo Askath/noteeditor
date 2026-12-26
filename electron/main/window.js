@@ -15,7 +15,7 @@ function createWindow() {
     displays.map((display) => display.workArea),
   );
   const win = new BrowserWindow({
-    name: 'noteedit',
+    name: 'Feder',
     ...(bounds ?? { width: 1360, height: 860 }),
     ...minimum,
     // Preserve native display modes and migrate existing profiles on their first launch.

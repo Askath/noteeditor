@@ -138,9 +138,9 @@ test('requires confirmation before resetting the development library', async ({
   await reset(0);
   await expect(editorPage.editor).toContainText('Unsaved draft');
   await Promise.all([window.waitForEvent('domcontentloaded'), reset(1)]);
-  await expect(editorPage.editor).toContainText('Welcome to Noteeditor');
+  await expect(editorPage.editor).toContainText('Welcome to Feder');
   const explorer = window.getByRole('complementary', { name: 'Project explorer' });
   await expect(explorer.getByRole('button', { name: /^Keyboard shortcuts/ })).toBeVisible();
-  await expect(explorer.getByRole('button', { name: /^How to use Noteeditor/ })).toBeVisible();
+  await expect(explorer.getByRole('button', { name: /^How to use Feder/ })).toBeVisible();
   await expectNoAccessibilityViolations(window);
 });

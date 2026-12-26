@@ -51,7 +51,9 @@ describe('ProjectExplorer', () => {
     });
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const search = host.querySelector<HTMLInputElement>('input[aria-label="Search tags"]');
+    const search = host.querySelector<HTMLInputElement>(
+      'input[aria-label="Search titles and tags"]',
+    );
     if (!search) throw new Error('Expected the tag search input');
     search.value = '#work #ideas';
     search.dispatchEvent(new Event('input'));
@@ -61,6 +63,27 @@ describe('ProjectExplorer', () => {
     expect(matchingNotes[0]?.textContent).toContain('alpha');
     expect(host.textContent).not.toContain('Zeta');
     expect(host.textContent).not.toContain('Nested');
+  });
+
+  it('matches partial titles across folders and requires every supplied tag', () => {
+    const fixture = TestBed.createComponent(ProjectExplorer);
+    fixture.componentRef.setInput('projectId', 'work');
+    fixture.componentRef.setInput('explorer', {
+      notes: notes.map((note) => ({ ...note, tags: ['Work'] })),
+      sort: 'recent',
+      folders: [{ id: 'inner', name: 'Inner', parentId: null }],
+    });
+    const host = fixture.nativeElement as HTMLElement;
+    for (const query of ['EST', '#work EST']) {
+      fixture.componentRef.setInput('tagFilter', query);
+      fixture.detectChanges();
+      const rows = host.querySelectorAll('button[draggable]');
+      expect(rows).toHaveLength(1);
+      expect(rows[0].textContent).toContain('Nested');
+    }
+    fixture.componentRef.setInput('tagFilter', '#work #missing EST');
+    fixture.detectChanges();
+    expect(host.querySelectorAll('button[draggable]')).toHaveLength(0);
   });
 
   it('marks the active note and emits the chosen ID', () => {

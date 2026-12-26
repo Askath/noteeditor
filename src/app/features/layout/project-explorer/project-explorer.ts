@@ -32,7 +32,7 @@ import { parseTagQuery } from '../../tags/tag-query';
 type ExplorerAction =
   { kind: 'create'; parentId: string | null } | { kind: 'move'; note: NoteSummary };
 
-const noteDragType = 'application/x-noteeditor-note';
+const noteDragType = 'application/x-feder-note';
 
 @Component({
   selector: 'app-project-explorer',
@@ -100,13 +100,16 @@ export class ProjectExplorer {
   protected readonly action = signal<ExplorerAction | undefined>(undefined);
   protected readonly error = signal('');
   protected readonly pending = signal(false);
-  protected readonly queryTags = computed(() => parseTagQuery(this.tagFilter() ?? '').tags);
+  protected readonly query = computed(() => parseTagQuery(this.tagFilter() ?? ''));
+  protected readonly filtering = computed(
+    () => !!this.query().text || this.query().tags.length > 0,
+  );
 
   protected readonly foldersByParent = computed(() => groupFolders(this.explorer().folders));
   protected readonly notesByFolder = computed(() => {
     const explorer = this.explorer();
-    if (!this.flat() || this.queryTags().length)
-      return groupNotes(explorer, this.projectId(), this.queryTags());
+    if (!this.flat() || this.filtering())
+      return groupNotes(explorer, this.projectId(), this.query(), this.filtering());
     const scope = this.scope();
     let notes = explorer.notes;
     if (scope === 'favorites') notes = notes.filter((note) => this.favorites().has(note.id));
@@ -120,11 +123,11 @@ export class ProjectExplorer {
         ],
       ]);
     else if (scope !== 'all') notes = notes.filter((note) => note.notebookId === scope);
-    return groupNotes({ ...explorer, notes }, this.projectId(), [], true);
+    return groupNotes({ ...explorer, notes }, this.projectId(), this.query(), true);
   });
   protected readonly outsideFilter = computed(() => {
     const id = this.activeNoteId();
-    if (!id || (this.scope() === 'all' && !this.queryTags().length)) return false;
+    if (!id || (this.scope() === 'all' && !this.filtering())) return false;
     return !this.notesByFolder()
       .get(null)
       ?.some((note) => note.id === id);

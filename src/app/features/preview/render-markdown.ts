@@ -106,7 +106,7 @@ async function renderDiagrams(
     diagrams.map(async ({ pre, code }) => {
       try {
         const { svg } = await mermaid.default.render(
-          `noteeditor-diagram-${String(nextDiagramId++)}`,
+          `feder-diagram-${String(nextDiagramId++)}`,
           code.textContent,
         );
         const figure = document.createElement('figure');

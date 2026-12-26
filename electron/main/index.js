@@ -1,4 +1,4 @@
-const { openLibraryFolder } = require('./library-folder');
+const { openLibraryFolder, restoreLibraryFolder } = require('./library-folder');
 const { writeFile } = require('node:fs/promises');
 const { app, BrowserWindow, Menu, dialog, shell, ipcMain } = require('electron');
 const { enqueueImport, pickMarkdown } = require('./markdown-import');
@@ -15,6 +15,7 @@ process.on('uncaughtException', (error) => {
   console.error('Unexpected error: ', error);
 });
 
+restoreLibraryFolder(app);
 registerNoteHandlers();
 
 ipcMain.handle('pick-markdown', () => pickMarkdown());

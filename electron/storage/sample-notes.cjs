@@ -1,12 +1,12 @@
 module.exports = [
   {
     id: 'sample-welcome',
-    title: 'Welcome to Noteeditor',
+    title: 'Welcome to Feder',
     markdown: `---
 tags: [Getting started, Ideas]
 ---
 
-# Welcome to Noteeditor
+# Welcome to Feder
 
 Glad you’re here! What’s one thing you’d like to remember tomorrow?
 
@@ -21,7 +21,7 @@ Glad you’re here! What’s one thing you’d like to remember tomorrow?
 
 Press **Cmd+O** and type part of your title. Press **Enter** to open the note.
 
-You can also look up **How to use Noteeditor** for a hands-on example or **Keyboard shortcuts** for a quick reference.`,
+You can also look up **How to use Feder** for a hands-on example or **Keyboard shortcuts** for a quick reference.`,
   },
   {
     id: 'sample-shortcuts',
@@ -55,12 +55,12 @@ In the picker, use **↑** and **↓** to select a note, **Enter** to open it, o
   },
   {
     id: 'sample-guide',
-    title: 'How to use Noteeditor',
+    title: 'How to use Feder',
     markdown: `---
 tags: [Getting started, Markdown]
 ---
 
-# How to use Noteeditor
+# How to use Feder
 
 ## Turn a recipe into a shopping list
 

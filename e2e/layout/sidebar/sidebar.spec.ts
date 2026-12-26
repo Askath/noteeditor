@@ -17,9 +17,7 @@ test('launches the application without accessibility violations', async ({
   await expect(
     sidebar.getByRole('button', { name: 'Getting started 3', exact: true }),
   ).toBeVisible();
-  await expect(
-    window.getByRole('heading', { name: 'Noteeditor workspace', level: 1 }),
-  ).toBeAttached();
+  await expect(window.getByRole('heading', { name: 'Feder workspace', level: 1 })).toBeAttached();
   await expect(sidebar.getByRole('separator', { name: 'Resize folders' })).toBeVisible();
   await expect(
     window
@@ -32,7 +30,7 @@ test('launches the application without accessibility violations', async ({
   await expect(toolbar.getByRole('button', { name: 'Toggle sidebar' })).toBeVisible();
   await expect(toggle).toHaveCSS('width', '32px');
   if (process.platform === 'darwin') {
-    await expect(sidebar).toHaveCSS('app-region', 'drag');
+    await expect(sidebar.locator('.sidebar')).toHaveCSS('app-region', 'drag');
     await expect(window.locator('app-toolbar')).toHaveCSS('app-region', 'drag');
     await expect(toggle).toHaveCSS('app-region', 'no-drag');
     expect((await project.boundingBox())!.y).toBeGreaterThanOrEqual(47);
@@ -49,7 +47,7 @@ test('launches the application without accessibility violations', async ({
   await expect.poll(async () => (await editor.boundingBox())!.width).toBeCloseTo(expandedWidth, 0);
   await sidebar.getByRole('button', { name: 'Recent', exact: true }).click();
   await expect(
-    window.locator('.note-entry').getByText('Welcome to Noteeditor', { exact: true }),
+    window.locator('.note-entry').getByText('Welcome to Feder', { exact: true }),
   ).toBeVisible();
   await window.screenshot({ path: testInfo.outputPath('new-note-toolbar.png') });
   await expect(editor).toBeVisible();

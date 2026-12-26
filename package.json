@@ -1,5 +1,6 @@
 {
-  "name": "noteeditor",
+  "name": "feder",
+  "productName": "Feder",
   "version": "0.0.0",
   "main": "electron/main/index.js",
   "scripts": {

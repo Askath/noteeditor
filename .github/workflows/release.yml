@@ -25,7 +25,7 @@ jobs:
           node --test .github/release-version.test.cjs
           version=$(node .github/release-version.cjs "$GITHUB_REF_NAME")
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "DMG=dist/desktop/noteeditor-$GITHUB_REF_NAME-mac-arm64.dmg" >> "$GITHUB_ENV"
+          echo "DMG=dist/desktop/Feder-$GITHUB_REF_NAME-mac-arm64.dmg" >> "$GITHUB_ENV"
 
       - uses: pnpm/action-setup@v4
         with:
@@ -47,7 +47,7 @@ jobs:
           pnpm build
           pnpm exec electron-builder --mac dmg --arm64 --publish never \
             -c.mac.identity=- -c.extraMetadata.version="$VERSION"
-          mv "dist/desktop/noteeditor-$VERSION-arm64.dmg" "$DMG"
+          mv "dist/desktop/Feder-$VERSION-arm64.dmg" "$DMG"
 
       - name: Verify disk image and packaged app
         run: |
@@ -55,9 +55,9 @@ jobs:
           mount=$(mktemp -d)
           hdiutil attach "$DMG" -readonly -nobrowse -mountpoint "$mount"
           trap 'hdiutil detach "$mount"' EXIT
-          app="$mount/noteeditor.app"
+          app="$mount/Feder.app"
           codesign --verify --deep --strict "$app"
-          test "$(lipo -archs "$app/Contents/MacOS/noteeditor")" = arm64
+          test "$(lipo -archs "$app/Contents/MacOS/Feder")" = arm64
           test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$VERSION"
 
       - name: Publish GitHub release

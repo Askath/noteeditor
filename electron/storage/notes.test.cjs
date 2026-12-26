@@ -7,7 +7,7 @@ const { join } = require('node:path');
 const { openLibrary } = require('./notes.cjs');
 
 function directory(t) {
-  const root = mkdtempSync(join(tmpdir(), 'noteeditor-library-'));
+  const root = mkdtempSync(join(tmpdir(), 'feder-library-'));
   t.after(() => rmSync(root, { force: true, recursive: true }));
   return root;
 }
@@ -251,14 +251,14 @@ test('adds tagged sample notes once alongside existing notes', (t) => {
   const samples = notes.filter(({ tags }) => tags?.length);
   assert.deepEqual(
     samples.map(({ title }) => title),
-    ['Welcome to Noteeditor', 'Keyboard shortcuts', 'How to use Noteeditor'],
+    ['Welcome to Feder', 'Keyboard shortcuts', 'How to use Feder'],
   );
   assert.equal(originals.length, 1);
   assert.deepEqual(originals[0].tags, []);
   assert.equal(notes[0].id, originals[0].id);
-  const sample = samples.find(({ title }) => title === 'Welcome to Noteeditor');
+  const sample = samples.find(({ title }) => title === 'Welcome to Feder');
   assert.deepEqual(sample.tags, ['Getting started', 'Ideas']);
-  assert.match(library.readNote('default', sample.id).markdown, /# Welcome to Noteeditor/);
+  assert.match(library.readNote('default', sample.id).markdown, /# Welcome to Feder/);
 
   const revised = library.saveNote({
     projectId: 'default',

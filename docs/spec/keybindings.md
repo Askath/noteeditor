@@ -2,7 +2,7 @@
 
 On macOS, use `Cmd` for `Mod`; on Windows and Linux, use `Ctrl`.
 
-## Noteeditor
+## Feder
 
 | Shortcut      | Action                                                            |
 | ------------- | ----------------------------------------------------------------- |

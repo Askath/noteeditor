@@ -6,7 +6,7 @@ const path = require('node:path');
 const { readBounds, saveBounds } = require('./window-bounds');
 
 function profile(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'noteeditor-window-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feder-window-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

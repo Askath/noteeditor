@@ -76,21 +76,21 @@
   }
 
   <div class="mb-2 flex flex-wrap items-center gap-2 px-2 text-sm">
-    <label class="sr-only" for="explorer-tag-search">Search tags</label>
+    <label class="sr-only" for="explorer-tag-search">Search titles and tags</label>
     <input
       #tagSearch
       id="explorer-tag-search"
       type="search"
-      aria-label="Search tags"
-      placeholder="Filter by #tag"
+      aria-label="Search titles and tags"
+      placeholder="Title or #tag"
       [value]="tagFilter() ?? ''"
       (input)="updateTagFilter(tagSearch.value)"
       class="min-w-0 flex-1 rounded border border-line bg-canvas px-2 py-1.5 text-sm focus-visible:outline-2"
     />
-    @if (queryTags().length) {
+    @if (filtering()) {
       <button
         type="button"
-        aria-label="Clear tag filter"
+        aria-label="Clear filter"
         (click)="clearTagFilter()"
         class="cursor-pointer rounded border border-line bg-canvas px-2 py-1.5 text-ink hover:bg-surface focus-visible:outline-2"
       >
@@ -126,12 +126,18 @@
       </button>
     </div>
   }
-  @if (queryTags().length || flat()) {
+  @if (filtering() || flat()) {
     @if (notesByFolder().get(null)?.length) {
       <ng-container *ngTemplateOutlet="branch; context: { $implicit: null }" />
     } @else {
       <p class="px-2 text-sm text-muted">
-        {{ queryTags().length ? 'No notes with this tag.' : 'No notes here yet.' }}
+        {{
+          query().text
+            ? 'No matching notes.'
+            : filtering()
+              ? 'No notes with this tag.'
+              : 'No notes here yet.'
+        }}
       </p>
     }
   } @else if (explorer().notes.length || explorer().folders.length) {
@@ -144,7 +150,7 @@
 <ng-template #branch let-parentId>
   <ul class="space-y-1">
     @for (
-      folder of flat() || queryTags().length ? [] : (foldersByParent().get(parentId) ?? []);
+      folder of flat() || filtering() ? [] : (foldersByParent().get(parentId) ?? []);
       track folder.id
     ) {
       <li>
@@ -187,7 +193,7 @@
         <li>
           <button
             type="button"
-            [draggable]="!queryTags().length"
+            [draggable]="!filtering()"
             [attr.aria-describedby]="'details-' + note.id"
             [attr.aria-current]="note.id === activeNoteId() ? 'true' : null"
             (click)="noteSelected.emit(note.id)"

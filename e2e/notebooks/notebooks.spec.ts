@@ -52,7 +52,7 @@ test('favorites a note, filters the list and keeps its ID after collapsing the p
   window,
 }) => {
   const list = window.getByRole('complementary', { name: 'Project explorer' });
-  const target = list.getByRole('button', { name: /Welcome to Noteeditor/ });
+  const target = list.getByRole('button', { name: /Welcome to Feder/ });
   await target.click();
   await window.getByRole('button', { name: 'Favorite', exact: true }).click();
   await window.getByRole('button', { name: /^Favorites/ }).click();
@@ -121,6 +121,10 @@ test('opens formatting at the cursor and reopens it without losing a selection',
   const shortcut = 'ControlOrMeta+Shift+F';
   await editor.press(shortcut);
   await expect(popup).toBeVisible();
+  const modifier = process.platform === 'darwin' ? '⌥' : 'Alt+';
+  await expect(popup.locator('small')).toHaveText(
+    [1, 2, 3, 4, 5, 6].map((digit) => modifier + String(digit)),
+  );
   await editor.press('1');
   await expect(popup).toBeHidden();
   await window.keyboard.type('word');
